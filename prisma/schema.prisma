@@ -1,0 +1,93 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ユーザー
+model User {
+  id           BigInt   @id @default(autoincrement())
+  username     String   @db.VarChar(50)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  createdGroups  GroupTable[]      @relation("GroupCreatedBy")
+  memberships    GroupMembership[]
+  createdInvites InviteCode[]      @relation("InviteCreatedBy")
+  posts          Post[]
+
+  @@map("users")
+}
+
+// グループ (groupsはMySQL 8.0以降の予約語のためgroup_tableにリネーム)
+model GroupTable {
+  id          BigInt   @id @default(autoincrement())
+  name        String   @db.VarChar(50)
+  description String?  @db.Text
+  createdBy   BigInt   @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  creator     User              @relation("GroupCreatedBy", fields: [createdBy], references: [id])
+  memberships GroupMembership[]
+  inviteCodes InviteCode[]
+  posts       Post[]
+
+  @@map("group_table")
+}
+
+// ユーザー×グループの中間テーブル
+model GroupMembership {
+  id       BigInt   @id @default(autoincrement())
+  groupId  BigInt   @map("group_id")
+  userId   BigInt   @map("user_id")
+  role     String   @db.VarChar(50)
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  group GroupTable @relation(fields: [groupId], references: [id])
+  user  User       @relation(fields: [userId], references: [id])
+
+  @@unique([groupId, userId])
+  @@map("group_memberships")
+}
+
+// 招待コード
+model InviteCode {
+  id        BigInt    @id @default(autoincrement())
+  groupId   BigInt    @map("group_id")
+  code      String    @unique @db.VarChar(255)
+  createdBy BigInt    @map("created_by")
+  expiresAt DateTime? @map("expires_at")
+  maxUses   Int?      @map("max_uses")
+  useCount  Int       @default(0) @map("use_count")
+
+  group   GroupTable @relation(fields: [groupId], references: [id])
+  creator User       @relation("InviteCreatedBy", fields: [createdBy], references: [id])
+
+  @@map("invite_codes")
+}
+
+// 記事
+model Post {
+  id        BigInt   @id @default(autoincrement())
+  // 公開URL用(/posts/{uuid})。連番idはURLに露出させない設計のため追加
+  uuid      String   @unique @default(uuid()) @db.VarChar(36)
+  groupId   BigInt   @map("group_id")
+  authorId  BigInt   @map("author_id")
+  title     String   @db.VarChar(255)
+  body      String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  group  GroupTable @relation(fields: [groupId], references: [id])
+  author User       @relation(fields: [authorId], references: [id])
+
+  @@map("posts")
+}
