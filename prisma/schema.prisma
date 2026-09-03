@@ -23,6 +23,7 @@ model User {
   memberships    GroupMembership[]
   createdInvites InviteCode[]      @relation("InviteCreatedBy")
   posts          Post[]
+  sessions       Session[]
 
   @@map("users")
 }
@@ -90,4 +91,16 @@ model Post {
   author User       @relation(fields: [authorId], references: [id])
 
   @@map("posts")
+}
+
+// ログインセッション
+model Session {
+  id        String   @id // アプリ側で生成する暗号学的にランダムな文字列(推測不可能なトークン)
+  userId    BigInt   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("sessions")
 }
