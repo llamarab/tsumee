@@ -6,7 +6,7 @@ import Link from "next/link";
 export default async function HomePage() {
   const user = await getCurrentUser();
 
-  
+
   if (!user) {
     return (
       <main style={{ maxWidth: 400, margin: "40px auto" }}>

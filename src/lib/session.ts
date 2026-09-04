@@ -1,8 +1,9 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { SESSION_COOKIE_NAME } from "@/lib/constants";
 
-export const SESSION_COOKIE_NAME = "session";
+export { SESSION_COOKIE_NAME };
 
 export function generateSessionToken(): string {
   return crypto.randomBytes(32).toString("hex");
