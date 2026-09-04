@@ -60,5 +60,5 @@ export async function loginUser(
     maxAge: SESSION_DURATION_SECONDS,
   });
 
-  redirect("/mypage");
+  redirect("/home");
 }

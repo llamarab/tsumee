@@ -5,7 +5,7 @@ import LoginForm from "./LoginForm";
 export default async function LoginPage() {
   const user = await getCurrentUser();
   if (user) {
-    redirect("/mypage");
+    redirect("/home");
   }
 
   return <LoginForm />;

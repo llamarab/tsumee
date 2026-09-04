@@ -5,8 +5,17 @@ import Link from "next/link";
 
 export default async function GroupsPage() {
   const user = await getCurrentUser();
+
   if (!user) {
-    redirect("/login");
+    return (
+      <main style={{ maxWidth: 400, margin: "40px auto" }}>
+        <h1>招待制グループブログへようこそ</h1>
+        <p>グループ内だけで共有できる、招待制のブログです。</p>
+        <p>
+          <Link href="/login">ログイン</Link> / <Link href="/signup">新規登録</Link>
+        </p>
+      </main>
+    );
   }
 
   const memberships = await prisma.groupMembership.findMany({
