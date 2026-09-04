@@ -31,6 +31,11 @@ export default async function GroupDetailPage({
     orderBy: { id: "desc" },
   });
 
+  const posts = await prisma.post.findMany({
+    where: { groupId },
+    orderBy: { createdAt: "desc" },
+  });
+
   return (
     <main style={{ maxWidth: 500, margin: "40px auto" }}>
       <h1>{membership.group.name}</h1>
@@ -47,15 +52,19 @@ export default async function GroupDetailPage({
       <h2>招待コード一覧</h2>
       <ul>
         {inviteCodes.map((invite) => (
-          <li key={invite.id}>{invite.code}</li>
-        ))}
-      </ul>
-
-      <ul>
-        {inviteCodes.map((invite) => (
           <li key={invite.id}>
             <Link href={`/join/${invite.code}`}>{invite.code}</Link>
             (使用回数: {invite.useCount})
+          </li>
+        ))}
+      </ul>
+
+      <h2>投稿一覧</h2>
+      <Link href={`/groups/${groupId}/posts/new`}>+ 新しい投稿を書く</Link>
+      <ul>
+        {posts.map((post) => (
+          <li key={post.id}>
+            <Link href={`/posts/${post.uuid}`}>{post.title}</Link>
           </li>
         ))}
       </ul>

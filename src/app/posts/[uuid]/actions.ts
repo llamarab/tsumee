@@ -1,0 +1,30 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/session";
+import { redirect } from "next/navigation";
+import { canManagePost } from "@/lib/permissions";
+
+export async function deletePost(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  const uuid = String(formData.get("uuid") ?? "");
+
+  const post = await prisma.post.findUnique({ where: { uuid } });
+
+  if (!post) {
+    redirect("/mypage");
+  }
+
+  const allowed = await canManagePost(user.id, post);
+  if (!allowed) {
+    throw new Error("この投稿を削除する権限がありません");
+  }
+
+  await prisma.post.delete({ where: { uuid } });
+
+  redirect(`/groups/${post.groupId}`);
+}
