@@ -30,13 +30,6 @@ export default async function GroupsPage() {
       <ul>
         {memberships.map((m) => (
           <li key={m.group.id}>
-            {m.group.name}({m.role})
-          </li>
-        ))}
-      </ul>
-      <ul>
-        {memberships.map((m) => (
-          <li key={m.group.id}>
             <Link href={`/groups/${m.group.id}`}>{m.group.name}</Link>({m.role})
           </li>
         ))}
