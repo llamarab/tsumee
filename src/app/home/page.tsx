@@ -1,11 +1,12 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { redirect } from "next/navigation";
+import { truncate } from "@/lib/text";
 import Link from "next/link";
+
+const NEW_POST_WINDOW_HOURS = 24;
 
 export default async function HomePage() {
   const user = await getCurrentUser();
-
 
   if (!user) {
     return (
@@ -19,18 +20,21 @@ export default async function HomePage() {
     );
   }
 
+  const since = new Date(Date.now() - NEW_POST_WINDOW_HOURS * 60 * 60 * 1000);
+
   const memberships = await prisma.groupMembership.findMany({
     where: { userId: user.id },
-    select: { groupId: true },
-  });
-
-  const groupIds = memberships.map((m) => m.groupId);
-
-  const posts = await prisma.post.findMany({
-    where: { groupId: { in: groupIds } },
-    include: { author: true, group: true },
-    orderBy: { createdAt: "desc" },
-    take: 20,
+    include: {
+      group: {
+        include: {
+          posts: {
+            where: { createdAt: { gte: since } },
+            include: { author: true },
+            orderBy: { createdAt: "desc" },
+          },
+        },
+      },
+    },
   });
 
   return (
@@ -40,14 +44,39 @@ export default async function HomePage() {
         <Link href="/groups">グループ一覧</Link> | <Link href="/mypage">マイページ</Link>
       </nav>
 
-      <ul>
-        {posts.map((post) => (
-          <li key={post.id}>
-            <Link href={`/posts/${post.uuid}`}>{post.title}</Link>
-            <p>{post.group.name} - {post.author.username}</p>
-          </li>
-        ))}
-      </ul>
+      <h2>参加中のグループ</h2>
+
+      {memberships.map((m) => (
+        <section key={String(m.groupId)} style={{ marginBottom: 24 }}>
+          <h3>{m.group.name}</h3>
+          {m.group.posts.length === 0 ? (
+            <p style={{ color: "#666" }}>新着記事はありません</p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {m.group.posts.map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/posts/${post.uuid}`}
+                  style={{
+                    display: "block",
+                    border: "1px solid #ccc",
+                    borderRadius: 8,
+                    padding: 12,
+                    textDecoration: "none",
+                    color: "inherit",
+                  }}
+                >
+                  <h4 style={{ margin: 0 }}>{post.title}</h4>
+                  <p style={{ margin: "4px 0", fontSize: 14, color: "#666" }}>
+                    {post.author.username}
+                  </p>
+                  <p style={{ margin: 0 }}>{truncate(post.body, 100)}</p>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
     </main>
   );
 }
