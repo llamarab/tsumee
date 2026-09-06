@@ -5,6 +5,7 @@ import Link from "next/link";
 
 export default async function MyPage() {
   const user = await getCurrentUser();
+  
   if (!user) {
     redirect("/login");
   }
