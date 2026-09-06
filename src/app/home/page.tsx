@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { truncate } from "@/lib/text";
 import Link from "next/link";
+import { goToInviteCode } from "./actions";
 
 const NEW_POST_WINDOW_HOURS = 24;
 
@@ -42,7 +43,13 @@ export default async function HomePage() {
       <h1>ホーム</h1>
       <nav>
         <Link href="/groups">グループ一覧</Link> | <Link href="/mypage">マイページ</Link>
+
       </nav>
+            <form action={goToInviteCode} style={{ margin: "16px 0" }}>
+        <label htmlFor="code">招待コードをお持ちの方</label>
+        <input type="text" id="code" name="code" placeholder="招待コードを入力" />
+        <button type="submit">参加する</button>
+      </form>
 
       <h2>参加中のグループ</h2>
 
