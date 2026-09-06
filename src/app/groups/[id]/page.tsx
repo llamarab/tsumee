@@ -1,8 +1,9 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
-import { createInviteCode } from "./actions";
+import { createInviteCode, leaveGroup } from "./actions";
 import Link from "next/link";
+import DeleteGroupForm from "./DeleteGroupForm ";
 
 export default async function GroupDetailPage({
   params,
@@ -68,6 +69,15 @@ export default async function GroupDetailPage({
           </li>
         ))}
       </ul>
+
+      {membership.role === "admin" ? (
+        <DeleteGroupForm groupId={groupId} groupName={membership.group.name} />
+      ) : (
+        <form action={leaveGroup} style={{ marginTop: 20 }}>
+          <input type="hidden" name="groupId" value={groupId} />
+          <button type="submit">このグループを抜ける</button>
+        </form>
+      )}
     </main>
   );
 }
