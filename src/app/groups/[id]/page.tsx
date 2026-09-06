@@ -47,9 +47,8 @@ export default async function GroupDetailPage({
     <main style={{ maxWidth: 500, margin: "40px auto" }}>
       <h1>{membership.group.name}</h1>
       <p>{membership.group.description}</p>
-      <p>あなたの役割: {membership.role}</p>
 
-      <h2>メンバー一覧</h2>
+      <h2>メンバー</h2>
       <ul>
         {members.map((m) => (
           <li key={m.id}>
