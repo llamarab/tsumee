@@ -2,8 +2,8 @@ import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import { createInviteCode, leaveGroup } from "./actions";
+import DeleteGroupForm from "./DeleteGroupForm";
 import Link from "next/link";
-import DeleteGroupForm from "./DeleteGroupForm ";
 
 export default async function GroupDetailPage({
   params,
@@ -27,6 +27,12 @@ export default async function GroupDetailPage({
     notFound();
   }
 
+  const members = await prisma.groupMembership.findMany({
+    where: { groupId },
+    include: { user: true },
+    orderBy: { id: "asc" },
+  });
+
   const inviteCodes = await prisma.inviteCode.findMany({
     where: { groupId },
     orderBy: { id: "desc" },
@@ -42,6 +48,16 @@ export default async function GroupDetailPage({
       <h1>{membership.group.name}</h1>
       <p>{membership.group.description}</p>
       <p>あなたの役割: {membership.role}</p>
+
+      <h2>メンバー一覧</h2>
+      <ul>
+        {members.map((m) => (
+          <li key={m.id}>
+            {m.user.username}
+            {m.role === "admin" && "(管理者)"}
+          </li>
+        ))}
+      </ul>
 
       {membership.role === "admin" && (
         <form action={createInviteCode}>
