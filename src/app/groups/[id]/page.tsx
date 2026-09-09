@@ -76,7 +76,6 @@ export default async function GroupDetailPage({
       </ul>
 
       <h2>投稿一覧</h2>
-      <Link href={`/groups/${groupId}/posts/new`}>+ 新しい投稿を書く</Link>
       <ul>
         {posts.map((post) => (
           <li key={post.id}>
