@@ -32,7 +32,6 @@ export default async function HomePage() {
 
   return (
     <main style={{ flex: 1, maxWidth: 600, margin: "40px auto" }}>
-      <h1>ホーム</h1>
 
       <form action={goToInviteCode} style={{ margin: "16px 0" }}>
         <label htmlFor="code">招待コードをお持ちの方</label>
@@ -71,7 +70,6 @@ export default async function HomePage() {
         </div>
       ) : (
         <>
-          <h2>新しい記事を書く</h2>
           <HomePostForm groups={groups} />
         </>
       )}
