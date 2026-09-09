@@ -25,8 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Sidebar />
-        {children}
+        <div style={{ display: "flex", flex: 1 }}>
+          <Sidebar />
+          <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+            {children}
+          </div>
+        </div>
       </body>
     </html>
   );

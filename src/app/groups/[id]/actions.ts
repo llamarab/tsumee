@@ -47,6 +47,7 @@ export async function leaveGroup(formData: FormData) {
     where: { groupId, userId: user.id },
   });
 
+  revalidatePath("/", "layout");
   redirect("/home");
 }
 
@@ -86,5 +87,6 @@ export async function deleteGroup(
     await tx.groupTable.delete({ where: { id: groupId } });
   });
 
+  revalidatePath("/", "layout");
   redirect("/home");
 }
