@@ -8,7 +8,7 @@ export default async function HomePage() {
 
   if (!user) {
     return (
-      <main className="max-w-[400px] mx-auto my-10">
+      <main className="max-w-100 mx-auto my-10">
         <h1>招待制グループブログへようこそ</h1>
         <p>グループ内だけで共有できる、招待制のブログです。</p>
         <p>
@@ -30,7 +30,7 @@ export default async function HomePage() {
   }));
 
   return (
-    <main className="flex-1 max-w-[600px] mx-auto my-10">
+    <main className="flex-1 max-w-150 mx-auto my-10">
       {groups.length === 0 ? (
         <div className="border border-dashed border-[#ccc] rounded-lg p-6 text-center mt-4">
           <p>まだ参加しているグループがありません。</p>

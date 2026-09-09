@@ -37,7 +37,7 @@ export default async function PostPage({
   const canManage = await canManagePost(user.id, post);
 
   return (
-    <main className="max-w-[600px] mx-auto my-10">
+    <main className="max-w-150 mx-auto my-10">
       <h1>{post.title}</h1>
       <p>投稿者: {post.author.username}</p>
       <div className="whitespace-pre-wrap">{post.body}</div>

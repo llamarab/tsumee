@@ -19,7 +19,7 @@ export default function UserMenu({ username }: { username: string }) {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-[110%] bg-white border border-[#ccc] rounded-lg min-w-[160px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] overflow-hidden">
+        <div className="absolute right-0 top-[110%] bg-white border border-[#ccc] rounded-lg min-w-40 shadow-[0_2px_8px_rgba(0,0,0,0.1)] overflow-hidden">
           <Link
             href="/mypage"
             onClick={() => setIsOpen(false)}

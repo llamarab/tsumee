@@ -45,7 +45,7 @@ export default async function Sidebar() {
         <UserMenu username={user.username} />
       </div>
 
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center mb-2">
         <h2 className="text-base m-0">参加中のグループ</h2>
         <AddGroupMenu />
       </div>
@@ -83,7 +83,7 @@ export default async function Sidebar() {
         </div>
       )}
 
-      <h2 className="text-base mt-6">自分が書いた記事</h2>
+      <h2 className="text-base mt-6 mb-2">自分が書いた記事</h2>
       {myPosts.length === 0 ? (
         <p className="text-[#666] text-sm">まだ記事を書いていません</p>
       ) : (

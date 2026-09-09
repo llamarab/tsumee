@@ -9,7 +9,7 @@ export default function NewGroupPage() {
   const [state, formAction, pending] = useActionState(createGroup, initialState);
 
   return (
-    <main className="max-w-[400px] mx-auto my-10">
+    <main className="max-w-100 mx-auto my-10">
       <h1>新しいグループを作る</h1>
       <form action={formAction}>
         <div>

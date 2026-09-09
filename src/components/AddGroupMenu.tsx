@@ -20,7 +20,7 @@ export default function AddGroupMenu() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-[110%] bg-white border border-[#ccc] rounded-lg min-w-[220px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] p-3 z-10">
+        <div className="absolute right-0 top-[110%] bg-white border border-[#ccc] rounded-lg min-w-55 shadow-[0_2px_8px_rgba(0,0,0,0.1)] p-3 z-10">
           <Link
             href="/groups/new"
             onClick={() => setIsOpen(false)}

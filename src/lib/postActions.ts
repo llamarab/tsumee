@@ -4,6 +4,7 @@ import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 
 export type CreatePostState = {
   message: string;
@@ -44,5 +45,6 @@ export async function createPost(
     },
   });
 
+  revalidatePath("/", "layout");
   redirect(`/posts/${post.uuid}`);
 }

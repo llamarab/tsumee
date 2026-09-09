@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { canManagePost } from "@/lib/permissions";
+import { revalidatePath } from "next/cache";
 
 export async function deletePost(formData: FormData) {
   const user = await getCurrentUser();
@@ -26,5 +27,6 @@ export async function deletePost(formData: FormData) {
 
   await prisma.post.delete({ where: { uuid } });
 
+  revalidatePath("/", "layout");
   redirect(`/groups/${post.groupId}`);
 }
