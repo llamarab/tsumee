@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { goToInviteCode } from "./actions";
+import HomePostForm from "@/components/HomePostForm";
 import Link from "next/link";
 
 export default async function HomePage() {
@@ -20,20 +21,18 @@ export default async function HomePage() {
 
   const memberships = await prisma.groupMembership.findMany({
     where: { userId: user.id },
-    include: {
-      group: {
-        include: {
-          memberships: {
-            include: { user: true },
-            orderBy: { id: "asc" },
-          },
-        },
-      },
-    },
+    include: { group: true },
+    orderBy: { id: "asc" },
   });
 
+  const groups = memberships.map((m) => ({
+    id: Number(m.groupId),
+    name: m.group.name,
+  }));
+
   return (
-    <main style={{ maxWidth: 600, margin: "40px auto" }}>
+    <main style={{ flex: 1, maxWidth: 600, margin: "40px auto" }}>
+      <h1>ホーム</h1>
 
       <form action={goToInviteCode} style={{ margin: "16px 0" }}>
         <label htmlFor="code">招待コードをお持ちの方</label>
@@ -41,7 +40,7 @@ export default async function HomePage() {
         <button type="submit">参加する</button>
       </form>
 
-      {memberships.length === 0 ? (
+      {groups.length === 0 ? (
         <div
           style={{
             border: "1px dashed #ccc",
@@ -72,67 +71,8 @@ export default async function HomePage() {
         </div>
       ) : (
         <>
-          <h2>参加中のグループ</h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {memberships.map((m) => (
-              <Link
-                key={String(m.groupId)}
-                href={`/groups/${m.groupId}`}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 16,
-                  border: "1px solid #ccc",
-                  borderRadius: 16,
-                  padding: 16,
-                  textDecoration: "none",
-                  color: "inherit",
-                }}
-              >
-                <div
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: "50%",
-                    background: "#e8d9ee",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 18,
-                    flexShrink: 0,
-                  }}
-                >
-                  {m.group.name.charAt(0)}
-                </div>
-
-                <div style={{ flex: 1 }}>
-                  <p style={{ margin: 0, fontWeight: "bold" }}>{m.group.name}</p>
-                  <div style={{ display: "flex", gap: 4, marginTop: 8 }}>
-                    {m.group.memberships.map((mem) => (
-                      <div
-                        key={mem.id}
-                        title={mem.user.username}
-                        style={{
-                          width: 24,
-                          height: 24,
-                          borderRadius: "50%",
-                          background: "#ddd",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: 12,
-                        }}
-                      >
-                        {mem.user.username.charAt(0)}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <span style={{ fontSize: 20 }}>→</span>
-              </Link>
-            ))}
-          </div>
+          <h2>新しい記事を書く</h2>
+          <HomePostForm groups={groups} />
         </>
       )}
     </main>
