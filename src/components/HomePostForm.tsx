@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { createPost, type CreatePostState } from "@/lib/postActions";
+import { Textarea } from "@/components/ui/textarea"
+
 
 const initialState: CreatePostState = { message: "" };
 
@@ -33,7 +35,7 @@ export default function HomePostForm({
       </div>
       <div>
         <label htmlFor="body">本文</label>
-        <textarea id="body" name="body" required rows={6} />
+        <Textarea />
       </div>
       {state?.message && <p aria-live="polite">{state.message}</p>}
       <button type="submit" disabled={pending}>
