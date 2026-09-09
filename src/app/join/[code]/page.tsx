@@ -26,7 +26,7 @@ export default async function JoinPage({
 
   if (invite.expiresAt && invite.expiresAt < new Date()) {
     return (
-      <main style={{ maxWidth: 400, margin: "40px auto" }}>
+      <main className="max-w-[400px] mx-auto my-10">
         <p>この招待コードは有効期限が切れています</p>
       </main>
     );
@@ -34,7 +34,7 @@ export default async function JoinPage({
 
   if (invite.maxUses !== null && invite.useCount >= invite.maxUses) {
     return (
-      <main style={{ maxWidth: 400, margin: "40px auto" }}>
+      <main className="max-w-[400px] mx-auto my-10">
         <p>この招待コードは使用回数の上限に達しています</p>
       </main>
     );
@@ -49,7 +49,7 @@ export default async function JoinPage({
   }
 
   return (
-    <main style={{ maxWidth: 400, margin: "40px auto" }}>
+    <main className="max-w-[400px] mx-auto my-10">
       <h1>{invite.group.name}に参加しますか?</h1>
       <p>{invite.group.description}</p>
       <form action={joinGroup}>

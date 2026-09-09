@@ -16,36 +16,16 @@ export default function DeleteGroupForm({
   const [state, formAction] = useActionState(deleteGroup, initialState);
 
   return (
-    <div style={{ marginTop: 20 }}>
-      <button onClick={() => setIsOpen(true)} style={{ color: "red" }}>
+    <div className="mt-5">
+      <button onClick={() => setIsOpen(true)} className="text-red-600">
         グループを削除する
       </button>
 
       {isOpen && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            background: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            style={{
-              background: "white",
-              padding: 24,
-              borderRadius: 8,
-              maxWidth: 400,
-              width: "90%",
-            }}
-          >
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+          <div className="bg-white p-6 rounded-lg max-w-[400px] w-[90%]">
             <h3>本当に「{groupName}」を削除しますか?</h3>
-            <p style={{ color: "red" }}>
+            <p className="text-red-600">
               この操作は取り消せません。メンバー・投稿・招待コードもすべて削除されます。
             </p>
             <form action={formAction}>
@@ -55,9 +35,9 @@ export default function DeleteGroupForm({
               </label>
               <br />
               <input type="text" id="confirmName" name="confirmName" />
-              {state.error && <p style={{ color: "red" }}>{state.error}</p>}
-              <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
-                <button type="submit" style={{ color: "red" }}>
+              {state.error && <p className="text-red-600">{state.error}</p>}
+              <div className="mt-3 flex gap-2">
+                <button type="submit" className="text-red-600">
                   削除する
                 </button>
                 <button type="button" onClick={() => setIsOpen(false)}>

@@ -3,69 +3,34 @@
 import { useState } from "react";
 import Link from "next/link";
 import { logoutAction } from "@/app/logout/actions";
+import { useClickOutside } from "@/hooks/useClickOutside";
 
 export default function UserMenu({ username }: { username: string }) {
   const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useClickOutside<HTMLDivElement>(() => setIsOpen(false));
 
   return (
-    <div style={{ position: "relative" }}>
+    <div className="relative" ref={menuRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: "50%",
-          background: "#e8d9ee",
-          border: "none",
-          cursor: "pointer",
-          fontSize: 16,
-        }}
+        className="w-9 h-9 rounded-full bg-[#e8d9ee] border-0 cursor-pointer text-base"
       >
         {username.charAt(0)}
       </button>
 
       {isOpen && (
-        <div
-          style={{
-            position: "absolute",
-            right: 0,
-            top: "110%",
-            background: "white",
-            border: "1px solid #ccc",
-            borderRadius: 8,
-            minWidth: 160,
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-            overflow: "hidden",
-          }}
-        >
+        <div className="absolute right-0 top-[110%] bg-white border border-[#ccc] rounded-lg min-w-[160px] shadow-[0_2px_8px_rgba(0,0,0,0.1)] overflow-hidden">
           <Link
             href="/mypage"
             onClick={() => setIsOpen(false)}
-            style={{ display: "block", padding: "10px 16px", textDecoration: "none", color: "inherit" }}
+            className="block px-4 py-2.5 no-underline text-inherit"
           >
             マイページ
-          </Link>
-          <Link
-            href="/groups"
-            onClick={() => setIsOpen(false)}
-            style={{ display: "block", padding: "10px 16px", textDecoration: "none", color: "inherit" }}
-          >
-            グループ一覧
           </Link>
           <form action={logoutAction}>
             <button
               type="submit"
-              style={{
-                display: "block",
-                width: "100%",
-                textAlign: "left",
-                padding: "10px 16px",
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                color: "red",
-                fontSize: 14,
-              }}
+              className="block w-full text-left px-4 py-2.5 bg-transparent border-0 cursor-pointer text-red-600 text-sm"
             >
               ログアウト
             </button>

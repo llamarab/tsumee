@@ -17,7 +17,7 @@ export default function EditPostForm({
   const [state, formAction, pending] = useActionState(updatePost, initialState);
 
   return (
-    <main style={{ maxWidth: 500, margin: "40px auto" }}>
+    <main className="max-w-[500px] mx-auto my-10">
       <h1>投稿を編集</h1>
       <form action={formAction}>
         <input type="hidden" name="uuid" value={uuid} />

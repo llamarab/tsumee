@@ -9,7 +9,7 @@ export default function SignupForm() {
   const [state, formAction, pending] = useActionState(registerUser, initialState);
 
   return (
-    <main style={{ maxWidth: 400, margin: "40px auto" }}>
+    <main className="max-w-[400px] mx-auto my-10">
       <h1>ユーザー登録</h1>
       <form action={formAction}>
         <div>

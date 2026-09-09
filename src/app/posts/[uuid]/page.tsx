@@ -37,13 +37,13 @@ export default async function PostPage({
   const canManage = await canManagePost(user.id, post);
 
   return (
-    <main style={{ maxWidth: 600, margin: "40px auto" }}>
+    <main className="max-w-[600px] mx-auto my-10">
       <h1>{post.title}</h1>
       <p>投稿者: {post.author.username}</p>
-      <div style={{ whiteSpace: "pre-wrap" }}>{post.body}</div>
+      <div className="whitespace-pre-wrap">{post.body}</div>
 
       {canManage && (
-        <div style={{ marginTop: 20 }}>
+        <div className="mt-5">
           <Link href={`/posts/${uuid}/edit`}>編集する</Link>
           <form action={deletePost}>
             <input type="hidden" name="uuid" value={uuid} />

@@ -5,13 +5,13 @@ import Link from "next/link";
 
 export default async function MyPage() {
   const user = await getCurrentUser();
-  
+
   if (!user) {
     redirect("/login");
   }
 
   return (
-    <main style={{ maxWidth: 400, margin: "40px auto" }}>
+    <main className="max-w-[400px] mx-auto my-10">
       <h1>マイページ</h1>
       <nav>
         <Link href="/home">ホーム</Link> | <Link href="/groups">グループ一覧</Link>

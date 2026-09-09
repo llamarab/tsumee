@@ -44,7 +44,7 @@ export default async function GroupDetailPage({
   });
 
   return (
-    <main style={{ maxWidth: 500, margin: "40px auto" }}>
+    <main className="max-w-[500px] mx-auto my-10">
       <h1>{membership.group.name}</h1>
       <p>{membership.group.description}</p>
 
@@ -87,7 +87,7 @@ export default async function GroupDetailPage({
       {membership.role === "admin" ? (
         <DeleteGroupForm groupId={groupId} groupName={membership.group.name} />
       ) : (
-        <form action={leaveGroup} style={{ marginTop: 20 }}>
+        <form action={leaveGroup} className="mt-5">
           <input type="hidden" name="groupId" value={groupId} />
           <button type="submit">このグループを抜ける</button>
         </form>

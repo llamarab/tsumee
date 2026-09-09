@@ -1,6 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { goToInviteCode } from "./actions";
 import HomePostForm from "@/components/HomePostForm";
 import Link from "next/link";
 
@@ -9,7 +8,7 @@ export default async function HomePage() {
 
   if (!user) {
     return (
-      <main style={{ maxWidth: 400, margin: "40px auto" }}>
+      <main className="max-w-[400px] mx-auto my-10">
         <h1>招待制グループブログへようこそ</h1>
         <p>グループ内だけで共有できる、招待制のブログです。</p>
         <p>
@@ -31,47 +30,22 @@ export default async function HomePage() {
   }));
 
   return (
-    <main style={{ flex: 1, maxWidth: 600, margin: "40px auto" }}>
-
-      <form action={goToInviteCode} style={{ margin: "16px 0" }}>
-        <label htmlFor="code">招待コードをお持ちの方</label>
-        <input type="text" id="code" name="code" placeholder="招待コードを入力" />
-        <button type="submit">参加する</button>
-      </form>
-
+    <main className="flex-1 max-w-[600px] mx-auto my-10">
       {groups.length === 0 ? (
-        <div
-          style={{
-            border: "1px dashed #ccc",
-            borderRadius: 8,
-            padding: 24,
-            textAlign: "center",
-            marginTop: 16,
-          }}
-        >
+        <div className="border border-dashed border-[#ccc] rounded-lg p-6 text-center mt-4">
           <p>まだ参加しているグループがありません。</p>
-          <p style={{ color: "#666", fontSize: 14 }}>
+          <p className="text-[#666] text-sm">
             新しくグループを作るか、招待コードをお持ちなら上のフォームから参加できます。
           </p>
           <Link
             href="/groups/new"
-            style={{
-              display: "inline-block",
-              marginTop: 8,
-              padding: "8px 16px",
-              background: "#333",
-              color: "#fff",
-              borderRadius: 6,
-              textDecoration: "none",
-            }}
+            className="inline-block mt-2 px-4 py-2 bg-[#333] text-white rounded-md no-underline"
           >
             グループを作成する
           </Link>
         </div>
       ) : (
-        <>
-          <HomePostForm groups={groups} />
-        </>
+        <HomePostForm groups={groups} />
       )}
     </main>
   );

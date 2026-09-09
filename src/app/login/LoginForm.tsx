@@ -9,7 +9,7 @@ export default function LoginForm() {
   const [state, formAction, pending] = useActionState(loginUser, initialState);
 
   return (
-    <main style={{ maxWidth: 400, margin: "40px auto" }}>
+    <main className="max-w-[400px] mx-auto my-10">
       <h1>ログイン</h1>
       <form action={formAction}>
         <div>

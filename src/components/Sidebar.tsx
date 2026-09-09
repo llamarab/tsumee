@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import UserMenu from "./UserMenu";
 import Link from "next/link";
+import AddGroupMenu from "./AddGroupMenu";
 
 export default async function Sidebar() {
   const user = await getCurrentUser();
@@ -33,49 +34,43 @@ export default async function Sidebar() {
   });
 
   return (
-    <aside
-      style={{
-        width: 320,
-        flexShrink: 0,
-        background: "#f7e9ec",
-        padding: 24,
-        boxSizing: "border-box",
-      }}
-    >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+    <aside className="w-80 shrink-0 bg-[#f7e9ec] p-6 box-border">
+      <div className="flex justify-between items-center mb-6">
         <Link
           href="/home"
-          style={{ background: "white", borderRadius: 8, padding: "8px 16px", textDecoration: "none", color: "inherit", fontSize: 14 }}
+          className="bg-white rounded-lg px-4 py-2 no-underline text-inherit text-sm"
         >
           サイトアイコン
         </Link>
         <UserMenu username={user.username} />
       </div>
 
-      <h2 style={{ fontSize: 16 }}>参加中のグループ</h2>
+      <div className="flex justify-between items-center">
+        <h2 className="text-base m-0">参加中のグループ</h2>
+        <AddGroupMenu />
+      </div>
+
       {memberships.length === 0 ? (
-        <p style={{ color: "#666", fontSize: 14 }}>まだ参加しているグループがありません</p>
+        <p className="text-[#666] text-sm">まだ参加しているグループがありません</p>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="flex flex-col gap-3">
           {memberships.map((m) => (
             <Link
               key={String(m.groupId)}
               href={`/groups/${m.groupId}`}
-              style={{ display: "flex", alignItems: "center", gap: 12, background: "white", borderRadius: 16, padding: 12, textDecoration: "none", color: "inherit" }}
+              className="flex items-center gap-3 bg-white rounded-2xl p-3 no-underline text-inherit"
             >
-              <div
-                style={{ width: 40, height: 40, borderRadius: "50%", background: "#e8d9ee", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}
-              >
+              <div className="w-10 h-10 rounded-full bg-[#e8d9ee] flex items-center justify-center text-base shrink-0">
                 {m.group.name.charAt(0)}
               </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, fontWeight: "bold", fontSize: 14 }}>{m.group.name}</p>
-                <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
+              <div className="flex-1 min-w-0">
+                <p className="m-0 font-bold text-sm">{m.group.name}</p>
+                <div className="flex gap-1 mt-1.5">
                   {m.group.memberships.map((mem) => (
                     <div
                       key={mem.id}
                       title={mem.user.username}
-                      style={{ width: 20, height: 20, borderRadius: "50%", background: "#ddd", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10 }}
+                      className="w-5 h-5 rounded-full bg-[#ddd] flex items-center justify-center text-[10px]"
                     >
                       {mem.user.username.charAt(0)}
                     </div>
@@ -88,16 +83,16 @@ export default async function Sidebar() {
         </div>
       )}
 
-      <h2 style={{ fontSize: 16, marginTop: 24 }}>自分が書いた記事</h2>
+      <h2 className="text-base mt-6">自分が書いた記事</h2>
       {myPosts.length === 0 ? (
-        <p style={{ color: "#666", fontSize: 14 }}>まだ記事を書いていません</p>
+        <p className="text-[#666] text-sm">まだ記事を書いていません</p>
       ) : (
-        <ul style={{ listStyle: "none", padding: 0 }}>
+        <ul className="list-none p-0">
           {myPosts.map((post) => (
-            <li key={post.id} style={{ marginBottom: 8 }}>
-              <Link href={`/posts/${post.uuid}`} style={{ textDecoration: "none", color: "inherit" }}>
-                <p style={{ margin: 0, fontSize: 14 }}>{post.title}</p>
-                <p style={{ margin: 0, fontSize: 12, color: "#666" }}>{post.group.name}</p>
+            <li key={post.id} className="mb-2">
+              <Link href={`/posts/${post.uuid}`} className="no-underline text-inherit">
+                <p className="m-0 text-sm">{post.title}</p>
+                <p className="m-0 text-xs text-[#666]">{post.group.name}</p>
               </Link>
             </li>
           ))}
