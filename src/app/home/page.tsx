@@ -1,10 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { truncate } from "@/lib/text";
 import { goToInviteCode } from "./actions";
 import Link from "next/link";
-
-const NEW_POST_WINDOW_HOURS = 24;
 
 export default async function HomePage() {
   const user = await getCurrentUser();
@@ -21,17 +18,14 @@ export default async function HomePage() {
     );
   }
 
-  const since = new Date(Date.now() - NEW_POST_WINDOW_HOURS * 60 * 60 * 1000);
-
   const memberships = await prisma.groupMembership.findMany({
     where: { userId: user.id },
     include: {
       group: {
         include: {
-          posts: {
-            where: { createdAt: { gte: since } },
-            include: { author: true },
-            orderBy: { createdAt: "desc" },
+          memberships: {
+            include: { user: true },
+            orderBy: { id: "asc" },
           },
         },
       },
@@ -40,9 +34,6 @@ export default async function HomePage() {
 
   return (
     <main style={{ maxWidth: 600, margin: "40px auto" }}>
-      <nav>
-        <Link href="/groups">グループ一覧</Link> | <Link href="/mypage">マイページ</Link>
-      </nav>
 
       <form action={goToInviteCode} style={{ margin: "16px 0" }}>
         <label htmlFor="code">招待コードをお持ちの方</label>
@@ -82,37 +73,66 @@ export default async function HomePage() {
       ) : (
         <>
           <h2>参加中のグループ</h2>
-          {memberships.map((m) => (
-            <section key={String(m.groupId)} style={{ marginBottom: 24 }}>
-              <h3>{m.group.name}</h3>
-              {m.group.posts.length === 0 ? (
-                <p style={{ color: "#666" }}>新着記事はありません</p>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  {m.group.posts.map((post) => (
-                    <Link
-                      key={post.id}
-                      href={`/posts/${post.uuid}`}
-                      style={{
-                        display: "block",
-                        border: "1px solid #ccc",
-                        borderRadius: 8,
-                        padding: 12,
-                        textDecoration: "none",
-                        color: "inherit",
-                      }}
-                    >
-                      <h4 style={{ margin: 0 }}>{post.title}</h4>
-                      <p style={{ margin: "4px 0", fontSize: 14, color: "#666" }}>
-                        {post.author.username}
-                      </p>
-                      <p style={{ margin: 0 }}>{truncate(post.body, 100)}</p>
-                    </Link>
-                  ))}
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {memberships.map((m) => (
+              <Link
+                key={String(m.groupId)}
+                href={`/groups/${m.groupId}`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 16,
+                  border: "1px solid #ccc",
+                  borderRadius: 16,
+                  padding: 16,
+                  textDecoration: "none",
+                  color: "inherit",
+                }}
+              >
+                <div
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: "50%",
+                    background: "#e8d9ee",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 18,
+                    flexShrink: 0,
+                  }}
+                >
+                  {m.group.name.charAt(0)}
                 </div>
-              )}
-            </section>
-          ))}
+
+                <div style={{ flex: 1 }}>
+                  <p style={{ margin: 0, fontWeight: "bold" }}>{m.group.name}</p>
+                  <div style={{ display: "flex", gap: 4, marginTop: 8 }}>
+                    {m.group.memberships.map((mem) => (
+                      <div
+                        key={mem.id}
+                        title={mem.user.username}
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: "50%",
+                          background: "#ddd",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: 12,
+                        }}
+                      >
+                        {mem.user.username.charAt(0)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <span style={{ fontSize: 20 }}>→</span>
+              </Link>
+            ))}
+          </div>
         </>
       )}
     </main>

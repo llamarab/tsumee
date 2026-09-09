@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { logoutUser } from "@/app/logout/actions";
+import { logoutAction } from "@/app/logout/actions";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
@@ -19,7 +19,7 @@ export default async function MyPage() {
       <p>ようこそ、{user.username} さん</p>
       <p>メールアドレス: {user.email}</p>
 
-      <form action={logoutUser}>
+      <form action={logoutAction}>
         <button type="submit">ログアウト</button>
       </form>
     </main>
