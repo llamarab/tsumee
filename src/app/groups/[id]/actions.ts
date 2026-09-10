@@ -81,9 +81,11 @@ export async function deleteGroup(
   }
 
   await prisma.$transaction(async (tx) => {
+    // 投稿本体は削除せず、このグループとの紐付けだけ解除する。
+    // 紐付けが0件になった投稿は投稿者本人のみ閲覧できる非公開の投稿として残る
+    await tx.postGroup.deleteMany({ where: { groupId } });
     await tx.groupMembership.deleteMany({ where: { groupId } });
     await tx.inviteCode.deleteMany({ where: { groupId } });
-    await tx.post.deleteMany({ where: { groupId } });
     await tx.groupTable.delete({ where: { id: groupId } });
   });
 
