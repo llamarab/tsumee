@@ -39,7 +39,7 @@ model GroupTable {
   creator     User              @relation("GroupCreatedBy", fields: [createdBy], references: [id])
   memberships GroupMembership[]
   inviteCodes InviteCode[]
-  posts       Post[]
+  postGroups  PostGroup[]
 
   @@map("group_table")
 }
@@ -78,19 +78,30 @@ model InviteCode {
 // 記事
 model Post {
   id        BigInt   @id @default(autoincrement())
-  // 公開URL用(/posts/{uuid})。連番idはURLに露出させない設計のため追加
   uuid      String   @unique @default(uuid()) @db.VarChar(36)
-  groupId   BigInt   @map("group_id")
   authorId  BigInt   @map("author_id")
   title     String   @db.VarChar(255)
   body      String   @db.Text
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  group  GroupTable @relation(fields: [groupId], references: [id])
-  author User       @relation(fields: [authorId], references: [id])
+  author     User        @relation(fields: [authorId], references: [id])
+  postGroups PostGroup[]
 
   @@map("posts")
+}
+
+model PostGroup {
+  id        BigInt   @id @default(autoincrement())
+  postId    BigInt   @map("post_id")
+  groupId   BigInt   @map("group_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  post  Post       @relation(fields: [postId], references: [id])
+  group GroupTable @relation(fields: [groupId], references: [id])
+
+  @@unique([postId, groupId])
+  @@map("post_groups")
 }
 
 // ログインセッション
@@ -104,3 +115,4 @@ model Session {
 
   @@map("sessions")
 }
+
