@@ -39,12 +39,15 @@ export default async function GroupDetailPage({
   });
 
   const posts = await prisma.post.findMany({
-    where: { groupId },
+    where: { postGroups: { some: { groupId } } },
     orderBy: { createdAt: "desc" },
+    include: { _count: { select: { postGroups: true } } },
   });
 
+  const soloPostsCount = posts.filter((p) => p._count.postGroups <= 1).length;
+
   return (
-    <main className="max-w-[500px] mx-auto my-10">
+    <main className="max-w-125 mx-auto my-10">
       <h1>{membership.group.name}</h1>
       <p>{membership.group.description}</p>
 
@@ -85,7 +88,11 @@ export default async function GroupDetailPage({
       </ul>
 
       {membership.role === "admin" ? (
-        <DeleteGroupForm groupId={groupId} groupName={membership.group.name} />
+        <DeleteGroupForm
+          groupId={groupId}
+          groupName={membership.group.name}
+          soloPostsCount={soloPostsCount}
+        />
       ) : (
         <form action={leaveGroup} className="mt-5">
           <input type="hidden" name="groupId" value={groupId} />

@@ -2,9 +2,9 @@
 
 import { useActionState } from "react";
 import { createPost, type CreatePostState } from "@/lib/postActions";
-import { Textarea } from "@/components/ui/textarea"
-import { Input } from "@/components/ui/input"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { GroupToggleCheckbox } from "@/components/GroupToggleCheckbox";
 
 const initialState: CreatePostState = { message: "" };
 
@@ -18,26 +18,25 @@ export default function HomePostForm({
   return (
     <form action={formAction}>
       <div>
-        <label htmlFor="groupId">投稿先グループ</label>
-        <Checkbox />
-        <select id="groupId" name="groupId" required defaultValue="">
-          <option value="" disabled>
-            選択してください
-          </option>
+        <label>投稿先グループ(複数選択可)</label>
+        <div className="flex flex-wrap gap-2 mt-1">
           {groups.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
+            <GroupToggleCheckbox
+              key={g.id}
+              name="groupIds"
+              value={String(g.id)}
+              label={g.name}
+            />
           ))}
-        </select>
+        </div>
       </div>
       <div>
         <label htmlFor="title">タイトル</label>
-        <Input />
+        <Input id="title" name="title" required maxLength={255} />
       </div>
       <div>
         <label htmlFor="body">本文</label>
-        <Textarea />
+        <Textarea id="body" name="body" required rows={6} />
       </div>
       {state?.message && <p aria-live="polite">{state.message}</p>}
       <button type="submit" disabled={pending}>

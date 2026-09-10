@@ -19,19 +19,27 @@ export default async function PostPage({
 
   const post = await prisma.post.findUnique({
     where: { uuid },
-    include: { author: true },
+    include: { author: true, postGroups: { include: { group: true } } },
   });
 
   if (!post) {
     notFound();
   }
 
-  const membership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId: post.groupId, userId: user.id } },
-  });
+  const isOrphaned = post.postGroups.length === 0;
 
-  if (!membership) {
-    notFound();
+  if (isOrphaned) {
+    if (post.authorId !== user.id) {
+      notFound();
+    }
+  } else {
+    const groupIds = post.postGroups.map((pg) => pg.groupId);
+    const membership = await prisma.groupMembership.findFirst({
+      where: { groupId: { in: groupIds }, userId: user.id },
+    });
+    if (!membership) {
+      notFound();
+    }
   }
 
   const canManage = await canManagePost(user.id, post);
@@ -40,6 +48,15 @@ export default async function PostPage({
     <main className="max-w-150 mx-auto my-10">
       <h1>{post.title}</h1>
       <p>投稿者: {post.author.username}</p>
+      {isOrphaned ? (
+        <p className="text-sm text-[#666]">
+          (所属していたグループが削除されたため、非公開の投稿になっています。あなたにしか見えません)
+        </p>
+      ) : (
+        <p className="text-sm text-[#666]">
+          投稿先: {post.postGroups.map((pg) => pg.group.name).join("・")}
+        </p>
+      )}
       <div className="whitespace-pre-wrap">{post.body}</div>
 
       {canManage && (

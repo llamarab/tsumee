@@ -17,7 +17,7 @@ export async function deletePost(formData: FormData) {
   const post = await prisma.post.findUnique({ where: { uuid } });
 
   if (!post) {
-    redirect("/mypage");
+    redirect("/home");
   }
 
   const allowed = await canManagePost(user.id, post);
@@ -25,8 +25,11 @@ export async function deletePost(formData: FormData) {
     throw new Error("この投稿を削除する権限がありません");
   }
 
-  await prisma.post.delete({ where: { uuid } });
+  await prisma.$transaction(async (tx) => {
+    await tx.postGroup.deleteMany({ where: { postId: post.id } });
+    await tx.post.delete({ where: { uuid } });
+  });
 
   revalidatePath("/", "layout");
-  redirect(`/groups/${post.groupId}`);
+  redirect("/home");
 }

@@ -30,7 +30,7 @@ export default async function Sidebar() {
     where: { authorId: user.id },
     orderBy: { createdAt: "desc" },
     take: 5,
-    include: { group: true },
+    include: { postGroups: { include: { group: true } } },
   });
 
   return (
@@ -92,7 +92,11 @@ export default async function Sidebar() {
             <li key={post.id} className="mb-2">
               <Link href={`/posts/${post.uuid}`} className="no-underline text-inherit">
                 <p className="m-0 text-sm">{post.title}</p>
-                <p className="m-0 text-xs text-[#666]">{post.group.name}</p>
+                <p className="m-0 text-xs text-[#666]">
+                  {post.postGroups.length > 0
+                    ? post.postGroups.map((pg) => pg.group.name).join("・")
+                    : "非公開(グループ削除済み)"}
+                </p>
               </Link>
             </li>
           ))}

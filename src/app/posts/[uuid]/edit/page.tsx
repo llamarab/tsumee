@@ -15,18 +15,29 @@ export default async function EditPostPage({
 
   const { uuid } = await params;
 
-  const post = await prisma.post.findUnique({ where: { uuid } });
+  const post = await prisma.post.findUnique({
+    where: { uuid },
+    include: { postGroups: true },
+  });
 
   if (!post) {
     notFound();
   }
 
-  const membership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId: post.groupId, userId: user.id } },
-  });
+  const isOrphaned = post.postGroups.length === 0;
 
-  if (!membership) {
-    notFound();
+  if (isOrphaned) {
+    if (post.authorId !== user.id) {
+      notFound();
+    }
+  } else {
+    const groupIds = post.postGroups.map((pg) => pg.groupId);
+    const membership = await prisma.groupMembership.findFirst({
+      where: { groupId: { in: groupIds }, userId: user.id },
+    });
+    if (!membership) {
+      notFound();
+    }
   }
 
   if (post.authorId !== user.id) {

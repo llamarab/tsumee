@@ -2,15 +2,19 @@ import { prisma } from "@/lib/prisma";
 
 export async function canManagePost(
   userId: bigint,
-  post: { authorId: bigint; groupId: bigint }
+  post: { id: bigint; authorId: bigint }
 ) {
   if (post.authorId === userId) {
     return true;
   }
 
-  const membership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId: post.groupId, userId } },
+  const adminMembership = await prisma.groupMembership.findFirst({
+    where: {
+      userId,
+      role: "admin",
+      group: { postGroups: { some: { postId: post.id } } },
+    },
   });
 
-  return membership?.role === "admin";
+  return adminMembership !== null;
 }
