@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import { createPost, type CreatePostState } from "@/lib/postActions";
 import { Textarea } from "@/components/ui/textarea"
-
+import { Input } from "@/components/ui/input"
+import { Checkbox } from "@/components/ui/checkbox"
 
 const initialState: CreatePostState = { message: "" };
 
@@ -18,6 +19,7 @@ export default function HomePostForm({
     <form action={formAction}>
       <div>
         <label htmlFor="groupId">投稿先グループ</label>
+        <Checkbox />
         <select id="groupId" name="groupId" required defaultValue="">
           <option value="" disabled>
             選択してください
@@ -31,7 +33,7 @@ export default function HomePostForm({
       </div>
       <div>
         <label htmlFor="title">タイトル</label>
-        <input type="text" id="title" name="title" required maxLength={255} />
+        <Input />
       </div>
       <div>
         <label htmlFor="body">本文</label>
