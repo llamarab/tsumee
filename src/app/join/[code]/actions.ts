@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function joinGroup(formData: FormData) {
@@ -47,5 +48,6 @@ export async function joinGroup(formData: FormData) {
     }
   });
 
+  revalidatePath("/", "layout");
   redirect(`/groups/${invite.groupId}`);
 }

@@ -43,8 +43,21 @@ export async function leaveGroup(formData: FormData) {
 
   const groupId = Number(formData.get("groupId"));
 
-  await prisma.groupMembership.deleteMany({
-    where: { groupId, userId: user.id },
+  await prisma.$transaction(async (tx) => {
+    // グループ削除時と同様、抜けた本人の投稿とこのグループとの紐付けだけを解除する。
+    // 紐付けが0件になった投稿は投稿者本人のみ閲覧できる非公開の投稿として残る
+    const ownPosts = await tx.post.findMany({
+      where: { authorId: user.id, postGroups: { some: { groupId } } },
+      select: { id: true },
+    });
+
+    await tx.postGroup.deleteMany({
+      where: { groupId, postId: { in: ownPosts.map((p) => p.id) } },
+    });
+
+    await tx.groupMembership.deleteMany({
+      where: { groupId, userId: user.id },
+    });
   });
 
   revalidatePath("/", "layout");
