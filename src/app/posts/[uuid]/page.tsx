@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { canManagePost } from "@/lib/permissions";
-import { deletePost } from "./actions";
+import { deletePost, makePostPrivate } from "./actions";
 
 export default async function PostPage({
   params,
@@ -42,7 +42,8 @@ export default async function PostPage({
     }
   }
 
-  const canManage = await canManagePost(user.id, post);
+  const canManage = await canManagePost(user.id, post);    
+  const isAuthor = post.authorId === user.id;
 
   return (
     <main className="max-w-150 mx-auto my-10">
@@ -50,7 +51,7 @@ export default async function PostPage({
       <p>投稿者: {post.author.username}</p>
       {isOrphaned ? (
         <p className="text-sm text-[#666]">
-          (所属していたグループが削除されたため、非公開の投稿になっています。あなたにしか見えません)
+          (非公開の投稿です。あなたにしか見えません)
         </p>
       ) : (
         <p className="text-sm text-[#666]">
@@ -62,6 +63,12 @@ export default async function PostPage({
       {canManage && (
         <div className="mt-5">
           <Link href={`/posts/${uuid}/edit`}>編集する</Link>
+          {isAuthor && !isOrphaned && (
+            <form action={makePostPrivate}>
+              <input type="hidden" name="uuid" value={uuid} />
+              <button type="submit">非公開にする</button>
+            </form>
+          )}
           <form action={deletePost}>
             <input type="hidden" name="uuid" value={uuid} />
             <button type="submit">削除する</button>

@@ -95,7 +95,7 @@ export default async function Sidebar() {
                 <p className="m-0 text-xs text-[#666]">
                   {post.postGroups.length > 0
                     ? post.postGroups.map((pg) => pg.group.name).join("・")
-                    : "非公開(グループ削除済み)"}
+                    : "非公開の投稿"}
                 </p>
               </Link>
             </li>
