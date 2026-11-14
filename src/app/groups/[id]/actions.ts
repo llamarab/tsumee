@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { unlinkUserPostsFromGroup } from "@/lib/postGroups";
 
 export async function createInviteCode(formData: FormData) {
   const user = await getCurrentUser();
@@ -46,14 +47,7 @@ export async function leaveGroup(formData: FormData) {
   await prisma.$transaction(async (tx) => {
     // グループ削除時と同様、抜けた本人の投稿とこのグループとの紐付けだけを解除する。
     // 紐付けが0件になった投稿は投稿者本人のみ閲覧できる非公開の投稿として残る
-    const ownPosts = await tx.post.findMany({
-      where: { authorId: user.id, postGroups: { some: { groupId } } },
-      select: { id: true },
-    });
-
-    await tx.postGroup.deleteMany({
-      where: { groupId, postId: { in: ownPosts.map((p) => p.id) } },
-    });
+    await unlinkUserPostsFromGroup(tx, user.id, groupId);
 
     await tx.groupMembership.deleteMany({
       where: { groupId, userId: user.id },
@@ -62,6 +56,52 @@ export async function leaveGroup(formData: FormData) {
 
   revalidatePath("/", "layout");
   redirect("/home");
+}
+
+export async function removeMember(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  const groupId = Number(formData.get("groupId"));
+  const targetUserId = BigInt(String(formData.get("userId") ?? "0"));
+
+  const myMembership = await prisma.groupMembership.findUnique({
+    where: { groupId_userId: { groupId, userId: user.id } },
+  });
+
+  if (!myMembership || myMembership.role !== "admin") {
+    throw new Error("権限がありません");
+  }
+
+  if (targetUserId === user.id) {
+    throw new Error("自分自身は除名できません");
+  }
+
+  const target = await prisma.groupMembership.findUnique({
+    where: { groupId_userId: { groupId, userId: targetUserId } },
+  });
+
+  if (!target) {
+    throw new Error("このメンバーはグループに参加していません");
+  }
+
+  if (target.role === "admin") {
+    throw new Error("管理者は除名できません");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    // 自分で抜けた時と同様、除名された人の投稿とこのグループとの紐付けだけを解除する。
+    // 紐付けが0件になった投稿は投稿者本人のみ閲覧できる非公開の投稿として残る
+    await unlinkUserPostsFromGroup(tx, targetUserId, groupId);
+
+    await tx.groupMembership.delete({
+      where: { groupId_userId: { groupId, userId: targetUserId } },
+    });
+  });
+
+  revalidatePath("/", "layout");
 }
 
 export type DeleteGroupState = {

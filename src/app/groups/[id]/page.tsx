@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import { createInviteCode, leaveGroup } from "./actions";
 import DeleteGroupForm from "./DeleteGroupForm";
+import RemoveMemberButton from "./RemoveMemberButton";
 import Link from "next/link";
 
 export default async function GroupDetailPage({
@@ -50,6 +51,9 @@ export default async function GroupDetailPage({
     <main className="max-w-125 mx-auto my-10">
       <h1>{membership.group.name}</h1>
       <p>{membership.group.description}</p>
+      {membership.role === "admin" && (
+        <Link href={`/groups/${groupId}/edit`}>グループを編集</Link>
+      )}
 
       <h2>メンバー</h2>
       <ul>
@@ -57,6 +61,13 @@ export default async function GroupDetailPage({
           <li key={m.id}>
             {m.user.username}
             {m.role === "admin" && "(管理者)"}
+            {membership.role === "admin" && m.role !== "admin" && m.userId !== user.id && (
+              <RemoveMemberButton
+                groupId={groupId}
+                userId={String(m.userId)}
+                username={m.user.username}
+              />
+            )}
           </li>
         ))}
       </ul>
