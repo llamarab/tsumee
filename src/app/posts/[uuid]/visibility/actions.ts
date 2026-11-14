@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { unlinkPostFromGroups } from "@/lib/postGroups";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 
 export type UpdateVisibilityState = {
   message: string;
@@ -53,5 +53,5 @@ export async function updateVisibility(
   });
 
   revalidatePath("/", "layout");
-  redirect(`/posts/${uuid}`);
+  redirect(`/posts/${uuid}`, RedirectType.replace);
 }

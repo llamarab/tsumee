@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 
 export type UpdatePostState = {
   message: string;
@@ -38,5 +38,5 @@ export async function updatePost(
   });
 
   revalidatePath("/", "layout");
-  redirect(`/posts/${uuid}`);
+  redirect(`/posts/${uuid}`, RedirectType.replace);
 }
