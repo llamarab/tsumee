@@ -44,6 +44,13 @@ export async function leaveGroup(formData: FormData) {
 
   const groupId = Number(formData.get("groupId"));
 
+  const group = await prisma.groupTable.findUnique({ where: { id: groupId } });
+
+  // 作成者はグループを抜けられない(画面にもボタンを出していないが、直接送信された場合に備える)
+  if (group && group.createdBy === user.id) {
+    throw new Error("グループの作成者はグループを抜けられません");
+  }
+
   await prisma.$transaction(async (tx) => {
     // グループ削除時と同様、抜けた本人の投稿とこのグループとの紐付けだけを解除する。
     // 紐付けが0件になった投稿は投稿者本人のみ閲覧できる非公開の投稿として残る
@@ -104,6 +111,48 @@ export async function removeMember(formData: FormData) {
   revalidatePath("/", "layout");
 }
 
+// 作成者がメンバーの管理者権限を付与・剥奪する。管理者同士ではこの操作はできない
+export async function setAdminRole(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  const groupId = Number(formData.get("groupId"));
+  const targetUserId = BigInt(String(formData.get("userId") ?? "0"));
+  const role = String(formData.get("role") ?? "");
+
+  if (role !== "admin" && role !== "member") {
+    throw new Error("不正な操作です");
+  }
+
+  const group = await prisma.groupTable.findUnique({ where: { id: groupId } });
+
+  if (!group || group.createdBy !== user.id) {
+    throw new Error("権限がありません");
+  }
+
+  // 作成者自身の権限は変更できない
+  if (targetUserId === user.id) {
+    throw new Error("自分自身の権限は変更できません");
+  }
+
+  const target = await prisma.groupMembership.findUnique({
+    where: { groupId_userId: { groupId, userId: targetUserId } },
+  });
+
+  if (!target) {
+    throw new Error("このメンバーはグループに参加していません");
+  }
+
+  await prisma.groupMembership.update({
+    where: { groupId_userId: { groupId, userId: targetUserId } },
+    data: { role },
+  });
+
+  revalidatePath(`/groups/${groupId}`);
+}
+
 export type DeleteGroupState = {
   error?: string;
 };
@@ -125,7 +174,8 @@ export async function deleteGroup(
     include: { group: true },
   });
 
-  if (!membership || membership.role !== "admin") {
+  // グループの削除は作成者のみ可能(管理者でも削除はできない)
+  if (!membership || membership.group.createdBy !== user.id) {
     throw new Error("権限がありません");
   }
 

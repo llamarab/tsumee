@@ -4,6 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import { createInviteCode } from "./actions";
 import DeleteGroupForm from "./DeleteGroupForm";
 import LeaveGroupButton from "./LeaveGroupButton";
+import AdminRoleButton from "./AdminRoleButton";
 import RemoveMemberButton from "./RemoveMemberButton";
 import Link from "next/link";
 
@@ -48,6 +49,10 @@ export default async function GroupDetailPage({
 
   const soloPostsCount = posts.filter((p) => p._count.postGroups <= 1).length;
 
+  // 作成者(グループを作った人)は管理者とは別の役割として扱う。
+  // 作成者のメンバー情報の role も "admin" なので、管理者ができる操作はすべて作成者もできる
+  const isOwner = membership.group.createdBy === user.id;
+
   return (
     <main className="max-w-125 mx-auto my-10">
       <h1>{membership.group.name}</h1>
@@ -61,7 +66,17 @@ export default async function GroupDetailPage({
         {members.map((m) => (
           <li key={m.id}>
             {m.user.username}
-            {m.role === "admin" && "(管理者)"}
+            {m.userId === membership.group.createdBy
+              ? "(作成者)"
+              : m.role === "admin" && "(管理者)"}
+            {isOwner && m.userId !== user.id && (
+              <AdminRoleButton
+                groupId={groupId}
+                userId={String(m.userId)}
+                username={m.user.username}
+                isAdmin={m.role === "admin"}
+              />
+            )}
             {membership.role === "admin" && m.role !== "admin" && m.userId !== user.id && (
               <RemoveMemberButton
                 groupId={groupId}
@@ -99,7 +114,8 @@ export default async function GroupDetailPage({
         ))}
       </ul>
 
-      {membership.role === "admin" ? (
+      {/* 作成者はグループを抜けられない。削除は作成者のみ可能 */}
+      {isOwner ? (
         <DeleteGroupForm
           groupId={groupId}
           groupName={membership.group.name}
