@@ -25,12 +25,11 @@ export async function createInviteCode(formData: FormData) {
 
   const code = crypto.randomBytes(8).toString("hex");
 
-  await prisma.inviteCode.create({
-    data: {
-      groupId,
-      code,
-      createdBy: user.id,
-    },
+  // 招待コードは1グループにつき1つ。既にある場合はコードを作り直す(古いコードは使えなくなる)
+  await prisma.inviteCode.upsert({
+    where: { groupId },
+    create: { groupId, code, createdBy: user.id },
+    update: { code, createdBy: user.id, useCount: 0 },
   });
 
   revalidatePath(`/groups/${groupId}`);

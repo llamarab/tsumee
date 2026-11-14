@@ -38,7 +38,7 @@ model GroupTable {
 
   creator     User              @relation("GroupCreatedBy", fields: [createdBy], references: [id])
   memberships GroupMembership[]
-  inviteCodes InviteCode[]
+  inviteCode  InviteCode?
   postGroups  PostGroup[]
 
   @@map("group_table")
@@ -62,7 +62,7 @@ model GroupMembership {
 // 招待コード
 model InviteCode {
   id        BigInt    @id @default(autoincrement())
-  groupId   BigInt    @map("group_id")
+  groupId   BigInt    @unique @map("group_id")
   code      String    @unique @db.VarChar(255)
   createdBy BigInt    @map("created_by")
   expiresAt DateTime? @map("expires_at")

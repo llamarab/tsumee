@@ -6,6 +6,8 @@ import DeleteGroupForm from "./DeleteGroupForm";
 import LeaveGroupButton from "./LeaveGroupButton";
 import AdminRoleButton from "./AdminRoleButton";
 import RemoveMemberButton from "./RemoveMemberButton";
+import CopyInviteButton from "./CopyInviteButton";
+import RegenerateInviteButton from "./RegenerateInviteButton";
 import Link from "next/link";
 
 export default async function GroupDetailPage({
@@ -36,10 +38,11 @@ export default async function GroupDetailPage({
     orderBy: { id: "asc" },
   });
 
-  const inviteCodes = await prisma.inviteCode.findMany({
-    where: { groupId },
-    orderBy: { id: "desc" },
-  });
+  // 招待コードは管理者だけが見られる
+  const isAdmin = membership.role === "admin";
+  const inviteCode = isAdmin
+    ? await prisma.inviteCode.findUnique({ where: { groupId } })
+    : null;
 
   const posts = await prisma.post.findMany({
     where: { postGroups: { some: { groupId } } },
@@ -88,22 +91,28 @@ export default async function GroupDetailPage({
         ))}
       </ul>
 
-      {membership.role === "admin" && (
-        <form action={createInviteCode}>
-          <input type="hidden" name="groupId" value={groupId} />
-          <button type="submit">招待コードを発行する</button>
-        </form>
+      {isAdmin && (
+        <>
+          <h2>招待コード</h2>
+          {inviteCode ? (
+            <div>
+              <p>
+                <code>{inviteCode.code}</code>
+                (使用回数: {inviteCode.useCount})
+              </p>
+              <div className="flex gap-2">
+                <CopyInviteButton code={inviteCode.code} />
+                <RegenerateInviteButton groupId={groupId} />
+              </div>
+            </div>
+          ) : (
+            <form action={createInviteCode}>
+              <input type="hidden" name="groupId" value={groupId} />
+              <button type="submit">招待コードを発行する</button>
+            </form>
+          )}
+        </>
       )}
-
-      <h2>招待コード一覧</h2>
-      <ul>
-        {inviteCodes.map((invite) => (
-          <li key={invite.id}>
-            <Link href={`/join/${invite.code}`}>{invite.code}</Link>
-            (使用回数: {invite.useCount})
-          </li>
-        ))}
-      </ul>
 
       <h2>投稿一覧</h2>
       <ul>
