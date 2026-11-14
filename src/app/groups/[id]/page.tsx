@@ -1,8 +1,9 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
-import { createInviteCode, leaveGroup } from "./actions";
+import { createInviteCode } from "./actions";
 import DeleteGroupForm from "./DeleteGroupForm";
+import LeaveGroupButton from "./LeaveGroupButton";
 import RemoveMemberButton from "./RemoveMemberButton";
 import Link from "next/link";
 
@@ -105,10 +106,7 @@ export default async function GroupDetailPage({
           soloPostsCount={soloPostsCount}
         />
       ) : (
-        <form action={leaveGroup} className="mt-5">
-          <input type="hidden" name="groupId" value={groupId} />
-          <button type="submit">このグループを抜ける</button>
-        </form>
+        <LeaveGroupButton groupId={groupId} groupName={membership.group.name} />
       )}
     </main>
   );
