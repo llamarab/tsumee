@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { loginUser, type LoginState } from "./actions";
 
 const initialState: LoginState = { message: "" };
@@ -10,7 +11,9 @@ export default function LoginForm() {
 
   return (
     <main className="max-w-[400px] mx-auto my-10">
-      <h1>ログイン</h1>
+      <h1>招待制グループブログへようこそ</h1>
+      <p>グループ内だけで共有できる、招待制のブログです。</p>
+      <h2>ログイン</h2>
       <form action={formAction}>
         <div>
           <label htmlFor="email">メールアドレス</label>
@@ -25,6 +28,9 @@ export default function LoginForm() {
           {pending ? "ログイン中..." : "ログイン"}
         </button>
       </form>
+      <p>
+        アカウントをお持ちでない方は <Link href="/signup">新規登録</Link>
+      </p>
     </main>
   );
 }

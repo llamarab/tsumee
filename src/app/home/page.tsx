@@ -2,20 +2,13 @@ import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import HomePostForm from "@/components/HomePostForm";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export default async function HomePage() {
   const user = await getCurrentUser();
 
   if (!user) {
-    return (
-      <main className="max-w-100 mx-auto my-10">
-        <h1>招待制グループブログへようこそ</h1>
-        <p>グループ内だけで共有できる、招待制のブログです。</p>
-        <p>
-          <Link href="/login">ログイン</Link> / <Link href="/signup">新規登録</Link>
-        </p>
-      </main>
-    );
+    redirect("/login");
   }
 
   const memberships = await prisma.groupMembership.findMany({

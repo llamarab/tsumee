@@ -15,5 +15,5 @@ export async function logoutAction() {
 
   cookieStore.delete(SESSION_COOKIE_NAME);
 
-  redirect("/home");
+  redirect("/login");
 }
