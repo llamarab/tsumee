@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { canManagePost } from "@/lib/permissions";
-import { deletePost, makePostPrivate } from "./actions";
+import { deletePost } from "./actions";
 
 export default async function PostPage({
   params,
@@ -63,12 +63,9 @@ export default async function PostPage({
       {canManage && (
         <div className="mt-5">
           <Link href={`/posts/${uuid}/edit`}>編集する</Link>
-          {isAuthor && !isOrphaned && (
-            <form action={makePostPrivate}>
-              <input type="hidden" name="uuid" value={uuid} />
-              <button type="submit">非公開にする</button>
-            </form>
-          )}
+            {isAuthor && (
+              <Link href={`/posts/${uuid}/visibility`}>公開範囲を変更</Link>
+            )}
           <form action={deletePost}>
             <input type="hidden" name="uuid" value={uuid} />
             <button type="submit">削除する</button>

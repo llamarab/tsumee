@@ -35,27 +35,3 @@ export async function deletePost(formData: FormData) {
   redirect("/home");
 }
 
-
-export async function makePostPrivate(formData: FormData) {
-  const user = await getCurrentUser();
-  if (!user) {
-    redirect("/login");
-  }
-
-  const uuid = String(formData.get("uuid") ?? "");
-
-  const post = await prisma.post.findUnique({ where: { uuid } });
-
-  if (!post) {
-    redirect("/home");
-  }
-
-  if (post.authorId !== user.id) {
-    throw new Error("この投稿を非公開にする権限がありません");
-  }
-
-  await unlinkPostFromGroups(prisma, post.id);
-
-  revalidatePath("/", "layout");
-  redirect(`/posts/${uuid}`);
-}
