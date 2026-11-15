@@ -130,6 +130,7 @@ export default async function GroupDetailPage({
           groupId={groupId}
           groupName={membership.group.name}
           soloPostsCount={soloPostsCount}
+          memberCount={members.length}
         />
       ) : (
         <LeaveGroupButton groupId={groupId} groupName={membership.group.name} />

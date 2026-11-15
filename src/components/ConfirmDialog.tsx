@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
+type ActionResult = { error?: string };
+
 type Props = {
   /** ダイアログを開くボタン(<Button> などを渡す) */
   trigger: ReactNode;
@@ -23,9 +25,12 @@ type Props = {
   confirmLabel: string;
   /** 確定ボタンの色。危険な操作でなければ "default" にする */
   confirmVariant?: "destructive" | "default";
-  /** 確定時に実行するサーバーアクション */
-  action: (formData: FormData) => Promise<void>;
-  /** フォームに含める hidden input など */
+  /**
+   * 確定時に実行するサーバーアクション。
+   * { error } を返した場合はダイアログを閉じずにエラーを表示する
+   */
+  action: (formData: FormData) => Promise<ActionResult | void>;
+  /** フォームに含める hidden input や入力欄など(説明文の下に表示される) */
   children?: ReactNode;
 };
 
@@ -42,9 +47,16 @@ export default function ConfirmDialog({
   children,
 }: Props) {
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    // 開き直したときに前回のエラーが残らないようにする
+    if (!next) setError(null);
+  }
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
       <AlertDialogContent>
         {/*
@@ -53,18 +65,27 @@ export default function ConfirmDialog({
         */}
         <form
           action={async (formData) => {
-            await action(formData);
-            setOpen(false);
+            const result = await action(formData);
+            if (result?.error) {
+              setError(result.error);
+              return;
+            }
+            handleOpenChange(false);
           }}
           className="grid gap-3"
         >
-          {children}
           <AlertDialogHeader>
             <AlertDialogTitle>{title}</AlertDialogTitle>
             {description && (
               <AlertDialogDescription>{description}</AlertDialogDescription>
             )}
           </AlertDialogHeader>
+          {children}
+          {error && (
+            <p className="text-sm text-destructive" aria-live="polite">
+              {error}
+            </p>
+          )}
           <AlertDialogFooter>
             <CancelButton />
             <SubmitButton label={confirmLabel} variant={confirmVariant} />

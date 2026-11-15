@@ -156,10 +156,7 @@ export type DeleteGroupState = {
   error?: string;
 };
 
-export async function deleteGroup(
-  prevState: DeleteGroupState,
-  formData: FormData
-): Promise<DeleteGroupState> {
+export async function deleteGroup(formData: FormData): Promise<DeleteGroupState> {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
@@ -178,7 +175,10 @@ export async function deleteGroup(
     throw new Error("権限がありません");
   }
 
-  if (confirmName !== membership.group.name) {
+  // 作成者以外のメンバーがいるときだけ、確認のためグループ名の入力を求める。
+  // 画面側の表示に頼らず、ここでもメンバー数を数えて判定する
+  const memberCount = await prisma.groupMembership.count({ where: { groupId } });
+  if (memberCount > 1 && confirmName !== membership.group.name) {
     return { error: "グループ名が一致しません" };
   }
 
