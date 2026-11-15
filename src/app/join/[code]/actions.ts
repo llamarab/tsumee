@@ -4,14 +4,15 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { withNext } from "@/lib/nextPath";
 
 export async function joinGroup(formData: FormData) {
+  const code = String(formData.get("code") ?? "");
+
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/login");
+    redirect(withNext("/login", `/join/${encodeURIComponent(code)}`));
   }
-
-  const code = String(formData.get("code") ?? "");
 
   const invite = await prisma.inviteCode.findUnique({ where: { code } });
 

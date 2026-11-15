@@ -4,18 +4,21 @@ import { redirect, notFound } from "next/navigation";
 import { joinGroup } from "./actions";
 import { Button } from "@/components/ui/button";
 import PageContainer from "@/components/PageContainer";
+import { withNext } from "@/lib/nextPath";
 
 export default async function JoinPage({
   params,
 }: {
   params: Promise<{ code: string }>;
 }) {
+  const { code } = await params;
+
+  // Cookieはあるがセッションが切れている場合はproxyを通過してここに来るので、
+  // ここでも戻り先を付けてログイン画面へ送る
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/login");
+    redirect(withNext("/login", `/join/${encodeURIComponent(code)}`));
   }
-
-  const { code } = await params;
 
   const invite = await prisma.inviteCode.findUnique({
     where: { code },

@@ -7,16 +7,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerUser, type SignupState } from "./actions";
 import PageContainer from "@/components/PageContainer";
+import { withNext } from "@/lib/nextPath";
 
 const initialState: SignupState = { message: "" };
 
-export default function SignupForm() {
+export default function SignupForm({ next }: { next: string | null }) {
   const [state, formAction, pending] = useActionState(registerUser, initialState);
 
   return (
     <PageContainer size="narrow">
       <h1>ユーザー登録</h1>
       <form action={formAction} className="grid gap-4">
+        {next && <input type="hidden" name="next" value={next} />}
         <div className="grid gap-1.5">
           <Label htmlFor="username">ユーザー名</Label>
           <Input type="text" id="username" name="username" required />
@@ -39,7 +41,7 @@ export default function SignupForm() {
         </Button>
       </form>
       <p>
-        アカウントをお持ちの方は <Link href="/login">ログイン</Link>
+        アカウントをお持ちの方は <Link href={withNext("/login", next)}>ログイン</Link>
       </p>
     </PageContainer>
   );

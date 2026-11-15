@@ -5,7 +5,14 @@ import { Button } from "@/components/ui/button";
 
 type Status = "idle" | "copied" | "failed";
 
-export default function CopyInviteButton({ code }: { code: string }) {
+// kind="link" なら招待リンク(https://〜/join/コード)、kind="code" ならコードだけをコピーする
+export default function CopyInviteButton({
+  code,
+  kind,
+}: {
+  code: string;
+  kind: "link" | "code";
+}) {
   const [status, setStatus] = useState<Status>("idle");
 
   // 表示を2秒後に元に戻す
@@ -16,14 +23,23 @@ export default function CopyInviteButton({ code }: { code: string }) {
   }, [status]);
 
   async function handleCopy() {
+    // リンクのドメインは、今開いているページと同じものを使う
+    // (サーバー側では実際にアクセスされたドメインがわからないため、ブラウザ側で組み立てる)
+    const text =
+      kind === "link"
+        ? `${window.location.origin}/join/${encodeURIComponent(code)}`
+        : code;
+
     try {
       // navigator.clipboard は https か localhost でしか使えない
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(text);
       setStatus("copied");
     } catch {
       setStatus("failed");
     }
   }
+
+  const label = kind === "link" ? "リンクをコピー" : "コードをコピー";
 
   return (
     <Button type="button" variant="outline" onClick={handleCopy}>
@@ -31,7 +47,7 @@ export default function CopyInviteButton({ code }: { code: string }) {
         ? "コピーしました"
         : status === "failed"
           ? "コピーできませんでした"
-          : "コードをコピー"}
+          : label}
     </Button>
   );
 }

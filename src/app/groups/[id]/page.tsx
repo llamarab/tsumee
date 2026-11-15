@@ -102,8 +102,9 @@ export default async function GroupDetailPage({
                 <code>{inviteCode.code}</code>
                 (使用回数: {inviteCode.useCount})
               </p>
-              <div className="flex gap-2">
-                <CopyInviteButton code={inviteCode.code} />
+              <div className="flex flex-wrap gap-2">
+                <CopyInviteButton code={inviteCode.code} kind="link" />
+                <CopyInviteButton code={inviteCode.code} kind="code" />
                 <RegenerateInviteButton groupId={groupId} />
               </div>
             </div>

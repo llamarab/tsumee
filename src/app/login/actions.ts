@@ -5,6 +5,7 @@ import { verifyPassword } from "@/lib/password";
 import { generateSessionToken, SESSION_COOKIE_NAME } from "@/lib/session";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getSafeNextPath } from "@/lib/nextPath";
 
 export type LoginState = {
   message: string;
@@ -18,6 +19,8 @@ export async function loginUser(
 ): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  // フォームの値は書き換えられる可能性があるので、ここでも必ずチェックする
+  const next = getSafeNextPath(formData.get("next"));
 
   if (!email || !password) {
     return { message: "メールアドレスとパスワードを入力してください" };
@@ -60,5 +63,5 @@ export async function loginUser(
     maxAge: SESSION_DURATION_SECONDS,
   });
 
-  redirect("/home");
+  redirect(next ?? "/home");
 }

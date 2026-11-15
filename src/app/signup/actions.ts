@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { redirect } from "next/navigation";
+import { getSafeNextPath, withNext } from "@/lib/nextPath";
 
 export type SignupState = {
   message: string;
@@ -15,6 +16,7 @@ export async function registerUser(
   const username = String(formData.get("username") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const next = getSafeNextPath(formData.get("next"));
 
   if (!username || !email || !password) {
     return { message: "すべての項目を入力してください" };
@@ -34,5 +36,6 @@ export async function registerUser(
     data: { username, email, passwordHash },
   });
 
-  redirect("/login");
+  // 登録後はログイン画面へ。戻り先(next)もそのまま引き継ぐ
+  redirect(withNext("/login", next));
 }

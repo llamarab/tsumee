@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginUser, type LoginState } from "./actions";
 import PageContainer from "@/components/PageContainer";
+import { withNext } from "@/lib/nextPath";
 
 const initialState: LoginState = { message: "" };
 
-export default function LoginForm() {
+export default function LoginForm({ next }: { next: string | null }) {
   const [state, formAction, pending] = useActionState(loginUser, initialState);
 
   return (
@@ -19,6 +20,7 @@ export default function LoginForm() {
       <p>グループ内だけで共有できる、招待制のブログです。</p>
       <h2>ログイン</h2>
       <form action={formAction} className="grid gap-4">
+        {next && <input type="hidden" name="next" value={next} />}
         <div className="grid gap-1.5">
           <Label htmlFor="email">メールアドレス</Label>
           <Input type="email" id="email" name="email" required />
@@ -37,7 +39,7 @@ export default function LoginForm() {
         </Button>
       </form>
       <p>
-        アカウントをお持ちでない方は <Link href="/signup">新規登録</Link>
+        アカウントをお持ちでない方は <Link href={withNext("/signup", next)}>新規登録</Link>
       </p>
     </PageContainer>
   );
