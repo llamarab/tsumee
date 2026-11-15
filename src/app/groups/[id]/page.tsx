@@ -8,6 +8,7 @@ import AdminRoleButton from "./AdminRoleButton";
 import RemoveMemberButton from "./RemoveMemberButton";
 import CopyInviteButton from "./CopyInviteButton";
 import RegenerateInviteButton from "./RegenerateInviteButton";
+import PostList from "./PostList";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import PageContainer from "@/components/PageContainer";
@@ -49,7 +50,7 @@ export default async function GroupDetailPage({
   const posts = await prisma.post.findMany({
     where: { postGroups: { some: { groupId } } },
     orderBy: { createdAt: "desc" },
-    include: { _count: { select: { postGroups: true } } },
+    include: { author: true, _count: { select: { postGroups: true } } },
   });
 
   const soloPostsCount = posts.filter((p) => p._count.postGroups <= 1).length;
@@ -117,14 +118,15 @@ export default async function GroupDetailPage({
         </>
       )}
 
-      <h2>投稿一覧</h2>
-      <ul>
-        {posts.map((post) => (
-          <li key={post.id}>
-            <Link href={`/posts/${post.uuid}`}>{post.title}</Link>
-          </li>
-        ))}
-      </ul>
+      <PostList
+        view={user.postListView}
+        posts={posts.map((post) => ({
+          uuid: post.uuid,
+          title: post.title,
+          authorName: post.author.username,
+          createdAt: post.createdAt,
+        }))}
+      />
 
       {/* 作成者はグループを抜けられない。削除は作成者のみ可能 */}
       {isOwner ? (
