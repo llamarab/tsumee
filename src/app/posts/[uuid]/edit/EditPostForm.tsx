@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updatePost, type UpdatePostState } from "./actions";
+import PageContainer from "@/components/PageContainer";
 
 const initialState: UpdatePostState = { message: "" };
 
@@ -21,7 +22,7 @@ export default function EditPostForm({
   const [state, formAction, pending] = useActionState(updatePost, initialState);
 
   return (
-    <main className="max-w-125 mx-auto my-10">
+    <PageContainer size="wide">
       <h1>投稿を編集</h1>
       <form action={formAction} className="grid gap-4">
         <input type="hidden" name="uuid" value={uuid} />
@@ -42,6 +43,6 @@ export default function EditPostForm({
           {pending ? "更新中..." : "更新する"}
         </Button>
       </form>
-    </main>
+    </PageContainer>
   );
 }

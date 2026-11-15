@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { updateVisibility, type UpdateVisibilityState } from "./actions";
 import { GroupToggleCheckbox } from "@/components/GroupToggleCheckbox";
 import { Button } from "@/components/ui/button";
+import PageContainer from "@/components/PageContainer";
 
 const initialState: UpdateVisibilityState = { message: "" };
 
@@ -21,7 +22,7 @@ export default function VisibilityForm({
   const [state, formAction, pending] = useActionState(updateVisibility, initialState);
 
   return (
-    <main className="max-w-125 mx-auto my-10">
+    <PageContainer size="wide">
       <h1>公開範囲を変更</h1>
       <p>「{title}」を公開するグループを選んでください</p>
       <p className="text-sm text-muted-foreground">
@@ -49,6 +50,6 @@ export default function VisibilityForm({
           {pending ? "保存中..." : "保存する"}
         </Button>
       </form>
-    </main>
+    </PageContainer>
   );
 }

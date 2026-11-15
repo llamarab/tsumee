@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createGroup, type CreateGroupState } from "./actions";
+import PageContainer from "@/components/PageContainer";
 
 const initialState: CreateGroupState = { message: "" };
 
@@ -13,7 +14,7 @@ export default function NewGroupPage() {
   const [state, formAction, pending] = useActionState(createGroup, initialState);
 
   return (
-    <main className="max-w-100 mx-auto my-10">
+    <PageContainer size="narrow">
       <h1>新しいグループを作る</h1>
       <form action={formAction} className="grid gap-4">
         <div className="grid gap-1.5">
@@ -33,6 +34,6 @@ export default function NewGroupPage() {
           {pending ? "作成中..." : "作成する"}
         </Button>
       </form>
-    </main>
+    </PageContainer>
   );
 }

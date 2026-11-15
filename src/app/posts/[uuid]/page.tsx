@@ -5,6 +5,7 @@ import Link from "next/link";
 import { canManagePost } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import DeletePostButton from "./DeletePostButton";
+import PageContainer from "@/components/PageContainer";
 
 export default async function PostPage({
   params,
@@ -47,7 +48,7 @@ export default async function PostPage({
   const isAuthor = post.authorId === user.id;
 
   return (
-    <main className="max-w-150 mx-auto my-10">
+    <PageContainer size="wide">
       <h1>{post.title}</h1>
       <p>投稿者: {post.author.username}</p>
       {isOrphaned ? (
@@ -75,6 +76,6 @@ export default async function PostPage({
           <DeletePostButton uuid={uuid} title={post.title} />
         </div>
       )}
-    </main>
+    </PageContainer>
   );
 }

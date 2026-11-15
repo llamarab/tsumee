@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerUser, type SignupState } from "./actions";
+import PageContainer from "@/components/PageContainer";
 
 const initialState: SignupState = { message: "" };
 
@@ -13,7 +14,7 @@ export default function SignupForm() {
   const [state, formAction, pending] = useActionState(registerUser, initialState);
 
   return (
-    <main className="max-w-[400px] mx-auto my-10">
+    <PageContainer size="narrow">
       <h1>ユーザー登録</h1>
       <form action={formAction} className="grid gap-4">
         <div className="grid gap-1.5">
@@ -40,6 +41,6 @@ export default function SignupForm() {
       <p>
         アカウントをお持ちの方は <Link href="/login">ログイン</Link>
       </p>
-    </main>
+    </PageContainer>
   );
 }

@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export default function UserMenu({ username }: { username: string }) {
   const [isPending, startTransition] = useTransition();
@@ -16,11 +17,12 @@ export default function UserMenu({ username }: { username: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          aria-label="ユーザーメニュー"
-          className="w-9 h-9 rounded-full bg-[#e8d9ee] border-0 cursor-pointer text-base"
-        >
-          {username.charAt(0)}
+        <button aria-label="ユーザーメニュー" className="rounded-full cursor-pointer">
+          <Avatar className="size-9">
+            <AvatarFallback className="bg-avatar text-foreground text-base">
+              {username.charAt(0)}
+            </AvatarFallback>
+          </Avatar>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">

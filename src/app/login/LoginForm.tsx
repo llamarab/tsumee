@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginUser, type LoginState } from "./actions";
+import PageContainer from "@/components/PageContainer";
 
 const initialState: LoginState = { message: "" };
 
@@ -13,7 +14,7 @@ export default function LoginForm() {
   const [state, formAction, pending] = useActionState(loginUser, initialState);
 
   return (
-    <main className="max-w-[400px] mx-auto my-10">
+    <PageContainer size="narrow">
       <h1>招待制グループブログへようこそ</h1>
       <p>グループ内だけで共有できる、招待制のブログです。</p>
       <h2>ログイン</h2>
@@ -38,6 +39,6 @@ export default function LoginForm() {
       <p>
         アカウントをお持ちでない方は <Link href="/signup">新規登録</Link>
       </p>
-    </main>
+    </PageContainer>
   );
 }

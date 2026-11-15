@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import { joinGroup } from "./actions";
 import { Button } from "@/components/ui/button";
+import PageContainer from "@/components/PageContainer";
 
 export default async function JoinPage({
   params,
@@ -27,17 +28,17 @@ export default async function JoinPage({
 
   if (invite.expiresAt && invite.expiresAt < new Date()) {
     return (
-      <main className="max-w-100 mx-auto my-10">
+      <PageContainer size="narrow">
         <p>この招待コードは有効期限が切れています</p>
-      </main>
+      </PageContainer>
     );
   }
 
   if (invite.maxUses !== null && invite.useCount >= invite.maxUses) {
     return (
-      <main className="max-w-100 mx-auto my-10">
+      <PageContainer size="narrow">
         <p>この招待コードは使用回数の上限に達しています</p>
-      </main>
+      </PageContainer>
     );
   }
 
@@ -50,13 +51,13 @@ export default async function JoinPage({
   }
 
   return (
-    <main className="max-w-100 mx-auto my-10">
+    <PageContainer size="narrow">
       <h1>{invite.group.name}に参加しますか?</h1>
       <p>{invite.group.description}</p>
       <form action={joinGroup}>
         <input type="hidden" name="code" value={code} />
         <Button type="submit">参加する</Button>
       </form>
-    </main>
+    </PageContainer>
   );
 }

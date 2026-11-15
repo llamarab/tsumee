@@ -10,6 +10,7 @@ import CopyInviteButton from "./CopyInviteButton";
 import RegenerateInviteButton from "./RegenerateInviteButton";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import PageContainer from "@/components/PageContainer";
 
 export default async function GroupDetailPage({
   params,
@@ -58,7 +59,7 @@ export default async function GroupDetailPage({
   const isOwner = membership.group.createdBy === user.id;
 
   return (
-    <main className="max-w-125 mx-auto my-10">
+    <PageContainer size="wide">
       <h1>{membership.group.name}</h1>
       <p>{membership.group.description}</p>
       {membership.role === "admin" && (
@@ -135,6 +136,6 @@ export default async function GroupDetailPage({
       ) : (
         <LeaveGroupButton groupId={groupId} groupName={membership.group.name} />
       )}
-    </main>
+    </PageContainer>
   );
 }

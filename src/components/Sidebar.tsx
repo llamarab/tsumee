@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import UserMenu from "./UserMenu";
 import Link from "next/link";
 import AddGroupMenu from "./AddGroupMenu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export default async function Sidebar() {
   const user = await getCurrentUser();
@@ -34,11 +35,11 @@ export default async function Sidebar() {
   });
 
   return (
-    <aside className="w-80 shrink-0 bg-[#f7e9ec] p-6 box-border">
+    <aside className="w-80 shrink-0 bg-sidebar text-sidebar-foreground p-6 box-border">
       <div className="flex justify-between items-center mb-6">
         <Link
           href="/home"
-          className="bg-white rounded-lg px-4 py-2 no-underline text-inherit text-sm"
+          className="bg-card rounded-lg px-4 py-2 no-underline text-inherit text-sm"
         >
           サイトアイコン
         </Link>
@@ -51,29 +52,29 @@ export default async function Sidebar() {
       </div>
 
       {memberships.length === 0 ? (
-        <p className="text-[#666] text-sm">まだ参加しているグループがありません</p>
+        <p className="text-muted-foreground text-sm">まだ参加しているグループがありません</p>
       ) : (
         <div className="flex flex-col gap-3">
           {memberships.map((m) => (
             <Link
               key={String(m.groupId)}
               href={`/groups/${m.groupId}`}
-              className="flex items-center gap-3 bg-white rounded-2xl p-3 no-underline text-inherit"
+              className="flex items-center gap-3 bg-card rounded-2xl p-3 no-underline text-inherit"
             >
-              <div className="w-10 h-10 rounded-full bg-[#e8d9ee] flex items-center justify-center text-base shrink-0">
-                {m.group.name.charAt(0)}
-              </div>
+              <Avatar size="lg">
+                <AvatarFallback className="bg-avatar text-foreground text-base">
+                  {m.group.name.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
               <div className="flex-1 min-w-0">
                 <p className="m-0 font-bold text-sm">{m.group.name}</p>
                 <div className="flex gap-1 mt-1.5">
                   {m.group.memberships.map((mem) => (
-                    <div
-                      key={mem.id}
-                      title={mem.user.username}
-                      className="w-5 h-5 rounded-full bg-[#ddd] flex items-center justify-center text-[10px]"
-                    >
-                      {mem.user.username.charAt(0)}
-                    </div>
+                    <Avatar key={mem.id} title={mem.user.username} className="size-5">
+                      <AvatarFallback className="text-[10px] text-foreground">
+                        {mem.user.username.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
                   ))}
                 </div>
               </div>
@@ -85,14 +86,14 @@ export default async function Sidebar() {
 
       <h2 className="text-base mt-6 mb-2">自分が書いた記事</h2>
       {myPosts.length === 0 ? (
-        <p className="text-[#666] text-sm">まだ記事を書いていません</p>
+        <p className="text-muted-foreground text-sm">まだ記事を書いていません</p>
       ) : (
         <ul className="list-none p-0">
           {myPosts.map((post) => (
             <li key={post.id} className="mb-2">
               <Link href={`/posts/${post.uuid}`} className="no-underline text-inherit">
                 <p className="m-0 text-sm">{post.title}</p>
-                <p className="m-0 text-xs text-[#666]">
+                <p className="m-0 text-xs text-muted-foreground">
                   {post.postGroups.length > 0
                     ? post.postGroups.map((pg) => pg.group.name).join("・")
                     : "非公開の投稿"}

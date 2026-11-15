@@ -3,6 +3,7 @@ import { logoutAction } from "@/app/logout/actions";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import PageContainer from "@/components/PageContainer";
 
 export default async function MyPage() {
   const user = await getCurrentUser();
@@ -12,7 +13,7 @@ export default async function MyPage() {
   }
 
   return (
-    <main className="max-w-[400px] mx-auto my-10">
+    <PageContainer size="narrow">
       <h1>マイページ</h1>
       <nav>
         <Link href="/home">ホーム</Link>
@@ -25,6 +26,6 @@ export default async function MyPage() {
           ログアウト
         </Button>
       </form>
-    </main>
+    </PageContainer>
   );
 }

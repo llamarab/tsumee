@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateGroup, type UpdateGroupState } from "./actions";
+import PageContainer from "@/components/PageContainer";
 
 const initialState: UpdateGroupState = { message: "" };
 
@@ -21,7 +22,7 @@ export default function EditGroupForm({
   const [state, formAction, pending] = useActionState(updateGroup, initialState);
 
   return (
-    <main className="max-w-100 mx-auto my-10">
+    <PageContainer size="narrow">
       <h1>グループを編集</h1>
       <form action={formAction} className="grid gap-4">
         <input type="hidden" name="groupId" value={groupId} />
@@ -42,6 +43,6 @@ export default function EditGroupForm({
           {pending ? "保存中..." : "保存する"}
         </Button>
       </form>
-    </main>
+    </PageContainer>
   );
 }

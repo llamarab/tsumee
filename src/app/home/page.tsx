@@ -2,7 +2,9 @@ import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import HomePostForm from "@/components/HomePostForm";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
+import PageContainer from "@/components/PageContainer";
 
 export default async function HomePage() {
   const user = await getCurrentUser();
@@ -23,23 +25,20 @@ export default async function HomePage() {
   }));
 
   return (
-    <main className="flex-1 max-w-150 mx-auto my-10">
+    <PageContainer size="wide" className="flex-1">
       {groups.length === 0 ? (
-        <div className="border border-dashed border-[#ccc] rounded-lg p-6 text-center mt-4">
+        <div className="border border-dashed border-border rounded-lg p-6 text-center mt-4">
           <p>まだ参加しているグループがありません。</p>
-          <p className="text-[#666] text-sm">
-            新しくグループを作るか、招待コードをお持ちなら上のフォームから参加できます。
+          <p className="text-muted-foreground text-sm">
+            新しくグループを作るか、招待コードをお持ちならサイドバーの「+」から参加できます。
           </p>
-          <Link
-            href="/groups/new"
-            className="inline-block mt-2 px-4 py-2 bg-[#333] text-white rounded-md no-underline"
-          >
-            グループを作成する
-          </Link>
+          <Button asChild className="mt-2">
+            <Link href="/groups/new">グループを作成する</Link>
+          </Button>
         </div>
       ) : (
         <HomePostForm groups={groups} />
       )}
-    </main>
+    </PageContainer>
   );
 }
