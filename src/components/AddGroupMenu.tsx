@@ -3,49 +3,47 @@
 import { useState } from "react";
 import Link from "next/link";
 import { goToInviteCode } from "@/app/home/actions";
-import { useClickOutside } from "@/hooks/useClickOutside";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
+// 入力欄を含むので DropdownMenu ではなく Popover を使う
+// (DropdownMenu はキー操作で項目を選ぶ部品で、入力欄と操作がぶつかるため)
 export default function AddGroupMenu() {
   const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useClickOutside<HTMLDivElement>(() => setIsOpen(false));
 
   return (
-    <div ref={menuRef} className="relative">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label="グループを追加"
-        className="w-6 h-6 rounded-full border border-[#ccc] bg-white cursor-pointer text-sm leading-none"
-      >
-        +
-      </button>
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          size="icon-xs"
+          aria-label="グループを追加"
+          className="rounded-full"
+        >
+          +
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-56 grid gap-3">
+        <Link
+          href="/groups/new"
+          onClick={() => setIsOpen(false)}
+          className="block pb-2 no-underline text-inherit text-sm border-b border-border"
+        >
+          グループを作成する
+        </Link>
 
-      {isOpen && (
-        <div className="absolute right-0 top-[110%] bg-white border border-[#ccc] rounded-lg min-w-55 shadow-[0_2px_8px_rgba(0,0,0,0.1)] p-3 z-10">
-          <Link
-            href="/groups/new"
-            onClick={() => setIsOpen(false)}
-            className="block py-2 no-underline text-inherit text-sm border-b border-[#eee]"
-          >
-            グループを作成する
-          </Link>
-
-          <form action={goToInviteCode} className="mt-2">
-            <label htmlFor="code" className="text-xs text-[#666]">
-              招待コードで参加
-            </label>
-            <input
-              type="text"
-              id="code"
-              name="code"
-              placeholder="招待コードを入力"
-              className="w-full mt-1 box-border"
-            />
-            <button type="submit" className="mt-1.5 w-full">
-              参加する
-            </button>
-          </form>
-        </div>
-      )}
-    </div>
+        <form action={goToInviteCode} className="grid gap-1.5">
+          <Label htmlFor="code" className="text-muted-foreground">
+            招待コードで参加
+          </Label>
+          <Input type="text" id="code" name="code" placeholder="招待コードを入力" />
+          <Button type="submit" className="w-full">
+            参加する
+          </Button>
+        </form>
+      </PopoverContent>
+    </Popover>
   );
 }
