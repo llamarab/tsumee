@@ -26,7 +26,7 @@ export async function createGroup(
   }
 
   // グループ作成 + 作成者を管理者として参加させる、を1つのトランザクションにまとめる
-  await prisma.$transaction(async (tx) => {
+  const group = await prisma.$transaction(async (tx) => {
     const group = await tx.groupTable.create({
       data: {
         name,
@@ -42,8 +42,11 @@ export async function createGroup(
         role: "admin",
       },
     });
+
+    return group;
   });
   
   revalidatePath("/", "layout");
-  redirect("/groups");
+  // 作成したグループの詳細ページへ移動する
+  redirect(`/groups/${group.id}`);
 }
