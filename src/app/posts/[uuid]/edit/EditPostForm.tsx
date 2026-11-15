@@ -28,11 +28,11 @@ export default function EditPostForm({
         <input type="hidden" name="uuid" value={uuid} />
         <div className="grid gap-1.5">
           <Label htmlFor="title">タイトル</Label>
-          <Input type="text" id="title" name="title" defaultValue={title} required maxLength={255} />
+          <Input type="text" id="title" name="title" defaultValue={title} required maxLength={255} className="font-article" />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="body">本文</Label>
-          <Textarea id="body" name="body" defaultValue={body} required rows={10} />
+          <Textarea id="body" name="body" defaultValue={body} required rows={10} className="font-article" />
         </div>
         {state?.message && (
           <p className="text-sm text-destructive" aria-live="polite">

@@ -49,7 +49,7 @@ export default async function PostPage({
 
   return (
     <PageContainer size="wide">
-      <h1>{post.title}</h1>
+      <h1 className="font-article">{post.title}</h1>
       <p>投稿者: {post.author.username}</p>
       {isOrphaned ? (
         <p className="text-sm text-muted-foreground">
@@ -60,7 +60,7 @@ export default async function PostPage({
           投稿先: {post.postGroups.map((pg) => pg.group.name).join("・")}
         </p>
       )}
-      <div className="whitespace-pre-wrap">{post.body}</div>
+      <div className="whitespace-pre-wrap font-article">{post.body}</div>
 
       {canManage && (
         <div className="mt-5 flex gap-2">

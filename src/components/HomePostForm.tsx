@@ -35,11 +35,11 @@ export default function HomePostForm({
       </fieldset>
       <div className="grid gap-1.5">
         <Label htmlFor="title">タイトル</Label>
-        <Input id="title" name="title" required maxLength={255} />
+        <Input id="title" name="title" required maxLength={255} className="font-article" />
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="body">本文</Label>
-        <Textarea id="body" name="body" required rows={6} />
+        <Textarea id="body" name="body" required rows={6} className="font-article" />
       </div>
       {state?.message && (
         <p className="text-sm text-destructive" aria-live="polite">
