@@ -19,20 +19,28 @@ export default function HomePostForm({
 
   return (
     <form action={formAction} className="grid gap-4">
-      {/* 複数のチェックボックスをまとめる見出しなので label ではなく fieldset + legend を使う */}
-      <fieldset>
-        <legend className="text-xs/relaxed font-medium leading-none mb-1.5">投稿先グループ(複数選択可)</legend>
-        <div className="flex flex-wrap gap-2">
-          {groups.map((g) => (
-            <GroupToggleCheckbox
-              key={g.id}
-              name="groupIds"
-              value={String(g.id)}
-              label={g.name}
-            />
-          ))}
-        </div>
-      </fieldset>
+      {groups.length === 0 ? (
+        // 参加中のグループが無いときは投稿先を選べないので、非公開になることを伝える
+        <p className="m-0 text-sm text-muted-foreground">
+          グループに参加していないので、この記事はあなただけが見られる非公開の投稿になります。
+          グループに参加したあと、記事の「公開範囲を変更」から公開できます。
+        </p>
+      ) : (
+        // 複数のチェックボックスをまとめる見出しなので label ではなく fieldset + legend を使う
+        <fieldset>
+          <legend className="text-xs/relaxed font-medium leading-none mb-1.5">投稿先グループ(複数選択可)</legend>
+          <div className="flex flex-wrap gap-2">
+            {groups.map((g) => (
+              <GroupToggleCheckbox
+                key={g.id}
+                name="groupIds"
+                value={String(g.id)}
+                label={g.name}
+              />
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="grid gap-1.5">
         <Label htmlFor="title">タイトル</Label>
         <Input id="title" name="title" required maxLength={255} className="font-article" />

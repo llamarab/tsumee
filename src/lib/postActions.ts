@@ -24,7 +24,14 @@ export async function createPost(
   const body = String(formData.get("body") ?? "").trim();
 
   if (groupIds.length === 0) {
-    return { message: "投稿先のグループを1つ以上選択してください" };
+    // 投稿先なしで書けるのは、どのグループにも参加していない人だけ(非公開の投稿になる)。
+    // グループに参加している人は、これまでどおり投稿先を1つ以上選ぶ
+    const membershipCount = await prisma.groupMembership.count({
+      where: { userId: user.id },
+    });
+    if (membershipCount > 0) {
+      return { message: "投稿先のグループを1つ以上選択してください" };
+    }
   }
 
   if (!title || !body) {
@@ -49,9 +56,12 @@ export async function createPost(
       },
     });
 
-    await tx.postGroup.createMany({
-      data: groupIds.map((groupId) => ({ postId: created.id, groupId })),
-    });
+    // 投稿先が無い(非公開の投稿)ときは、グループとの紐付けを作らない
+    if (groupIds.length > 0) {
+      await tx.postGroup.createMany({
+        data: groupIds.map((groupId) => ({ postId: created.id, groupId })),
+      });
+    }
 
     return created;
   });
