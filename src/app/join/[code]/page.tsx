@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import { joinGroup } from "./actions";
+import { Button } from "@/components/ui/button";
 
 export default async function JoinPage({
   params,
@@ -54,7 +55,7 @@ export default async function JoinPage({
       <p>{invite.group.description}</p>
       <form action={joinGroup}>
         <input type="hidden" name="code" value={code} />
-        <button type="submit">参加する</button>
+        <Button type="submit">参加する</Button>
       </form>
     </main>
   );

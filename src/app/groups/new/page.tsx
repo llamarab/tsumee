@@ -1,6 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { createGroup, type CreateGroupState } from "./actions";
 
 const initialState: CreateGroupState = { message: "" };
@@ -11,19 +15,23 @@ export default function NewGroupPage() {
   return (
     <main className="max-w-100 mx-auto my-10">
       <h1>新しいグループを作る</h1>
-      <form action={formAction}>
-        <div>
-          <label htmlFor="name">グループ名</label>
-          <input type="text" id="name" name="name" required maxLength={50} />
+      <form action={formAction} className="grid gap-4">
+        <div className="grid gap-1.5">
+          <Label htmlFor="name">グループ名</Label>
+          <Input type="text" id="name" name="name" required maxLength={50} />
         </div>
-        <div>
-          <label htmlFor="description">説明(任意)</label>
-          <textarea id="description" name="description" />
+        <div className="grid gap-1.5">
+          <Label htmlFor="description">説明(任意)</Label>
+          <Textarea id="description" name="description" />
         </div>
-        {state?.message && <p aria-live="polite">{state.message}</p>}
-        <button type="submit" disabled={pending}>
+        {state?.message && (
+          <p className="text-sm text-destructive" aria-live="polite">
+            {state.message}
+          </p>
+        )}
+        <Button type="submit" disabled={pending}>
           {pending ? "作成中..." : "作成する"}
-        </button>
+        </Button>
       </form>
     </main>
   );

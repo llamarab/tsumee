@@ -2,6 +2,9 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { loginUser, type LoginState } from "./actions";
 
 const initialState: LoginState = { message: "" };
@@ -14,19 +17,23 @@ export default function LoginForm() {
       <h1>招待制グループブログへようこそ</h1>
       <p>グループ内だけで共有できる、招待制のブログです。</p>
       <h2>ログイン</h2>
-      <form action={formAction}>
-        <div>
-          <label htmlFor="email">メールアドレス</label>
-          <input type="email" id="email" name="email" required />
+      <form action={formAction} className="grid gap-4">
+        <div className="grid gap-1.5">
+          <Label htmlFor="email">メールアドレス</Label>
+          <Input type="email" id="email" name="email" required />
         </div>
-        <div>
-          <label htmlFor="password">パスワード</label>
-          <input type="password" id="password" name="password" required />
+        <div className="grid gap-1.5">
+          <Label htmlFor="password">パスワード</Label>
+          <Input type="password" id="password" name="password" required />
         </div>
-        {state?.message && <p aria-live="polite">{state.message}</p>}
-        <button type="submit" disabled={pending}>
+        {state?.message && (
+          <p className="text-sm text-destructive" aria-live="polite">
+            {state.message}
+          </p>
+        )}
+        <Button type="submit" disabled={pending}>
           {pending ? "ログイン中..." : "ログイン"}
-        </button>
+        </Button>
       </form>
       <p>
         アカウントをお持ちでない方は <Link href="/signup">新規登録</Link>

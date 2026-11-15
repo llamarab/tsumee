@@ -1,6 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { registerUser, type SignupState } from "./actions";
 
 const initialState: SignupState = { message: "" };
@@ -11,24 +15,31 @@ export default function SignupForm() {
   return (
     <main className="max-w-[400px] mx-auto my-10">
       <h1>ユーザー登録</h1>
-      <form action={formAction}>
-        <div>
-          <label htmlFor="username">ユーザー名</label>
-          <input type="text" id="username" name="username" required />
+      <form action={formAction} className="grid gap-4">
+        <div className="grid gap-1.5">
+          <Label htmlFor="username">ユーザー名</Label>
+          <Input type="text" id="username" name="username" required />
         </div>
-        <div>
-          <label htmlFor="email">メールアドレス</label>
-          <input type="email" id="email" name="email" required />
+        <div className="grid gap-1.5">
+          <Label htmlFor="email">メールアドレス</Label>
+          <Input type="email" id="email" name="email" required />
         </div>
-        <div>
-          <label htmlFor="password">パスワード</label>
-          <input type="password" id="password" name="password" required minLength={8} />
+        <div className="grid gap-1.5">
+          <Label htmlFor="password">パスワード</Label>
+          <Input type="password" id="password" name="password" required minLength={8} />
         </div>
-        {state?.message && <p aria-live="polite">{state.message}</p>}
-        <button type="submit" disabled={pending}>
+        {state?.message && (
+          <p className="text-sm text-destructive" aria-live="polite">
+            {state.message}
+          </p>
+        )}
+        <Button type="submit" disabled={pending}>
           {pending ? "登録中..." : "登録する"}
-        </button>
+        </Button>
       </form>
+      <p>
+        アカウントをお持ちの方は <Link href="/login">ログイン</Link>
+      </p>
     </main>
   );
 }
