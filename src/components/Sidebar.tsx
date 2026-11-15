@@ -1,6 +1,6 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import UserMenu from "./UserMenu";
+import AccountDialog from "./AccountDialog";
 import Link from "next/link";
 import AddGroupMenu from "./AddGroupMenu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -43,7 +43,11 @@ export default async function Sidebar() {
         >
           サイトアイコン
         </Link>
-        <UserMenu username={user.username} />
+        <AccountDialog
+          username={user.username}
+          email={user.email}
+          postListView={user.postListView}
+        />
       </div>
 
       <div className="flex justify-between items-center mb-2">

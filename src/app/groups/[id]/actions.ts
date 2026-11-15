@@ -194,24 +194,3 @@ export async function deleteGroup(formData: FormData): Promise<DeleteGroupState>
   revalidatePath("/", "layout");
   redirect("/home");
 }
-// 投稿一覧の表示方法(リスト/カード)を、ログイン中のユーザーの設定として保存する
-export async function setPostListView(formData: FormData) {
-  const user = await getCurrentUser();
-  if (!user) {
-    redirect("/login");
-  }
-
-  const view = formData.get("view");
-  // 決まった値以外が送られてきたら何もしない
-  if (view !== "list" && view !== "card") {
-    return;
-  }
-
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { postListView: view },
-  });
-
-  // どのグループのページでも同じ設定を使うので、全体を更新する
-  revalidatePath("/", "layout");
-}

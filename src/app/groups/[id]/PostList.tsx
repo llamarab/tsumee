@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { setPostListView } from "./actions";
+import { setPostListView } from "@/lib/userSettingsActions";
 
 type View = "list" | "card";
 
