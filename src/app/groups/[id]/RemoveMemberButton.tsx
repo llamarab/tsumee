@@ -1,5 +1,7 @@
 "use client";
 
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { Button } from "@/components/ui/button";
 import { removeMember } from "./actions";
 
 export default function RemoveMemberButton({
@@ -12,21 +14,20 @@ export default function RemoveMemberButton({
   username: string;
 }) {
   return (
-    <form
-      action={removeMember}
-      // confirm() はブラウザでしか動かないため、このボタンだけクライアントコンポーネントにしている
-      onSubmit={(e) => {
-        if (!confirm(`${username}さんをグループから除名しますか?`)) {
-          e.preventDefault();
+    <span className="ml-2">
+      <ConfirmDialog
+        trigger={
+          <Button variant="destructive" size="sm">
+            除名
+          </Button>
         }
-      }}
-      className="inline ml-2"
-    >
-      <input type="hidden" name="groupId" value={groupId} />
-      <input type="hidden" name="userId" value={userId} />
-      <button type="submit" className="text-red-600 text-sm">
-        除名
-      </button>
-    </form>
+        title={`${username}さんをグループから除名しますか?`}
+        confirmLabel="除名する"
+        action={removeMember}
+      >
+        <input type="hidden" name="groupId" value={groupId} />
+        <input type="hidden" name="userId" value={userId} />
+      </ConfirmDialog>
+    </span>
   );
 }

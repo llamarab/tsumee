@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 type Status = "idle" | "copied" | "failed";
 
@@ -25,12 +26,12 @@ export default function CopyInviteButton({ code }: { code: string }) {
   }
 
   return (
-    <button type="button" onClick={handleCopy}>
+    <Button type="button" variant="outline" onClick={handleCopy}>
       {status === "copied"
         ? "コピーしました"
         : status === "failed"
           ? "コピーできませんでした"
           : "コードをコピー"}
-    </button>
+    </Button>
   );
 }

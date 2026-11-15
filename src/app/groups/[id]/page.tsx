@@ -9,6 +9,7 @@ import RemoveMemberButton from "./RemoveMemberButton";
 import CopyInviteButton from "./CopyInviteButton";
 import RegenerateInviteButton from "./RegenerateInviteButton";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default async function GroupDetailPage({
   params,
@@ -108,7 +109,7 @@ export default async function GroupDetailPage({
           ) : (
             <form action={createInviteCode}>
               <input type="hidden" name="groupId" value={groupId} />
-              <button type="submit">招待コードを発行する</button>
+              <Button type="submit">招待コードを発行する</Button>
             </form>
           )}
         </>
