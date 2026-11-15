@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { canManagePost } from "@/lib/permissions";
-import { deletePost } from "./actions";
+import { Button } from "@/components/ui/button";
+import DeletePostButton from "./DeletePostButton";
 
 export default async function PostPage({
   params,
@@ -50,26 +51,28 @@ export default async function PostPage({
       <h1>{post.title}</h1>
       <p>投稿者: {post.author.username}</p>
       {isOrphaned ? (
-        <p className="text-sm text-[#666]">
+        <p className="text-sm text-muted-foreground">
           (非公開の投稿です。あなたにしか見えません)
         </p>
       ) : (
-        <p className="text-sm text-[#666]">
+        <p className="text-sm text-muted-foreground">
           投稿先: {post.postGroups.map((pg) => pg.group.name).join("・")}
         </p>
       )}
       <div className="whitespace-pre-wrap">{post.body}</div>
 
       {canManage && (
-        <div className="mt-5">
-          <Link href={`/posts/${uuid}/edit`}>編集する</Link>
-            {isAuthor && (
+        <div className="mt-5 flex gap-2">
+          {/* asChild で中身は <Link> のまま、見た目だけボタンにする */}
+          <Button variant="outline" asChild>
+            <Link href={`/posts/${uuid}/edit`}>編集する</Link>
+          </Button>
+          {isAuthor && (
+            <Button variant="outline" asChild>
               <Link href={`/posts/${uuid}/visibility`}>公開範囲を変更</Link>
-            )}
-          <form action={deletePost}>
-            <input type="hidden" name="uuid" value={uuid} />
-            <button type="submit">削除する</button>
-          </form>
+            </Button>
+          )}
+          <DeletePostButton uuid={uuid} title={post.title} />
         </div>
       )}
     </main>

@@ -2,8 +2,10 @@
 
 import { useActionState } from "react";
 import { createPost, type CreatePostState } from "@/lib/postActions";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { GroupToggleCheckbox } from "@/components/GroupToggleCheckbox";
 
 const initialState: CreatePostState = { message: "" };
@@ -16,10 +18,11 @@ export default function HomePostForm({
   const [state, formAction, pending] = useActionState(createPost, initialState);
 
   return (
-    <form action={formAction}>
-      <div>
-        <label>投稿先グループ(複数選択可)</label>
-        <div className="flex flex-wrap gap-2 mt-1">
+    <form action={formAction} className="grid gap-4">
+      {/* 複数のチェックボックスをまとめる見出しなので label ではなく fieldset + legend を使う */}
+      <fieldset>
+        <legend className="text-xs/relaxed font-medium leading-none mb-1.5">投稿先グループ(複数選択可)</legend>
+        <div className="flex flex-wrap gap-2">
           {groups.map((g) => (
             <GroupToggleCheckbox
               key={g.id}
@@ -29,19 +32,23 @@ export default function HomePostForm({
             />
           ))}
         </div>
-      </div>
-      <div>
-        <label htmlFor="title">タイトル</label>
+      </fieldset>
+      <div className="grid gap-1.5">
+        <Label htmlFor="title">タイトル</Label>
         <Input id="title" name="title" required maxLength={255} />
       </div>
-      <div>
-        <label htmlFor="body">本文</label>
+      <div className="grid gap-1.5">
+        <Label htmlFor="body">本文</Label>
         <Textarea id="body" name="body" required rows={6} />
       </div>
-      {state?.message && <p aria-live="polite">{state.message}</p>}
-      <button type="submit" disabled={pending}>
+      {state?.message && (
+        <p className="text-sm text-destructive" aria-live="polite">
+          {state.message}
+        </p>
+      )}
+      <Button type="submit" disabled={pending}>
         {pending ? "投稿中..." : "投稿する"}
-      </button>
+      </Button>
     </form>
   );
 }
