@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:local": "node scripts/with-local-db.mjs next dev",
+    "db:local:migrate": "node scripts/with-local-db.mjs prisma migrate deploy",
+    "db:local:sync": "node scripts/with-local-db.mjs node scripts/sync-pi-to-local.mjs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.3.2",
