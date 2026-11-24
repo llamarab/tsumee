@@ -61,7 +61,7 @@ export default async function GroupDetailPage({
   const isOwner = membership.group.createdBy === user.id;
 
   return (
-    <PageContainer size="wide">
+    <PageContainer size="list">
       <h1>{membership.group.name}</h1>
       {/*
         説明の長さや有無で下の投稿一覧の位置がずれないよう、常に1行分の高さにする。

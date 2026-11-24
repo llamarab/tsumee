@@ -60,8 +60,19 @@ export default function PostList({
                 href={`/posts/${post.uuid}`}
                 className="block h-full rounded-lg border border-border bg-card p-4 no-underline text-inherit hover:bg-accent"
               >
-                <p className="m-0 font-bold break-words">{post.title}</p>
-                <p className="m-0 mt-2 text-sm text-muted-foreground">{post.authorName}</p>
+                {/*
+                  カードの大きさをそろえるため、タイトルは2行まで(超えた分は「…」)にし、
+                  1行のタイトルでも2行分の高さを取る
+                */}
+                <p
+                  className="m-0 h-[2lh] font-bold break-words line-clamp-2"
+                  title={post.title}
+                >
+                  {post.title}
+                </p>
+                <p className="m-0 mt-2 truncate text-sm text-muted-foreground">
+                  {post.authorName}
+                </p>
               </Link>
             </li>
           ))}
