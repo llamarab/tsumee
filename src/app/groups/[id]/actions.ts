@@ -7,32 +7,36 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { unlinkUserPostsFromGroup } from "@/lib/postGroups";
 
-export async function createInviteCode(formData: FormData) {
+// 「招待」ボタン用。グループの招待コードを返し、まだ無ければ作る。
+// 招待コードは1グループにつき1つで、作り直しはしない(一度渡したリンクがずっと使える)
+export async function getOrCreateInviteCode(
+  groupId: number
+): Promise<{ code?: string; error?: string }> {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
-
-  const groupId = Number(formData.get("groupId"));
 
   const membership = await prisma.groupMembership.findUnique({
     where: { groupId_userId: { groupId, userId: user.id } },
   });
 
   if (!membership || membership.role !== "admin") {
-    throw new Error("権限がありません");
+    return { error: "招待できるのは管理者だけです" };
   }
 
-  const code = crypto.randomBytes(8).toString("hex");
-
-  // 招待コードは1グループにつき1つ。既にある場合はコードを作り直す(古いコードは使えなくなる)
-  await prisma.inviteCode.upsert({
+  // 同時に押されても2つ作られないよう、upsert の update は空にして既存のコードをそのまま返す
+  const invite = await prisma.inviteCode.upsert({
     where: { groupId },
-    create: { groupId, code, createdBy: user.id },
-    update: { code, createdBy: user.id, useCount: 0 },
+    create: {
+      groupId,
+      code: crypto.randomBytes(8).toString("hex"),
+      createdBy: user.id,
+    },
+    update: {},
   });
 
-  revalidatePath(`/groups/${groupId}`);
+  return { code: invite.code };
 }
 
 export async function leaveGroup(formData: FormData) {

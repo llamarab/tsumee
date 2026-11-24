@@ -1,14 +1,14 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
-import { createInviteCode } from "./actions";
 import DeleteGroupForm from "./DeleteGroupForm";
 import LeaveGroupButton from "./LeaveGroupButton";
 import AdminRoleButton from "./AdminRoleButton";
 import RemoveMemberButton from "./RemoveMemberButton";
 import MembersDialog from "./MembersDialog";
-import CopyInviteButton from "./CopyInviteButton";
-import RegenerateInviteButton from "./RegenerateInviteButton";
+import InviteButton from "./InviteButton";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Settings02Icon } from "@hugeicons/core-free-icons";
 import PostList from "./PostList";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -63,12 +63,19 @@ export default async function GroupDetailPage({
   return (
     <PageContainer size="wide">
       <h1>{membership.group.name}</h1>
-      <p>{membership.group.description}</p>
-      {membership.role === "admin" && (
-        <Link href={`/groups/${groupId}/edit`}>グループを編集</Link>
-      )}
+      {/*
+        説明の長さや有無で下の投稿一覧の位置がずれないよう、常に1行分の高さにする。
+        長い説明は「…」で省略し、マウスを乗せると全文が出る
+      */}
+      <p
+        className="h-[1lh] truncate text-muted-foreground"
+        title={membership.group.description ?? undefined}
+      >
+        {membership.group.description}
+      </p>
 
-      <div className="mt-3">
+      {/* グループの操作はボタン1行にまとめ、中身はそれぞれダイアログで開く */}
+      <div className="mt-3 flex flex-wrap gap-2">
         <MembersDialog count={members.length}>
           <ul className="divide-y divide-border">
             {members.map((m) => (
@@ -100,31 +107,21 @@ export default async function GroupDetailPage({
             ))}
           </ul>
         </MembersDialog>
+
+        {isAdmin && (
+          <InviteButton groupId={groupId} initialCode={inviteCode?.code ?? null} />
+        )}
+
+        {isAdmin && (
+          <Button variant="outline" asChild>
+            <Link href={`/groups/${groupId}/edit`}>
+              <HugeiconsIcon icon={Settings02Icon} />
+              グループを編集
+            </Link>
+          </Button>
+        )}
       </div>
 
-      {isAdmin && (
-        <>
-          <h2>招待コード</h2>
-          {inviteCode ? (
-            <div>
-              <p>
-                <code>{inviteCode.code}</code>
-                (使用回数: {inviteCode.useCount})
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <CopyInviteButton code={inviteCode.code} kind="link" />
-                <CopyInviteButton code={inviteCode.code} kind="code" />
-                <RegenerateInviteButton groupId={groupId} />
-              </div>
-            </div>
-          ) : (
-            <form action={createInviteCode}>
-              <input type="hidden" name="groupId" value={groupId} />
-              <Button type="submit">招待コードを発行する</Button>
-            </form>
-          )}
-        </>
-      )}
 
       <PostList
         view={user.postListView}
