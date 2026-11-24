@@ -17,8 +17,14 @@ import { Button } from "@/components/ui/button";
 type ActionResult = { error?: string };
 
 type Props = {
-  /** ダイアログを開くボタン(<Button> などを渡す) */
-  trigger: ReactNode;
+  /**
+   * ダイアログを開くボタン(<Button> などを渡す)。
+   * メニューの項目から開くときなどは省略し、open / onOpenChange で開閉する
+   */
+  trigger?: ReactNode;
+  /** 外から開閉するときに使う(trigger を使う場合は不要) */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: ReactNode;
   description?: ReactNode;
   /** 確定ボタンの文言 */
@@ -45,19 +51,23 @@ export default function ConfirmDialog({
   confirmVariant = "destructive",
   action,
   children,
+  open: controlledOpen,
+  onOpenChange,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const open = controlledOpen ?? uncontrolledOpen;
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
+    setUncontrolledOpen(next);
+    onOpenChange?.(next);
     // 開き直したときに前回のエラーが残らないようにする
     if (!next) setError(null);
   }
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
+      {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
       <AlertDialogContent>
         {/*
           確定ボタンに AlertDialogAction を使わないのは、押した瞬間にダイアログが閉じて

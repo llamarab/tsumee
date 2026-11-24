@@ -1,10 +1,8 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
-import Link from "next/link";
 import { canManagePost } from "@/lib/permissions";
-import { Button } from "@/components/ui/button";
-import DeletePostButton from "./DeletePostButton";
+import PostActionsMenu from "./PostActionsMenu";
 import PageContainer from "@/components/PageContainer";
 
 export default async function PostPage({
@@ -49,7 +47,13 @@ export default async function PostPage({
 
   return (
     <PageContainer size="wide">
-      <h1 className="font-article">{post.title}</h1>
+      {/* タイトルが長くて折り返しても、メニューは1行目の右端に残す */}
+      <div className="flex items-start justify-between gap-2">
+        <h1 className="font-article min-w-0 break-words">{post.title}</h1>
+        {canManage && (
+          <PostActionsMenu uuid={uuid} title={post.title} isAuthor={isAuthor} />
+        )}
+      </div>
       <p>投稿者: {post.author.username}</p>
       {isOrphaned ? (
         <p className="text-sm text-muted-foreground">
@@ -61,21 +65,6 @@ export default async function PostPage({
         </p>
       )}
       <div className="whitespace-pre-wrap font-article">{post.body}</div>
-
-      {canManage && (
-        <div className="mt-5 flex gap-2">
-          {/* asChild で中身は <Link> のまま、見た目だけボタンにする */}
-          <Button variant="outline" asChild>
-            <Link href={`/posts/${uuid}/edit`}>編集する</Link>
-          </Button>
-          {isAuthor && (
-            <Button variant="outline" asChild>
-              <Link href={`/posts/${uuid}/visibility`}>公開範囲を変更</Link>
-            </Button>
-          )}
-          <DeletePostButton uuid={uuid} title={post.title} />
-        </div>
-      )}
     </PageContainer>
   );
 }
