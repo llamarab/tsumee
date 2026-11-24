@@ -70,13 +70,10 @@ export default async function PostPage({
         )}
       </div>
       <p>投稿者: {post.author.username}</p>
-      {isOrphaned ? (
+      {/* 投稿先のグループ名は出さない(非公開のときだけ、その旨を知らせる) */}
+      {isOrphaned && (
         <p className="text-sm text-muted-foreground">
           (非公開の投稿です。あなたにしか見えません)
-        </p>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          投稿先: {post.postGroups.map((pg) => pg.group.name).join("・")}
         </p>
       )}
       <div className="whitespace-pre-wrap font-article">{post.body}</div>
