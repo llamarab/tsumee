@@ -1,7 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
-import { canManagePost } from "@/lib/permissions";
+import { getAdminGroupsForPost } from "@/lib/permissions";
 import PostActionsMenu from "./PostActionsMenu";
 import PageContainer from "@/components/PageContainer";
 
@@ -42,16 +42,31 @@ export default async function PostPage({
     }
   }
 
-  const canManage = await canManagePost(user.id, post);    
   const isAuthor = post.authorId === user.id;
+  // 他人の投稿でも、自分が管理者のグループに載っていれば「グループから外す」ができる
+  const adminGroups = isAuthor
+    ? []
+    : await getAdminGroupsForPost(user.id, post.id);
+  // 投稿が今載っているグループの数(外したあと非公開になるかの判定に使う)
+  const postGroupCount = post.postGroups.length;
 
   return (
     <PageContainer size="wide">
       {/* タイトルが長くて折り返しても、メニューは1行目の右端に残す */}
       <div className="flex items-start justify-between gap-2">
         <h1 className="font-article min-w-0 break-words">{post.title}</h1>
-        {canManage && (
-          <PostActionsMenu uuid={uuid} title={post.title} isAuthor={isAuthor} />
+        {isAuthor ? (
+          <PostActionsMenu mode="author" uuid={uuid} title={post.title} />
+        ) : (
+          adminGroups.length > 0 && (
+            <PostActionsMenu
+              mode="admin"
+              uuid={uuid}
+              title={post.title}
+              groups={adminGroups.map((g) => ({ id: String(g.id), name: g.name }))}
+              postGroupCount={postGroupCount}
+            />
+          )
         )}
       </div>
       <p>投稿者: {post.author.username}</p>
