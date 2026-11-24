@@ -18,10 +18,10 @@ export default function AdminRoleButton({
   isAdmin: boolean;
 }) {
   return (
-    <span className="ml-2">
+    <span>
       <ConfirmDialog
         trigger={
-          <Button variant="outline" size="sm">
+          <Button variant="outline">
             {isAdmin ? "管理者を外す" : "管理者にする"}
           </Button>
         }

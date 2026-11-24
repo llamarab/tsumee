@@ -6,6 +6,7 @@ import DeleteGroupForm from "./DeleteGroupForm";
 import LeaveGroupButton from "./LeaveGroupButton";
 import AdminRoleButton from "./AdminRoleButton";
 import RemoveMemberButton from "./RemoveMemberButton";
+import MembersDialog from "./MembersDialog";
 import CopyInviteButton from "./CopyInviteButton";
 import RegenerateInviteButton from "./RegenerateInviteButton";
 import PostList from "./PostList";
@@ -67,32 +68,39 @@ export default async function GroupDetailPage({
         <Link href={`/groups/${groupId}/edit`}>グループを編集</Link>
       )}
 
-      <h2>メンバー</h2>
-      <ul>
-        {members.map((m) => (
-          <li key={m.id}>
-            {m.user.username}
-            {m.userId === membership.group.createdBy
-              ? "(作成者)"
-              : m.role === "admin" && "(管理者)"}
-            {isOwner && m.userId !== user.id && (
-              <AdminRoleButton
-                groupId={groupId}
-                userId={String(m.userId)}
-                username={m.user.username}
-                isAdmin={m.role === "admin"}
-              />
-            )}
-            {membership.role === "admin" && m.role !== "admin" && m.userId !== user.id && (
-              <RemoveMemberButton
-                groupId={groupId}
-                userId={String(m.userId)}
-                username={m.user.username}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className="mt-3">
+        <MembersDialog count={members.length}>
+          <ul className="divide-y divide-border">
+            {members.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-2 py-3">
+                <span className="mr-auto text-base">
+                  {m.user.username}
+                  <span className="ml-1 text-sm text-muted-foreground">
+                    {m.userId === membership.group.createdBy
+                      ? "(作成者)"
+                      : m.role === "admin" && "(管理者)"}
+                  </span>
+                </span>
+                {isOwner && m.userId !== user.id && (
+                  <AdminRoleButton
+                    groupId={groupId}
+                    userId={String(m.userId)}
+                    username={m.user.username}
+                    isAdmin={m.role === "admin"}
+                  />
+                )}
+                {membership.role === "admin" && m.role !== "admin" && m.userId !== user.id && (
+                  <RemoveMemberButton
+                    groupId={groupId}
+                    userId={String(m.userId)}
+                    username={m.user.username}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        </MembersDialog>
+      </div>
 
       {isAdmin && (
         <>

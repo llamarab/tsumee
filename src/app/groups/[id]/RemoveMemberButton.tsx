@@ -14,10 +14,10 @@ export default function RemoveMemberButton({
   username: string;
 }) {
   return (
-    <span className="ml-2">
+    <span>
       <ConfirmDialog
         trigger={
-          <Button variant="destructive" size="sm">
+          <Button variant="destructive">
             除名
           </Button>
         }
