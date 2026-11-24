@@ -43,7 +43,7 @@ export default function PostActionsMenu({
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon-lg"
+            size="icon"
             aria-label="記事の操作"
             className="shrink-0"
           >
