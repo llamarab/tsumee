@@ -8,7 +8,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { GroupToggleCheckbox } from "@/components/GroupToggleCheckbox";
+import GroupPicker from "@/components/GroupPicker";
+import { cn } from "cn";
+import {
+  articleBodyText,
+  articleTitleText,
+  articleField,
+} from "@/lib/articleStyles";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -84,41 +90,41 @@ export default function HomePostForm({
             グループに参加したあと、記事の「公開範囲を変更」から公開できます。
           </p>
         ) : (
-          // 複数のチェックボックスをまとめる見出しなので label ではなく fieldset + legend を使う
-          <fieldset>
-            <legend className="text-xs/relaxed font-medium leading-none mb-1.5">投稿先グループ</legend>
-            <div className="flex flex-wrap gap-2">
-              {groups.map((g) => (
-                <GroupToggleCheckbox
-                  key={g.id}
-                  name="groupIds"
-                  value={String(g.id)}
-                  label={g.name}
-                  defaultChecked={values?.groupIds.includes(String(g.id))}
-                />
-              ))}
-            </div>
-          </fieldset>
+          // 「投稿先」ボタンを押すと、参加しているグループをタイルで選べる(右寄せ)
+          <div className="flex min-w-0 justify-end">
+            <GroupPicker
+              name="groupIds"
+              groups={groups.map((g) => ({ id: String(g.id), name: g.name }))}
+              defaultSelected={values?.groupIds}
+            />
+          </div>
         )}
-        <div className="grid gap-1.5">
-          <Label htmlFor="title">タイトル</Label>
+        {/*
+          タイトルと本文は、投稿ページと同じ文字の見た目(articleStyles)にしている。
+          書いている途中から、投稿後に近い見え方になる。
+          見出しは画面には出さず(読み上げ用に残す)、入力欄の中の薄い文字で示す
+        */}
+        <div>
+          <Label htmlFor="title" className="sr-only">タイトル</Label>
           <Input
             id="title"
             name="title"
             required
             maxLength={255}
-            className="font-article"
+            placeholder="タイトル"
+            className={cn(articleField, articleTitleText)}
             defaultValue={values?.title}
           />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="body">本文</Label>
+        <div>
+          <Label htmlFor="body" className="sr-only">本文</Label>
+          {/* 書いた分だけ縦に伸びる。何も書いていなくても、ある程度の高さは取っておく */}
           <Textarea
             id="body"
             name="body"
             required
-            rows={6}
-            className="font-article"
+            placeholder="本文"
+            className={cn(articleField, articleBodyText, "min-h-48")}
             defaultValue={values?.body}
           />
         </div>

@@ -14,7 +14,18 @@ export function GroupToggleCheckbox({
   defaultChecked?: boolean;
 }) {
   return (
-    <label className="relative inline-flex items-center px-4 py-2 rounded-full border cursor-pointer select-none transition-colors has-[[data-state=checked]]:bg-primary has-[[data-state=checked]]:text-primary-foreground has-[[data-state=checked]]:border-primary">
+    // 記事の入力欄(articleField)と同じく、枠なしの薄い背景にそろえている。
+    // 選んだときは背景を一段濃くして細い線で囲む(太字にすると幅が変わって隣が動くので、太さは変えない)
+    <label
+      className={[
+        "relative inline-flex h-8 items-center rounded-md px-3 text-sm cursor-pointer select-none transition-colors",
+        "bg-muted/60 text-muted-foreground hover:bg-muted dark:bg-muted/40",
+        "has-[[data-state=checked]]:bg-foreground/10 has-[[data-state=checked]]:text-foreground",
+        "has-[[data-state=checked]]:ring-1 has-[[data-state=checked]]:ring-inset has-[[data-state=checked]]:ring-foreground/25",
+        // キーボードで選んでいるときは、ほかのボタンと同じ枠を出す
+        "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30",
+      ].join(" ")}
+    >
       {/*
         チェックボックス本体は見せず、ラベル全体をボタンのように使う。
         Checkbox 側の relative と size-4 が残ると、見えない箱が文字の左に場所を取って
