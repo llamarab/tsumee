@@ -26,6 +26,9 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   // 投稿一覧の表示方法(ユーザーごとの設定。どのグループでも同じ表示になる)
   postListView PostListView @default(list) @map("post_list_view")
+  // 投稿先を選ばずに投稿する(非公開になる)ときに確認ダイアログを出すか。
+  // ダイアログの「次回から表示しない」で false になる
+  confirmPrivatePost Boolean @default(true) @map("confirm_private_post")
 
   createdGroups  GroupTable[]      @relation("GroupCreatedBy")
   memberships    GroupMembership[]

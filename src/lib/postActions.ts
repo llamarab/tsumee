@@ -8,6 +8,10 @@ import { revalidatePath } from "next/cache";
 
 export type CreatePostState = {
   message: string;
+  // エラーで戻ったときに入力を消さないよう、送られた内容を返してフォームに入れ直す
+  values?: { title: string; body: string; groupIds: string[] };
+  // 送信のたびに変わる値。フォームの key にして、戻した内容で作り直させる
+  attempt?: number;
 };
 
 export async function createPost(
@@ -20,22 +24,26 @@ export async function createPost(
   }
 
   const groupIds = formData.getAll("groupIds").map(Number);
-  const title = String(formData.get("title") ?? "").trim();
-  const body = String(formData.get("body") ?? "").trim();
+  const rawTitle = String(formData.get("title") ?? "");
+  const rawBody = String(formData.get("body") ?? "");
+  const title = rawTitle.trim();
+  const body = rawBody.trim();
 
-  if (groupIds.length === 0) {
-    // 投稿先なしで書けるのは、どのグループにも参加していない人だけ(非公開の投稿になる)。
-    // グループに参加している人は、これまでどおり投稿先を1つ以上選ぶ
-    const membershipCount = await prisma.groupMembership.count({
-      where: { userId: user.id },
-    });
-    if (membershipCount > 0) {
-      return { message: "投稿先のグループを1つ以上選択してください" };
-    }
-  }
+  // エラーのときに返す内容(入力は空白も含めてそのまま戻す)
+  const fail = (message: string): CreatePostState => ({
+    message,
+    values: {
+      title: rawTitle,
+      body: rawBody,
+      groupIds: groupIds.map(String),
+    },
+    attempt: (_prevState.attempt ?? 0) + 1,
+  });
+
+  // 投稿先を選ばなかった場合は、投稿者だけが見られる非公開の投稿になる
 
   if (!title || !body) {
-    return { message: "タイトルと本文を入力してください" };
+    return fail("タイトルと本文を入力してください");
   }
 
   const memberships = await prisma.groupMembership.findMany({
@@ -43,7 +51,7 @@ export async function createPost(
   });
 
   if (memberships.length !== groupIds.length) {
-    return { message: "選択したグループの中に、参加していないグループが含まれています" };
+    return fail("選択したグループの中に、参加していないグループが含まれています");
   }
 
   const post = await prisma.$transaction(async (tx) => {

@@ -27,3 +27,16 @@ export async function setPostListView(formData: FormData) {
   // どのグループのページでも同じ設定を使うので、全体を更新する
   revalidatePath("/", "layout");
 }
+
+// 投稿先を選ばずに投稿するときの確認ダイアログで「次回から表示しない」を選んだときに使う
+export async function disablePrivatePostConfirm() {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { confirmPrivatePost: false },
+  });
+}
