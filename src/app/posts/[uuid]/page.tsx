@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import { getAdminGroupsForPost } from "@/lib/permissions";
 import PostActionsMenu from "./PostActionsMenu";
+import { cn } from "cn";
+import { articleBodyText, articleTitleText } from "@/lib/articleStyles";
 import PageContainer from "@/components/PageContainer";
 
 export default async function PostPage({
@@ -54,7 +56,7 @@ export default async function PostPage({
     <PageContainer size="wide">
       {/* タイトルが長くて折り返しても、メニューは1行目の右端に残す */}
       <div className="flex items-start justify-between gap-2">
-        <h1 className="font-article min-w-0 break-words">{post.title}</h1>
+        <h1 className={cn(articleTitleText, "min-w-0 break-words")}>{post.title}</h1>
         {isAuthor ? (
           <PostActionsMenu mode="author" uuid={uuid} title={post.title} />
         ) : (
@@ -76,7 +78,7 @@ export default async function PostPage({
           (非公開の投稿です。あなたにしか見えません)
         </p>
       )}
-      <div className="whitespace-pre-wrap font-article">{post.body}</div>
+      <div className={articleBodyText}>{post.body}</div>
     </PageContainer>
   );
 }
