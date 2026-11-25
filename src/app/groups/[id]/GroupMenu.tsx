@@ -17,7 +17,7 @@ import MembersDialog from "./MembersDialog";
 import { useInviteLink } from "./useInviteLink";
 
 /**
- * グループ名の右端に出すランチャー(9つの点のボタン)。
+ * グループ名の右端に出すランチャー(ブロックのアイコンのボタン)。
  * 押すと「メンバー」「招待」「編集」のタイルが並んだパネルが開く。
  */
 export default function GroupMenu({
@@ -58,7 +58,7 @@ export default function GroupMenu({
             title="グループのメニュー"
             className="shrink-0"
           >
-            <NineDotsIcon />
+            <ToyBrickIcon />
           </Button>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-auto p-2">
@@ -181,15 +181,21 @@ function Tile({
   );
 }
 
-// Chrome のアプリランチャーのような、3×3 に並んだ点のアイコン
-function NineDotsIcon() {
+// ランチャーのアイコン(おもちゃのブロック)。
+// ProIcons の toy-brick(MIT ライセンス, https://github.com/ProCode-Software/proicons)
+function ToyBrickIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      {[5, 12, 19].flatMap((cy) =>
-        [5, 12, 19].map((cx) => (
-          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2" />
-        ))
-      )}
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      <rect width="18.5" height="13" x="2.75" y="7.25" rx="3" />
+      <path d="M5.25 5.25a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v2h-5zm8.5 0a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v2h-5z" />
     </svg>
   );
 }
