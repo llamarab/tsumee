@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PostListViewToggle from "@/components/PostListViewToggle";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 type View = "list" | "card";
 
@@ -54,9 +55,15 @@ export default function PostList({
                 >
                   {post.title}
                 </p>
-                <p className="m-0 mt-2 truncate text-sm text-muted-foreground">
-                  {post.authorName}
-                </p>
+                {/* 投稿者はアイコン+名前で、カードの右下に出す */}
+                <div className="mt-3 flex items-center justify-end gap-2 text-sm text-muted-foreground">
+                  <Avatar size="sm">
+                    <AvatarFallback className="bg-avatar text-foreground">
+                      {Array.from(post.authorName)[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="min-w-0 truncate">{post.authorName}</span>
+                </div>
               </Link>
             </li>
           ))}
@@ -67,7 +74,7 @@ export default function PostList({
             <li key={post.uuid} className="border-b border-border">
               <Link
                 href={`/posts/${post.uuid}`}
-                className="flex items-baseline gap-3 py-2 no-underline text-inherit hover:bg-accent"
+                className="flex items-baseline gap-3 px-3 py-2 no-underline text-inherit hover:bg-accent"
               >
                 <span className="flex-1 min-w-0 truncate">{post.title}</span>
                 <span className="shrink-0 text-sm text-muted-foreground">{post.authorName}</span>

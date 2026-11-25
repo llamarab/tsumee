@@ -51,7 +51,8 @@ export default async function GroupDetailPage({
   const isOwner = membership.group.createdBy === user.id;
 
   return (
-    <PageContainer size="list">
+    // 上の余白を広めにとって、全体を少し下げている
+    <PageContainer size="list" className="mt-20">
       {/*
         左にグループ名と説明をまとめ、右にランチャー(メンバー・招待・編集)を置く。
         ランチャーのボタンの高さで、グループ名と説明の間が開かないようにするため

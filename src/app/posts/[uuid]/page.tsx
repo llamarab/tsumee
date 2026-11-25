@@ -53,10 +53,14 @@ export default async function PostPage({
   const postGroupCount = post.postGroups.length;
 
   return (
-    <PageContainer size="wide">
+    // 上の余白を広めにとって、全体を少し下げている(グループページと同じ)
+    <PageContainer size="wide" className="mt-20">
       {/* タイトルが長くて折り返しても、メニューは1行目の右端に残す */}
       <div className="flex items-start justify-between gap-2">
-        <h1 className={cn(articleTitleText, "min-w-0 break-words")}>{post.title}</h1>
+        {/* py-1 で、タイトルの1行目をメニューのボタン(高さ36px)の真ん中にそろえる */}
+        <h1 className={cn(articleTitleText, "min-w-0 break-words py-1")}>
+          {post.title}
+        </h1>
         {isAuthor ? (
           <PostActionsMenu mode="author" uuid={uuid} title={post.title} />
         ) : (
@@ -71,14 +75,35 @@ export default async function PostPage({
           )
         )}
       </div>
-      <p>投稿者: {post.author.username}</p>
-      {/* 投稿先のグループ名は出さない(非公開のときだけ、その旨を知らせる) */}
-      {isOrphaned && (
-        <p className="text-sm text-muted-foreground">
-          (非公開の投稿です。あなたにしか見えません)
-        </p>
-      )}
-      <div className={articleBodyText}>{post.body}</div>
+      <div className={cn(articleBodyText, "mt-4")}>{post.body}</div>
+
+      {/*
+        右下に投稿者(名前だけ、薄い文字)。
+        自分にしか見えない(どのグループにも載っていない)投稿は、その右に鍵マークを付ける
+      */}
+      <div className="mt-8 flex items-center justify-end gap-2 text-sm text-muted-foreground">
+        <span className="min-w-0 truncate">{post.author.username}</span>
+        {isOrphaned && (
+          <span
+            role="img"
+            aria-label="非公開(自分にしか見えません)"
+            title="非公開(自分にしか見えません)"
+            className="inline-flex shrink-0"
+          >
+            <PadlockIcon />
+          </span>
+        )}
+      </div>
     </PageContainer>
+  );
+}
+
+// 非公開の投稿に付ける鍵マーク。
+// Unicons の padlock(Apache License 2.0, https://github.com/Iconscout/unicons)
+function PadlockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
+      <path d="M17 9V7c0-2.8-2.2-5-5-5S7 4.2 7 7v2c-1.7 0-3 1.3-3 3v7c0 1.7 1.3 3 3 3h10c1.7 0 3-1.3 3-3v-7c0-1.7-1.3-3-3-3M9 7c0-1.7 1.3-3 3-3s3 1.3 3 3v2H9zm4.1 8.5l-.1.1V17c0 .6-.4 1-1 1s-1-.4-1-1v-1.4c-.6-.6-.7-1.5-.1-2.1s1.5-.7 2.1-.1c.6.5.7 1.5.1 2.1" />
+    </svg>
   );
 }

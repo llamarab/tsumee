@@ -6,7 +6,8 @@
 // (md:text-xs など)を持っていて、それを打ち消すため
 
 /** 記事タイトルの文字の見た目 */
-export const articleTitleText = "font-article text-base/normal md:text-base/normal";
+// グループページのグループ名(text-xl/snug)と同じ大きさにそろえている
+export const articleTitleText = "font-article text-xl/snug md:text-xl/snug";
 
 /** 記事本文の文字の見た目(改行はそのまま表示する) */
 export const articleBodyText =
