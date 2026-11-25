@@ -86,7 +86,7 @@ export default function HomePostForm({
         ) : (
           // 複数のチェックボックスをまとめる見出しなので label ではなく fieldset + legend を使う
           <fieldset>
-            <legend className="text-xs/relaxed font-medium leading-none mb-1.5">投稿先グループ(複数選択可)</legend>
+            <legend className="text-xs/relaxed font-medium leading-none mb-1.5">投稿先グループ</legend>
             <div className="flex flex-wrap gap-2">
               {groups.map((g) => (
                 <GroupToggleCheckbox
