@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { setPostListView } from "@/lib/userSettingsActions";
+import PostListViewToggle from "@/components/PostListViewToggle";
 
 type View = "list" | "card";
 
@@ -9,11 +8,6 @@ type PostItem = {
   title: string;
   authorName: string;
   createdAt: Date;
-};
-
-const VIEW_LABELS: Record<View, string> = {
-  list: "リスト",
-  card: "カード",
 };
 
 function formatDate(date: Date): string {
@@ -30,24 +24,10 @@ export default function PostList({
 }) {
   return (
     <section>
-      <div className="flex items-center justify-between gap-2">
+      {/* 見出しの行と投稿の間に少し隙間を空ける */}
+      <div className="mb-3 flex items-center justify-between gap-2">
         <h2>投稿一覧</h2>
-        {/* 押したボタンの value がサーバーに送られ、設定として保存される */}
-        <form action={setPostListView} className="flex gap-1" aria-label="表示方法">
-          {(Object.keys(VIEW_LABELS) as View[]).map((v) => (
-            <Button
-              key={v}
-              type="submit"
-              name="view"
-              value={v}
-              size="sm"
-              variant={v === view ? "secondary" : "ghost"}
-              aria-pressed={v === view}
-            >
-              {VIEW_LABELS[v]}
-            </Button>
-          ))}
-        </form>
+        <PostListViewToggle view={view} />
       </div>
 
       {posts.length === 0 ? (
