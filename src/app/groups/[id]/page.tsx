@@ -5,13 +5,8 @@ import DeleteGroupForm from "./DeleteGroupForm";
 import LeaveGroupButton from "./LeaveGroupButton";
 import AdminRoleButton from "./AdminRoleButton";
 import RemoveMemberButton from "./RemoveMemberButton";
-import MembersDialog from "./MembersDialog";
-import InviteButton from "./InviteButton";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Settings02Icon } from "@hugeicons/core-free-icons";
+import GroupMenu from "./GroupMenu";
 import PostList from "./PostList";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import PageContainer from "@/components/PageContainer";
 
 export default async function GroupDetailPage({
@@ -42,11 +37,9 @@ export default async function GroupDetailPage({
     orderBy: { id: "asc" },
   });
 
-  // 招待コードは管理者だけが見られる
   const isAdmin = membership.role === "admin";
-  const inviteCode = isAdmin
-    ? await prisma.inviteCode.findUnique({ where: { groupId } })
-    : null;
+  // 招待リンクはメンバーなら誰でもコピーできる(1グループ1つなので、誰が押しても同じリンク)
+  const inviteCode = await prisma.inviteCode.findUnique({ where: { groupId } });
 
   const posts = await prisma.post.findMany({
     where: { postGroups: { some: { groupId } } },
@@ -62,7 +55,47 @@ export default async function GroupDetailPage({
 
   return (
     <PageContainer size="list">
-      <h1>{membership.group.name}</h1>
+      {/* グループの操作(メンバー・招待・編集)は、グループ名の右端のランチャーにまとめている */}
+      <div className="flex items-start justify-between gap-2">
+        <h1 className="min-w-0 break-words">{membership.group.name}</h1>
+        <GroupMenu
+          groupId={groupId}
+          inviteCode={inviteCode?.code ?? null}
+          isAdmin={isAdmin}
+          memberCount={members.length}
+          memberList={
+            <ul className="divide-y divide-border">
+              {members.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center gap-2 py-3">
+                  <span className="mr-auto text-base">
+                    {m.user.username}
+                    <span className="ml-1 text-sm text-muted-foreground">
+                      {m.userId === membership.group.createdBy
+                        ? "(作成者)"
+                        : m.role === "admin" && "(管理者)"}
+                    </span>
+                  </span>
+                  {isOwner && m.userId !== user.id && (
+                    <AdminRoleButton
+                      groupId={groupId}
+                      userId={String(m.userId)}
+                      username={m.user.username}
+                      isAdmin={m.role === "admin"}
+                    />
+                  )}
+                  {isAdmin && m.role !== "admin" && m.userId !== user.id && (
+                    <RemoveMemberButton
+                      groupId={groupId}
+                      userId={String(m.userId)}
+                      username={m.user.username}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          }
+        />
+      </div>
       {/*
         説明の長さや有無で下の投稿一覧の位置がずれないよう、常に1行分の高さにする。
         長い説明は「…」で省略し、マウスを乗せると全文が出る
@@ -73,55 +106,6 @@ export default async function GroupDetailPage({
       >
         {membership.group.description}
       </p>
-
-      {/* グループの操作はボタン1行にまとめ、中身はそれぞれダイアログで開く */}
-      <div className="mt-3 flex flex-wrap gap-2">
-        <MembersDialog count={members.length}>
-          <ul className="divide-y divide-border">
-            {members.map((m) => (
-              <li key={m.id} className="flex flex-wrap items-center gap-2 py-3">
-                <span className="mr-auto text-base">
-                  {m.user.username}
-                  <span className="ml-1 text-sm text-muted-foreground">
-                    {m.userId === membership.group.createdBy
-                      ? "(作成者)"
-                      : m.role === "admin" && "(管理者)"}
-                  </span>
-                </span>
-                {isOwner && m.userId !== user.id && (
-                  <AdminRoleButton
-                    groupId={groupId}
-                    userId={String(m.userId)}
-                    username={m.user.username}
-                    isAdmin={m.role === "admin"}
-                  />
-                )}
-                {membership.role === "admin" && m.role !== "admin" && m.userId !== user.id && (
-                  <RemoveMemberButton
-                    groupId={groupId}
-                    userId={String(m.userId)}
-                    username={m.user.username}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-        </MembersDialog>
-
-        {isAdmin && (
-          <InviteButton groupId={groupId} initialCode={inviteCode?.code ?? null} />
-        )}
-
-        {isAdmin && (
-          <Button variant="outline" asChild>
-            <Link href={`/groups/${groupId}/edit`}>
-              <HugeiconsIcon icon={Settings02Icon} />
-              グループを編集
-            </Link>
-          </Button>
-        )}
-      </div>
-
 
       <PostList
         view={user.postListView}

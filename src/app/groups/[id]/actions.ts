@@ -21,8 +21,9 @@ export async function getOrCreateInviteCode(
     where: { groupId_userId: { groupId, userId: user.id } },
   });
 
-  if (!membership || membership.role !== "admin") {
-    return { error: "招待できるのは管理者だけです" };
+  // 招待はメンバーなら誰でもできる
+  if (!membership) {
+    return { error: "このグループのメンバーではありません" };
   }
 
   // 同時に押されても2つ作られないよう、upsert の update は空にして既存のコードをそのまま返す

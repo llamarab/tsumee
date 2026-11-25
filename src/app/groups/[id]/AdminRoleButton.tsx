@@ -33,7 +33,7 @@ export default function AdminRoleButton({
         description={
           isAdmin
             ? "一般メンバーに戻ります。"
-            : "グループの編集、メンバーの除名、招待コードの発行、グループ内の投稿の編集・削除ができるようになります。"
+            : "グループの編集、メンバーの除名、ほかの人の投稿をグループから外すことができるようになります。"
         }
         confirmLabel={isAdmin ? "外す" : "管理者にする"}
         confirmVariant={isAdmin ? "destructive" : "default"}

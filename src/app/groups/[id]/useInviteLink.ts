@@ -1,36 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Tick02Icon, UserAdd01Icon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/ui/button";
 import { getOrCreateInviteCode } from "./actions";
 
-type Status = "idle" | "working" | "copied" | "failed";
+export type InviteStatus = "idle" | "working" | "copied" | "failed";
 
 /**
- * 「招待」ボタン(管理者だけ)。押すと招待リンク(https://〜/join/コード)をコピーする。
- * 招待コードがまだ無いグループでは、最初に押したときに作る。
+ * 招待リンク(https://〜/join/コード)をコピーする処理。メンバーなら誰でも使える。
+ * 招待コードがまだ無いグループでは、最初にコピーするときに作る。
+ * status は「コピーしました」などの表示用で、2秒後に idle に戻る。
  */
-export default function InviteButton({
-  groupId,
-  initialCode,
-}: {
-  groupId: number;
-  /** 既にある招待コード。無ければ null */
-  initialCode: string | null;
-}) {
+export function useInviteLink(groupId: number, initialCode: string | null) {
   const [code, setCode] = useState(initialCode);
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setStatus] = useState<InviteStatus>("idle");
 
-  // 「コピーしました」などの表示を2秒後に元に戻す
   useEffect(() => {
     if (status !== "copied" && status !== "failed") return;
     const timer = setTimeout(() => setStatus("idle"), 2000);
     return () => clearTimeout(timer);
   }, [status]);
 
-  async function handleClick() {
+  async function copy() {
     let inviteCode = code;
     if (!inviteCode) {
       setStatus("working");
@@ -58,22 +48,5 @@ export default function InviteButton({
     }
   }
 
-  return (
-    // 文字が変わっても幅が変わらないよう、最小幅を決めておく
-    <Button
-      type="button"
-      variant="outline"
-      onClick={handleClick}
-      disabled={status === "working"}
-      className="min-w-48"
-      aria-live="polite"
-    >
-      <HugeiconsIcon icon={status === "copied" ? Tick02Icon : UserAdd01Icon} />
-      {status === "copied"
-        ? "招待リンクをコピーしました"
-        : status === "failed"
-          ? "コピーできませんでした"
-          : "招待リンクをコピー"}
-    </Button>
-  );
+  return { status, copy };
 }
