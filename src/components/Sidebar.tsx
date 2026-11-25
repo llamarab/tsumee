@@ -71,7 +71,7 @@ export default async function Sidebar() {
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="m-0 font-bold text-sm">{m.group.name}</p>
+                <p className="m-0 text-sm">{m.group.name}</p>
                 <div className="flex gap-1 mt-1.5">
                   {m.group.memberships.map((mem) => (
                     <Avatar key={mem.id} title={mem.user.username} className="size-5">

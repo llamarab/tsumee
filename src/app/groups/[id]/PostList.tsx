@@ -23,10 +23,14 @@ export default function PostList({
   view: View;
 }) {
   return (
-    <section>
-      {/* 見出しの行と投稿の間に少し隙間を空ける */}
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2>投稿一覧</h2>
+    // 上のグループ名・説明との間は広めに空ける
+    <section className="mt-5">
+      {/*
+        「投稿一覧」の見出しは文字を減らすため画面には出さない(読み上げ用に残す)。
+        表示方法の切り替えだけを右端に置き、投稿との間に少し隙間を空ける
+      */}
+      <h2 className="sr-only">投稿一覧</h2>
+      <div className="mb-3 flex justify-end">
         <PostListViewToggle view={view} />
       </div>
 
@@ -45,7 +49,7 @@ export default function PostList({
                   1行のタイトルでも2行分の高さを取る
                 */}
                 <p
-                  className="m-0 h-[2lh] font-bold break-words line-clamp-2"
+                  className="m-0 h-[2lh] break-words line-clamp-2"
                   title={post.title}
                 >
                   {post.title}

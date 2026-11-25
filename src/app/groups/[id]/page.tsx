@@ -52,9 +52,25 @@ export default async function GroupDetailPage({
 
   return (
     <PageContainer size="list">
-      {/* グループの操作(メンバー・招待・編集)は、グループ名の右端のランチャーにまとめている */}
+      {/*
+        左にグループ名と説明をまとめ、右にランチャー(メンバー・招待・編集)を置く。
+        ランチャーのボタンの高さで、グループ名と説明の間が開かないようにするため
+      */}
       <div className="flex items-start justify-between gap-2">
-        <h1 className="min-w-0 break-words">{membership.group.name}</h1>
+        <div className="min-w-0">
+          {/* グループ名はほかの文字より少し大きくする */}
+          <h1 className="break-words text-xl/snug">{membership.group.name}</h1>
+          {/*
+            説明の長さや有無で下の投稿一覧の位置がずれないよう、常に1行分の高さにする。
+            長い説明は「…」で省略し、マウスを乗せると全文が出る
+          */}
+          <p
+            className="h-[1lh] truncate text-sm text-muted-foreground"
+            title={membership.group.description ?? undefined}
+          >
+            {membership.group.description}
+          </p>
+        </div>
         <GroupMenu
           groupId={groupId}
           inviteCode={inviteCode?.code ?? null}
@@ -93,16 +109,6 @@ export default async function GroupDetailPage({
           }
         />
       </div>
-      {/*
-        説明の長さや有無で下の投稿一覧の位置がずれないよう、常に1行分の高さにする。
-        長い説明は「…」で省略し、マウスを乗せると全文が出る
-      */}
-      <p
-        className="h-[1lh] truncate text-muted-foreground"
-        title={membership.group.description ?? undefined}
-      >
-        {membership.group.description}
-      </p>
 
       <PostList
         view={user.postListView}

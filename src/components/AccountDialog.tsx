@@ -54,13 +54,13 @@ export default function AccountDialog({
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="m-0 font-bold truncate">{username}</p>
+            <p className="m-0 truncate">{username}</p>
             <p className="m-0 text-sm text-muted-foreground truncate">{email}</p>
           </div>
         </section>
 
         <section className="border-t border-border pt-4">
-          <h3 className="m-0 mb-3 text-sm font-bold">設定</h3>
+          <h3 className="m-0 mb-3 text-sm">設定</h3>
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm">投稿一覧の表示</span>
             <PostListViewToggle view={postListView} />
