@@ -18,3 +18,9 @@ export const articleBodyText =
  */
 export const articleField =
   "h-auto min-h-0 rounded-md border-0 bg-muted/60 px-3 py-2 shadow-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:bg-muted/40";
+
+/**
+ * 記事以外の入力欄(グループ名・説明など)で、記事の入力欄と同じ見た目にするときの文字の指定。
+ * articleField と組み合わせて使う(フォントは記事用ではなく、ふつうの文字)
+ */
+export const fieldText = "text-base/normal md:text-base/normal";

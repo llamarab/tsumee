@@ -1,7 +1,6 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
-import DeleteGroupForm from "./DeleteGroupForm";
 import LeaveGroupButton from "./LeaveGroupButton";
 import AdminRoleButton from "./AdminRoleButton";
 import RemoveMemberButton from "./RemoveMemberButton";
@@ -44,10 +43,8 @@ export default async function GroupDetailPage({
   const posts = await prisma.post.findMany({
     where: { postGroups: { some: { groupId } } },
     orderBy: { createdAt: "desc" },
-    include: { author: true, _count: { select: { postGroups: true } } },
+    include: { author: true },
   });
-
-  const soloPostsCount = posts.filter((p) => p._count.postGroups <= 1).length;
 
   // 作成者(グループを作った人)は管理者とは別の役割として扱う。
   // 作成者のメンバー情報の role も "admin" なので、管理者ができる操作はすべて作成者もできる
@@ -117,15 +114,10 @@ export default async function GroupDetailPage({
         }))}
       />
 
-      {/* 作成者はグループを抜けられない。削除は作成者のみ可能 */}
-      {isOwner ? (
-        <DeleteGroupForm
-          groupId={groupId}
-          groupName={membership.group.name}
-          soloPostsCount={soloPostsCount}
-          memberCount={members.length}
-        />
-      ) : (
+      {/*
+        作成者はグループを抜けられない(グループの削除は、編集ページの保存ボタンの横にある)
+      */}
+      {!isOwner && (
         <LeaveGroupButton groupId={groupId} groupName={membership.group.name} />
       )}
     </PageContainer>

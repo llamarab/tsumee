@@ -3,7 +3,7 @@
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { deleteGroup } from "./actions";
+import { deleteGroup } from "../actions";
 
 export default function DeleteGroupForm({
   groupId,
@@ -20,9 +20,9 @@ export default function DeleteGroupForm({
   const requireName = memberCount > 1;
 
   return (
-    <div className="mt-5">
+    <div>
       <ConfirmDialog
-        trigger={<Button variant="destructive">グループを削除する</Button>}
+        trigger={<Button variant="destructive">削除</Button>}
         title={`本当に「${groupName}」を削除しますか?`}
         description="この操作は取り消せません。メンバー・招待コードもすべて削除されます。"
         confirmLabel="削除する"
