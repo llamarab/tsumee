@@ -63,7 +63,8 @@ export default async function Sidebar() {
             <Link
               key={String(m.groupId)}
               href={`/groups/${m.groupId}`}
-              className="flex items-center gap-3 bg-card rounded-2xl p-3 no-underline text-inherit"
+              // ホバーしたら薄い橙(サイドバーの背景より一段濃い色)に変える
+              className="flex items-center gap-3 bg-card rounded-2xl p-3 no-underline text-inherit transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <Avatar size="lg">
                 <AvatarFallback className="bg-avatar text-foreground text-base">
