@@ -4,6 +4,8 @@ import AccountDialog from "./AccountDialog";
 import Link from "next/link";
 import AddGroupMenu from "./AddGroupMenu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { UserGroupIcon } from "@hugeicons/core-free-icons";
 
 export default async function Sidebar() {
   const user = await getCurrentUser();
@@ -14,16 +16,7 @@ export default async function Sidebar() {
 
   const memberships = await prisma.groupMembership.findMany({
     where: { userId: user.id },
-    include: {
-      group: {
-        include: {
-          memberships: {
-            include: { user: true },
-            orderBy: { id: "asc" },
-          },
-        },
-      },
-    },
+    include: { group: true },
     orderBy: { id: "asc" },
   });
 
@@ -35,7 +28,7 @@ export default async function Sidebar() {
   });
 
   return (
-    <aside className="w-80 shrink-0 bg-sidebar text-sidebar-foreground p-6 box-border">
+    <aside className="w-80 shrink-0 bg-sidebar text-sidebar-foreground p-6 box-border border-r border-sidebar-border">
       <div className="flex justify-between items-center mb-6">
         <Link
           href="/home"
@@ -51,39 +44,31 @@ export default async function Sidebar() {
       </div>
 
       <div className="flex justify-between items-center mb-2">
-        <h2 className="text-base m-0">参加中のグループ</h2>
+        {/* 見出しはカテゴリ名らしく小さめにしつつ、アイコンと太字で目立たせる(色は黒を少し薄めたもの) */}
+        <h2 className="m-0 flex items-center gap-1.5 text-sm font-bold tracking-wider text-foreground/75">
+          <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} className="size-4" aria-hidden="true" />
+          グループ
+        </h2>
         <AddGroupMenu />
       </div>
 
       {memberships.length === 0 ? (
         <p className="text-muted-foreground text-sm">まだ参加しているグループがありません</p>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1.5">
           {memberships.map((m) => (
             <Link
               key={String(m.groupId)}
               href={`/groups/${m.groupId}`}
-              // ホバーしたら薄い橙(サイドバーの背景より一段濃い色)に変える
-              className="flex items-center gap-3 bg-card rounded-2xl p-3 no-underline text-inherit transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              // ふだんは白(サイドバーと同じ色)、ホバーしたらごく薄い橙に変える
+              className="flex items-center gap-2.5 bg-card rounded-xl px-2.5 py-2 no-underline text-inherit transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
-              <Avatar size="lg">
-                <AvatarFallback className="bg-avatar text-foreground text-base">
+              <Avatar>
+                <AvatarFallback className="bg-avatar text-foreground text-sm">
                   {m.group.name.charAt(0)}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1 min-w-0">
-                <p className="m-0 text-sm">{m.group.name}</p>
-                <div className="flex gap-1 mt-1.5">
-                  {m.group.memberships.map((mem) => (
-                    <Avatar key={mem.id} title={mem.user.username} className="size-5">
-                      <AvatarFallback className="text-[10px] text-foreground">
-                        {mem.user.username.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                  ))}
-                </div>
-              </div>
-              <span>→</span>
+              <p className="m-0 flex-1 min-w-0 truncate text-sm">{m.group.name}</p>
             </Link>
           ))}
         </div>
