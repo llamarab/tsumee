@@ -1,6 +1,11 @@
+import type { ComponentProps } from "react";
 import Link from "next/link";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Calendar03Icon } from "@hugeicons/core-free-icons";
 import PostListViewToggle from "@/components/PostListViewToggle";
+import PostDayNav from "@/components/PostDayNav";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 
 type View = "list" | "card";
 
@@ -15,14 +20,31 @@ function formatDate(date: Date): string {
   return date.toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" });
 }
 
-// 投稿の一覧(グループページと、自分の投稿一覧ページで使う)。表示方法(リスト/カード)はユーザーごとの設定で切り替わる
+// 1日ずつ表示するときは日付が全部同じなので、代わりに時刻を出す
+function formatTime(date: Date): string {
+  return date.toLocaleTimeString("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+// 投稿の一覧(グループページと、自分の投稿一覧ページで使う)。表示方法(リスト/カード)はユーザーごとの設定で切り替わる。
+// day を渡すと、その日の投稿だけを出す「1日ずつ」の表示になり、上に日付の切り替えが付く
 export default function PostList({
   posts,
   view,
+  day,
+  modeToggleHref,
 }: {
   posts: PostItem[];
   view: View;
+  /** 1日ずつ表示するときの、表示中の日と前後の日へのリンク */
+  day?: ComponentProps<typeof PostDayNav>;
+  /** 「1日ずつ」と「すべて」を切り替えるリンク */
+  modeToggleHref: string;
 }) {
+  const isDayMode = day !== undefined;
   return (
     // 上のページ名・説明との間は広めに空ける
     <section className="mt-5">
@@ -31,12 +53,38 @@ export default function PostList({
         表示方法の切り替えだけを右端に置き、投稿との間に少し隙間を空ける
       */}
       <h2 className="sr-only">投稿一覧</h2>
-      <div className="mb-3 flex justify-end">
-        <PostListViewToggle view={view} />
+      {/*
+        3列に分け、日付の切り替えを真ん中に置く(右のボタンの幅に引っぱられず、ちょうど中央に来るよう
+        左右の列を同じ幅にしている)。すべてのときは真ん中を空けておく
+      */}
+      <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div />
+        <div>{day && <PostDayNav {...day} />}</div>
+        <div className="flex justify-end gap-1">
+          {/* 押すたびに「1日ずつ」と「すべて」が切り替わる。1日ずつのときは押された見た目にする */}
+          <Button
+            asChild
+            size="icon-sm"
+            variant={isDayMode ? "secondary" : "ghost"}
+          >
+            <Link
+              href={modeToggleHref}
+              aria-pressed={isDayMode}
+              aria-label="日付ごとに表示"
+              title={isDayMode ? "すべての投稿を表示" : "日付ごとに表示"}
+            >
+              <HugeiconsIcon icon={Calendar03Icon} />
+            </Link>
+          </Button>
+          <PostListViewToggle view={view} />
+        </div>
       </div>
 
       {posts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">まだ投稿がありません</p>
+        // 投稿が無いときの文言は、上の日付と同じく真ん中にそろえる
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          {isDayMode ? "この日の投稿はありません" : "まだ投稿がありません"}
+        </p>
       ) : view === "card" ? (
         <ul className="list-none p-0 m-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {posts.map((post) => (
@@ -79,7 +127,7 @@ export default function PostList({
                 <span className="flex-1 min-w-0 truncate">{post.title}</span>
                 <span className="shrink-0 text-sm text-muted-foreground">{post.authorName}</span>
                 <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                  {formatDate(post.createdAt)}
+                  {isDayMode ? formatTime(post.createdAt) : formatDate(post.createdAt)}
                 </span>
               </Link>
             </li>

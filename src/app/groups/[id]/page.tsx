@@ -7,11 +7,14 @@ import RemoveMemberButton from "./RemoveMemberButton";
 import GroupMenu from "./GroupMenu";
 import PostList from "@/components/PostList";
 import PageContainer from "@/components/PageContainer";
+import { findPostsOfDay, formatDateLabel, parseDateKey, toDateKey } from "@/lib/postDates";
 
 export default async function GroupDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const user = await getCurrentUser();
   if (!user) {
@@ -40,11 +43,21 @@ export default async function GroupDetailPage({
   // 招待リンクはメンバーなら誰でもコピーできる(1グループ1つなので、誰が押しても同じリンク)
   const inviteCode = await prisma.inviteCode.findUnique({ where: { groupId } });
 
-  const posts = await prisma.post.findMany({
-    where: { postGroups: { some: { groupId } } },
-    orderBy: { createdAt: "desc" },
-    include: { author: true },
-  });
+  // 投稿は最初は「1日ずつ」(今日から)表示する。?date=all のときだけ、すべてを並べる
+  const basePath = `/groups/${groupId}`;
+  const dateParam = (await searchParams).date;
+  const showAll = dateParam === "all";
+  const dateKey = parseDateKey(dateParam) ?? toDateKey(new Date());
+  const postWhere = { postGroups: { some: { groupId } } };
+
+  const day = showAll ? null : await findPostsOfDay(postWhere, dateKey);
+  const posts =
+    day?.posts ??
+    (await prisma.post.findMany({
+      where: postWhere,
+      orderBy: { createdAt: "desc" },
+      include: { author: true },
+    }));
 
   // 作成者(グループを作った人)は管理者とは別の役割として扱う。
   // 作成者のメンバー情報の role も "admin" なので、管理者ができる操作はすべて作成者もできる
@@ -113,6 +126,18 @@ export default async function GroupDetailPage({
 
       <PostList
         view={user.postListView}
+        modeToggleHref={showAll ? basePath : `${basePath}?date=all`}
+        day={
+          day
+            ? {
+                dateKey,
+                label: formatDateLabel(dateKey),
+                prevHref: day.prevDate && `${basePath}?date=${day.prevDate}`,
+                nextHref: day.nextDate && `${basePath}?date=${day.nextDate}`,
+                basePath,
+              }
+            : undefined
+        }
         posts={posts.map((post) => ({
           uuid: post.uuid,
           title: post.title,
