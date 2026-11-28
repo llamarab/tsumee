@@ -5,7 +5,7 @@ import LeaveGroupButton from "./LeaveGroupButton";
 import AdminRoleButton from "./AdminRoleButton";
 import RemoveMemberButton from "./RemoveMemberButton";
 import GroupMenu from "./GroupMenu";
-import PostList from "./PostList";
+import PostList from "@/components/PostList";
 import PageContainer from "@/components/PageContainer";
 
 export default async function GroupDetailPage({

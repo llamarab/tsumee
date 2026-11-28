@@ -5,7 +5,11 @@ import Link from "next/link";
 import AddGroupMenu from "./AddGroupMenu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Home01Icon, NoteIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
+
+// サイドバーのカテゴリ(ホーム・投稿一覧)のリンクの見た目
+const navLinkClass =
+  "-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-bold tracking-wider text-foreground/75 no-underline transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
 export default async function Sidebar() {
   const user = await getCurrentUser();
@@ -18,13 +22,6 @@ export default async function Sidebar() {
     where: { userId: user.id },
     include: { group: true },
     orderBy: { id: "asc" },
-  });
-
-  const myPosts = await prisma.post.findMany({
-    where: { authorId: user.id },
-    orderBy: { createdAt: "desc" },
-    take: 5,
-    include: { postGroups: { include: { group: true } } },
   });
 
   return (
@@ -43,7 +40,24 @@ export default async function Sidebar() {
         />
       </div>
 
-      <div className="flex justify-between items-center mb-2">
+      {/*
+        ホーム・投稿一覧へのリンク。「グループ」の見出しと同じ見た目にそろえる。
+        ホバーの背景が文字の左端より外に広がるよう、負の余白で文字の位置は見出しと合わせている
+      */}
+      <nav className="mb-0.5 flex flex-col gap-0.5">
+        <Link href="/home" className={navLinkClass}>
+          <HugeiconsIcon icon={Home01Icon} strokeWidth={2} className="size-4" aria-hidden="true" />
+          ホーム
+        </Link>
+        {/* 自分が書いた記事の一覧ページ */}
+        <Link href="/posts" className={navLinkClass}>
+          <HugeiconsIcon icon={NoteIcon} strokeWidth={2} className="size-4" aria-hidden="true" />
+          投稿一覧
+        </Link>
+      </nav>
+
+      {/* ホーム・投稿一覧と同じ高さ(h-8)・間隔で並べ、カテゴリが等間隔に見えるようにする */}
+      <div className="flex h-8 justify-between items-center mb-2">
         {/* 見出しはカテゴリ名らしく小さめにしつつ、アイコンと太字で目立たせる(色は黒を少し薄めたもの) */}
         <h2 className="m-0 flex items-center gap-1.5 text-sm font-bold tracking-wider text-foreground/75">
           <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} className="size-4" aria-hidden="true" />
@@ -72,26 +86,6 @@ export default async function Sidebar() {
             </Link>
           ))}
         </div>
-      )}
-
-      <h2 className="text-base mt-6 mb-2">自分が書いた記事</h2>
-      {myPosts.length === 0 ? (
-        <p className="text-muted-foreground text-sm">まだ記事を書いていません</p>
-      ) : (
-        <ul className="list-none p-0">
-          {myPosts.map((post) => (
-            <li key={post.id} className="mb-2">
-              <Link href={`/posts/${post.uuid}`} className="no-underline text-inherit">
-                <p className="m-0 text-sm">{post.title}</p>
-                <p className="m-0 text-xs text-muted-foreground">
-                  {post.postGroups.length > 0
-                    ? post.postGroups.map((pg) => pg.group.name).join("・")
-                    : "非公開の投稿"}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
       )}
     </aside>
   );

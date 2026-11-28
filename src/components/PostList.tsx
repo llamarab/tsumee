@@ -15,7 +15,7 @@ function formatDate(date: Date): string {
   return date.toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" });
 }
 
-// グループページの投稿一覧。表示方法(リスト/カード)はユーザーごとの設定で切り替わる
+// 投稿の一覧(グループページと、自分の投稿一覧ページで使う)。表示方法(リスト/カード)はユーザーごとの設定で切り替わる
 export default function PostList({
   posts,
   view,
@@ -24,7 +24,7 @@ export default function PostList({
   view: View;
 }) {
   return (
-    // 上のグループ名・説明との間は広めに空ける
+    // 上のページ名・説明との間は広めに空ける
     <section className="mt-5">
       {/*
         「投稿一覧」の見出しは文字を減らすため画面には出さない(読み上げ用に残す)。
