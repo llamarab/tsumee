@@ -4,12 +4,18 @@ import AccountDialog from "./AccountDialog";
 import Link from "next/link";
 import AddGroupMenu from "./AddGroupMenu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Home01Icon, NoteIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 
+// サイドバーの文字の見た目。カテゴリ(ホーム・投稿一覧・グループ)に合わせ、サイドバーの文字はすべてこれにそろえる
+const sidebarText = "text-sm font-bold tracking-wider text-foreground/75";
+
 // サイドバーのカテゴリ(ホーム・投稿一覧)のリンクの見た目
-const navLinkClass =
-  "-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-bold tracking-wider text-foreground/75 no-underline transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+const navLinkClass = cn(
+  sidebarText,
+  "-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 no-underline transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+);
 
 export default async function Sidebar() {
   const user = await getCurrentUser();
@@ -29,7 +35,7 @@ export default async function Sidebar() {
       <div className="flex justify-between items-center mb-6">
         <Link
           href="/home"
-          className="bg-card rounded-lg px-4 py-2 no-underline text-inherit text-sm"
+          className={cn(sidebarText, "bg-card rounded-lg px-4 py-2 no-underline")}
         >
           サイトアイコン
         </Link>
@@ -59,7 +65,7 @@ export default async function Sidebar() {
       {/* ホーム・投稿一覧と同じ高さ(h-8)・間隔で並べ、カテゴリが等間隔に見えるようにする */}
       <div className="flex h-8 justify-between items-center mb-2">
         {/* 見出しはカテゴリ名らしく小さめにしつつ、アイコンと太字で目立たせる(色は黒を少し薄めたもの) */}
-        <h2 className="m-0 flex items-center gap-1.5 text-sm font-bold tracking-wider text-foreground/75">
+        <h2 className={cn(sidebarText, "m-0 flex items-center gap-1.5")}>
           <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} className="size-4" aria-hidden="true" />
           グループ
         </h2>
@@ -67,7 +73,7 @@ export default async function Sidebar() {
       </div>
 
       {memberships.length === 0 ? (
-        <p className="text-muted-foreground text-sm">まだ参加しているグループがありません</p>
+        <p className={sidebarText}>まだ参加しているグループがありません</p>
       ) : (
         <div className="flex flex-col gap-1.5">
           {memberships.map((m) => (
@@ -82,7 +88,7 @@ export default async function Sidebar() {
                   {m.group.name.charAt(0)}
                 </AvatarFallback>
               </Avatar>
-              <p className="m-0 flex-1 min-w-0 truncate text-sm">{m.group.name}</p>
+              <p className={cn(sidebarText, "m-0 flex-1 min-w-0 truncate")}>{m.group.name}</p>
             </Link>
           ))}
         </div>
