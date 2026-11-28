@@ -12,6 +12,7 @@ import GroupPicker from "@/components/GroupPicker";
 import { cn } from "cn";
 import {
   articleBodyText,
+  articleTitleField,
   articleTitleText,
   articleField,
 } from "@/lib/articleStyles";
@@ -112,7 +113,7 @@ export default function HomePostForm({
             required
             maxLength={255}
             placeholder="タイトル"
-            className={cn(articleField, articleTitleText)}
+            className={cn(articleTitleField, articleTitleText)}
             defaultValue={values?.title}
           />
         </div>
@@ -124,7 +125,7 @@ export default function HomePostForm({
             name="body"
             required
             placeholder="本文"
-            className={cn(articleField, articleBodyText, "min-h-48")}
+            className={cn(articleField, articleBodyText, "min-h-72")}
             defaultValue={values?.body}
           />
         </div>

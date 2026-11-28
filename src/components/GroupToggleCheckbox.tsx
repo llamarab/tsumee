@@ -14,12 +14,12 @@ export function GroupToggleCheckbox({
   defaultChecked?: boolean;
 }) {
   return (
-    // 記事の入力欄(articleField)と同じく、枠なしの薄い背景にそろえている。
+    // 記事の入力欄(articleField)と同じく白い背景にし、白いポップアップの中でも見えるよう細い線で囲んでいる。
     // 選んだときは背景を一段濃くして細い線で囲む(太字にすると幅が変わって隣が動くので、太さは変えない)
     <label
       className={[
         "relative inline-flex h-8 items-center rounded-md px-3 text-sm cursor-pointer select-none transition-colors",
-        "bg-muted/60 text-muted-foreground hover:bg-muted dark:bg-muted/40",
+        "bg-card text-muted-foreground ring-1 ring-inset ring-border hover:bg-accent dark:bg-muted/40",
         "has-[[data-state=checked]]:bg-foreground/10 has-[[data-state=checked]]:text-foreground",
         "has-[[data-state=checked]]:ring-1 has-[[data-state=checked]]:ring-inset has-[[data-state=checked]]:ring-foreground/25",
         // キーボードで選んでいるときは、ほかのボタンと同じ枠を出す

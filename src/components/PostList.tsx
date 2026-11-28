@@ -95,10 +95,10 @@ export default function PostList({
               >
                 {/*
                   カードの大きさをそろえるため、タイトルは2行まで(超えた分は「…」)にし、
-                  1行のタイトルでも2行分の高さを取る
+                  1行のタイトルでも2行分の高さを取る。フォントは記事ページのタイトルと同じにする
                 */}
                 <p
-                  className="m-0 h-[2lh] break-words line-clamp-2"
+                  className="m-0 h-[2lh] break-words line-clamp-2 font-article-title"
                   title={post.title}
                 >
                   {post.title}
@@ -124,7 +124,8 @@ export default function PostList({
                 href={`/posts/${post.uuid}`}
                 className="flex items-baseline gap-3 px-3 py-2 no-underline text-inherit hover:bg-accent"
               >
-                <span className="flex-1 min-w-0 truncate">{post.title}</span>
+                {/* タイトルは記事ページと同じフォント(Zen Kaku Gothic New)にする */}
+                <span className="flex-1 min-w-0 truncate font-article-title">{post.title}</span>
                 <span className="shrink-0 text-sm text-muted-foreground">{post.authorName}</span>
                 <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                   {isDayMode ? formatTime(post.createdAt) : formatDate(post.createdAt)}

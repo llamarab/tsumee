@@ -6,22 +6,32 @@
 // (md:text-xs など)を持っていて、それを打ち消すため
 
 /** 記事タイトルの文字の見た目 */
-// グループページのグループ名(text-xl/snug)と同じ大きさにそろえている
-export const articleTitleText = "font-article text-xl/snug md:text-xl/snug";
+// グループページのグループ名(text-xl/snug)と同じ大きさにそろえている。
+// フォントは font-article-title(今はアプリ全体と同じ Zen Kaku Gothic New)。タイトルだけ別のフォントにしたいときはそこを変える
+export const articleTitleText = "font-article-title text-xl/snug md:text-xl/snug";
 
 /** 記事本文の文字の見た目(改行はそのまま表示する) */
 export const articleBodyText =
   "font-article text-base/normal md:text-base/normal whitespace-pre-wrap";
 
 /**
- * 記事を書く入力欄の見た目。枠は消し、どこまでが入力欄かわかるよう薄い背景色だけ付ける。
+ * 記事を書く入力欄の見た目。白い背景に太めの灰色の枠を付け、薄い橙のページの上でどこまでが入力欄かわかるようにする。
+ * 入力中は橙で目立たせず、枠の灰色を少し濃くするだけにする。
  * 上の文字の見た目と組み合わせて使う
  */
 export const articleField =
-  "h-auto min-h-0 rounded-md border-0 bg-muted/60 px-3 py-2 shadow-none focus-visible:ring-2 focus-visible:ring-ring/30 dark:bg-muted/40";
+  "h-auto min-h-0 rounded-md border-2 border-neutral-300 bg-card px-3 py-2 shadow-none focus-visible:border-neutral-400 dark:border-input dark:bg-muted/40";
 
 /**
  * 記事以外の入力欄(グループ名・説明など)で、記事の入力欄と同じ見た目にするときの文字の指定。
  * articleField と組み合わせて使う(フォントは記事用ではなく、ふつうの文字)
  */
 export const fieldText = "text-base/normal md:text-base/normal";
+
+/**
+ * 記事タイトルの入力欄の見た目。箱にはせず、下線だけを引いて、その上に書く形にする。
+ * 背景はページと同じ(透明)にし、下線は本文の入力欄の枠と同じ太めの灰色にそろえる。
+ * 文字の位置が本文とずれないよう、左右の余白は本文の入力欄と同じにしている
+ */
+export const articleTitleField =
+  "h-auto min-h-0 rounded-none border-0 border-b-2 border-neutral-300 bg-transparent px-3 py-2 shadow-none focus-visible:border-neutral-400 dark:border-input dark:bg-transparent";

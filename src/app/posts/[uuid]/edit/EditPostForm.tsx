@@ -11,6 +11,7 @@ import PageContainer from "@/components/PageContainer";
 import {
   articleBodyText,
   articleField,
+  articleTitleField,
   articleTitleText,
 } from "@/lib/articleStyles";
 
@@ -52,7 +53,7 @@ export default function EditPostForm({
             required
             maxLength={255}
             placeholder="タイトル"
-            className={cn(articleField, articleTitleText)}
+            className={cn(articleTitleField, articleTitleText)}
           />
         </div>
         <div>
@@ -64,7 +65,7 @@ export default function EditPostForm({
             defaultValue={values.body}
             required
             placeholder="本文"
-            className={cn(articleField, articleBodyText, "min-h-48")}
+            className={cn(articleField, articleBodyText, "min-h-72")}
           />
         </div>
         {state?.message && (
