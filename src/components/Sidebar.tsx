@@ -2,20 +2,25 @@ import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import AccountDialog from "./AccountDialog";
 import Link from "next/link";
-import AddGroupMenu from "./AddGroupMenu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Home01Icon, NoteIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 
-// サイドバーの文字の見た目。カテゴリ(ホーム・投稿一覧・グループ)に合わせ、サイドバーの文字はすべてこれにそろえる
-const sidebarText = "text-sm font-bold tracking-wider text-foreground/75";
+// サイドバーの文字の見た目は2種類にする。
+// カテゴリ(ホーム・投稿一覧・グループ)は、一回り大きい太字で字間を広げ、見出しらしくする
+const categoryText = "text-base font-bold tracking-wider text-foreground/75";
+// グループ名などふつうの文字は、太字にせず字間も広げない(カテゴリとの差をはっきりさせ、読みやすくする)
+const sidebarText = "text-sm font-medium text-foreground/80";
 
-// サイドバーのカテゴリ(ホーム・投稿一覧)のリンクの見た目
+// サイドバーのカテゴリ(ホーム・投稿一覧・グループ)のリンクの見た目
 const navLinkClass = cn(
-  sidebarText,
+  categoryText,
   "-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 no-underline transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 );
+
+// グループの行に出す、参加している人のアイコンの最大数(これより多いと「+人数」にまとめる)
+const MAX_MEMBER_ICONS = 4;
 
 export default async function Sidebar() {
   const user = await getCurrentUser();
@@ -26,7 +31,16 @@ export default async function Sidebar() {
 
   const memberships = await prisma.groupMembership.findMany({
     where: { userId: user.id },
-    include: { group: true },
+    include: {
+      group: {
+        include: {
+          memberships: {
+            include: { user: true },
+            orderBy: { id: "asc" },
+          },
+        },
+      },
+    },
     orderBy: { id: "asc" },
   });
 
@@ -47,48 +61,67 @@ export default async function Sidebar() {
       </div>
 
       {/*
-        ホーム・投稿一覧へのリンク。「グループ」の見出しと同じ見た目にそろえる。
+        ホーム・投稿一覧へのリンク。下の「グループ」も同じ見た目にそろえる。
         ホバーの背景が文字の左端より外に広がるよう、負の余白で文字の位置は見出しと合わせている
       */}
       <nav className="mb-0.5 flex flex-col gap-0.5">
         <Link href="/home" className={navLinkClass}>
-          <HugeiconsIcon icon={Home01Icon} strokeWidth={2} className="size-4" aria-hidden="true" />
+          <HugeiconsIcon icon={Home01Icon} strokeWidth={2} className="size-4.5" aria-hidden="true" />
           ホーム
         </Link>
         {/* 自分が書いた記事の一覧ページ */}
         <Link href="/posts" className={navLinkClass}>
-          <HugeiconsIcon icon={NoteIcon} strokeWidth={2} className="size-4" aria-hidden="true" />
+          <HugeiconsIcon icon={NoteIcon} strokeWidth={2} className="size-4.5" aria-hidden="true" />
           投稿一覧
         </Link>
       </nav>
 
-      {/* ホーム・投稿一覧と同じ高さ(h-8)・間隔で並べ、カテゴリが等間隔に見えるようにする */}
-      <div className="flex h-8 justify-between items-center mb-2">
-        {/* 見出しはカテゴリ名らしく小さめにしつつ、アイコンと太字で目立たせる(色は黒を少し薄めたもの) */}
-        <h2 className={cn(sidebarText, "m-0 flex items-center gap-1.5")}>
-          <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} className="size-4" aria-hidden="true" />
+      {/*
+        「グループ」はホーム・投稿一覧と同じリンクにする。押すとグループの作成・招待コードでの参加のページが開く。
+        下に参加中のグループが並ぶので、見出し(h2)としても扱う
+      */}
+      <h2 className="m-0 mb-2">
+        <Link href="/groups" className={navLinkClass}>
+          <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} className="size-4.5" aria-hidden="true" />
           グループ
-        </h2>
-        <AddGroupMenu />
-      </div>
+        </Link>
+      </h2>
 
       {memberships.length === 0 ? (
         <p className={sidebarText}>まだ参加しているグループがありません</p>
       ) : (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-0.5">
           {memberships.map((m) => (
             <Link
               key={String(m.groupId)}
               href={`/groups/${m.groupId}`}
               // ふだんは白(サイドバーと同じ色)、ホバーしたらごく薄い橙に変える
-              className="flex items-center gap-2.5 bg-card rounded-xl px-2.5 py-2 no-underline text-inherit transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="flex items-center gap-2 bg-card rounded-lg px-2 py-1.5 no-underline text-inherit transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
-              <Avatar>
-                <AvatarFallback className="bg-avatar text-foreground text-sm">
+              <Avatar size="sm">
+                <AvatarFallback className="bg-avatar text-foreground text-xs">
                   {m.group.name.charAt(0)}
                 </AvatarFallback>
               </Avatar>
               <p className={cn(sidebarText, "m-0 flex-1 min-w-0 truncate")}>{m.group.name}</p>
+              {/*
+                参加している人のアイコンを、名前の右に少し重ねて並べる(行の高さを増やさないため)。
+                多いときは先頭の数人だけ出し、残りは「+人数」にまとめる
+              */}
+              <AvatarGroup className="-space-x-1.5 shrink-0 *:data-[slot=avatar]:ring-card">
+                {m.group.memberships.slice(0, MAX_MEMBER_ICONS).map((mem) => (
+                  <Avatar key={mem.id} title={mem.user.username} className="size-5">
+                    <AvatarFallback className="text-[10px] text-foreground">
+                      {mem.user.username.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                ))}
+                {m.group.memberships.length > MAX_MEMBER_ICONS && (
+                  <AvatarGroupCount className="size-5 text-[9px] ring-card">
+                    +{m.group.memberships.length - MAX_MEMBER_ICONS}
+                  </AvatarGroupCount>
+                )}
+              </AvatarGroup>
             </Link>
           ))}
         </div>

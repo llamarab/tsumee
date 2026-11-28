@@ -50,3 +50,14 @@ export async function createGroup(
   // 作成したグループの詳細ページへ移動する
   redirect(`/groups/${group.id}`);
 }
+
+// 招待コードで参加するときの入口。コードを受け取り、参加の確認ページ(/join/コード)へ移動する
+export async function goToInviteCode(formData: FormData) {
+  const code = String(formData.get("code") ?? "").trim();
+
+  if (!code) {
+    redirect("/groups");
+  }
+
+  redirect(`/join/${encodeURIComponent(code)}`);
+}
