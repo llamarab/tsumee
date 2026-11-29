@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import AccountDialog from "./AccountDialog";
+import AddGroupMenu from "./AddGroupMenu";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -77,14 +78,20 @@ export default async function Sidebar() {
       </nav>
 
       {/*
-        「グループ」はホーム・投稿一覧と同じリンクにする。押すとグループの作成・招待コードでの参加のページが開く。
-        下に参加中のグループが並ぶので、見出し(h2)としても扱う
+        「グループ」は押せない見出し(h2)。下に参加中のグループが並ぶ。
+        (押したら参加中のグループの詳細を出す予定だが、出す内容が決まるまでは見出しだけにしておく)
+        マウスを乗せると、ホーム・投稿一覧と同じように背景の色が変わり、右端に＋ボタン(作成・招待)が出る。
+        ＋ボタンは、キーボードで選んだときやメニューを開いている間も出したままにする
       */}
-      <h2 className="m-0 mb-2">
-        <Link href="/groups" className={navLinkClass}>
-          <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} className="size-4.5" aria-hidden="true" />
-          グループ
-        </Link>
+      <h2
+        className={cn(
+          categoryText,
+          "group/heading m-0 -mx-2 mb-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-sidebar-accent has-[[aria-expanded=true]]:bg-sidebar-accent"
+        )}
+      >
+        <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} className="size-4.5" aria-hidden="true" />
+        <span className="flex-1">グループ</span>
+        <AddGroupMenu className="opacity-0 transition-opacity group-hover/heading:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100" />
       </h2>
 
       {memberships.length === 0 ? (

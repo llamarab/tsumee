@@ -41,10 +41,14 @@ export default function GroupPicker({
 
       <Popover>
         <PopoverTrigger asChild>
+          {/*
+            ふだんは枠も背景も無く(ページと同じ)、アイコンと文字だけを出す。
+            マウスを乗せたり開いたりしたときは、白い背景にして、押せることがわかるよう目立たせる
+          */}
           <Button
             type="button"
             variant="ghost"
-            className="max-w-full justify-start"
+            className="h-8 max-w-full justify-start rounded-md bg-transparent px-2 font-normal hover:bg-card aria-expanded:bg-card"
           >
             <GroupIcon />
             {selectedNames.length > 0 ? (

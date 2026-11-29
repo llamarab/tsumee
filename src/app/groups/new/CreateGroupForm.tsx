@@ -7,11 +7,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 import { articleField, fieldText } from "@/lib/articleStyles";
-import { createGroup, type CreateGroupState } from "./actions";
+import { createGroup, type CreateGroupState } from "../actions";
 
 const initialState: CreateGroupState = { message: "" };
 
-// グループを新しく作るフォーム(グループページ /groups に置く)
+// グループを新しく作るフォーム(グループ作成ページ /groups/new に置く)
 export default function CreateGroupForm() {
   const [state, formAction, pending] = useActionState(createGroup, initialState);
 

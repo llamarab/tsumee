@@ -56,7 +56,7 @@ export async function goToInviteCode(formData: FormData) {
   const code = String(formData.get("code") ?? "").trim();
 
   if (!code) {
-    redirect("/groups");
+    redirect("/home");
   }
 
   redirect(`/join/${encodeURIComponent(code)}`);
