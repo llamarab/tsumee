@@ -25,6 +25,52 @@ describe("GET /me", () => {
   });
 });
 
+// 本文(JSON)を付けて POST する
+function post(path: string, body: unknown) {
+  return app.request(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+describe("POST /auth/signup", () => {
+  const valid = { username: "taro", email: "taro@example.com", password: "password123" };
+
+  it("パスワードが短ければ 400 と zod のエラー文", async () => {
+    const res = await post("/auth/signup", { ...valid, password: "abc" });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "パスワードは8文字以上にしてください" });
+  });
+
+  it("メールの形式が違えば 400", async () => {
+    const res = await post("/auth/signup", { ...valid, email: "taro" });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "メールアドレスの形式が正しくありません" });
+  });
+
+  it("本文が JSON でなければ 400", async () => {
+    const res = await post("/auth/signup", "not json");
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "入力内容が正しくありません" });
+  });
+});
+
+describe("POST /auth/login", () => {
+  it("空なら 400(形式や長さのルールは見せない)", async () => {
+    const res = await post("/auth/login", { email: "", password: "" });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "メールアドレスとパスワードを入力してください" });
+  });
+});
+
+describe("POST /auth/logout", () => {
+  it("ログインしていなくても 204(DB には問い合わせない)", async () => {
+    const res = await app.request("/auth/logout", { method: "POST" });
+    expect(res.status).toBe(204);
+  });
+});
+
 describe("存在しないパス", () => {
   it("404 を返す", async () => {
     const res = await app.request("/nothing");
