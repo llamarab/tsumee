@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { createPostSchema, firstError } from "@/lib/validation";
 
 export type CreatePostState = {
   message: string;
@@ -23,28 +24,31 @@ export async function createPost(
     redirect("/login");
   }
 
-  const groupIds = formData.getAll("groupIds").map(Number);
-  const rawTitle = String(formData.get("title") ?? "");
-  const rawBody = String(formData.get("body") ?? "");
-  const title = rawTitle.trim();
-  const body = rawBody.trim();
+  const rawTitle = formData.get("title");
+  const rawBody = formData.get("body");
+  const rawGroupIds = formData.getAll("groupIds");
 
   // エラーのときに返す内容(入力は空白も含めてそのまま戻す)
   const fail = (message: string): CreatePostState => ({
     message,
     values: {
-      title: rawTitle,
-      body: rawBody,
-      groupIds: groupIds.map(String),
+      title: typeof rawTitle === "string" ? rawTitle : "",
+      body: typeof rawBody === "string" ? rawBody : "",
+      groupIds: rawGroupIds.map(String),
     },
     attempt: (_prevState.attempt ?? 0) + 1,
   });
 
-  // 投稿先を選ばなかった場合は、投稿者だけが見られる非公開の投稿になる
-
-  if (!title || !body) {
-    return fail("タイトルと本文を入力してください");
+  const parsed = createPostSchema.safeParse({
+    title: rawTitle,
+    body: rawBody,
+    groupIds: rawGroupIds,
+  });
+  if (!parsed.success) {
+    return fail(firstError(parsed.error));
   }
+  // 投稿先を選ばなかった場合(groupIds が空)は、投稿者だけが見られる非公開の投稿になる
+  const { title, body, groupIds } = parsed.data;
 
   const memberships = await prisma.groupMembership.findMany({
     where: { userId: user.id, groupId: { in: groupIds } },

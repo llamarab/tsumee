@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
+import { firstError, updatePostSchema } from "@/lib/validation";
 
 export type UpdatePostState = {
   message: string;
@@ -22,22 +23,28 @@ export async function updatePost(
     redirect("/login");
   }
 
-  const uuid = String(formData.get("uuid") ?? "");
-  const rawTitle = String(formData.get("title") ?? "");
-  const rawBody = String(formData.get("body") ?? "");
-  const title = rawTitle.trim();
-  const body = rawBody.trim();
+  const rawTitle = formData.get("title");
+  const rawBody = formData.get("body");
 
   // エラーのときに返す内容(入力は空白も含めてそのまま戻す)
   const fail = (message: string): UpdatePostState => ({
     message,
-    values: { title: rawTitle, body: rawBody },
+    values: {
+      title: typeof rawTitle === "string" ? rawTitle : "",
+      body: typeof rawBody === "string" ? rawBody : "",
+    },
     attempt: (_prevState.attempt ?? 0) + 1,
   });
 
-  if (!title || !body) {
-    return fail("タイトルと本文を入力してください");
+  const parsed = updatePostSchema.safeParse({
+    uuid: formData.get("uuid"),
+    title: rawTitle,
+    body: rawBody,
+  });
+  if (!parsed.success) {
+    return fail(firstError(parsed.error));
   }
+  const { uuid, title, body } = parsed.data;
 
   const post = await prisma.post.findUnique({ where: { uuid } });
 

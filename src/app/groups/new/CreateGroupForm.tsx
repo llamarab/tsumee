@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 import { articleField, fieldText } from "@/lib/articleStyles";
 import { createGroup, type CreateGroupState } from "../actions";
+import { LIMITS } from "@/lib/limits";
 
 const initialState: CreateGroupState = { message: "" };
 
@@ -28,7 +29,7 @@ export default function CreateGroupForm() {
           id="name"
           name="name"
           required
-          maxLength={50}
+          maxLength={LIMITS.groupName}
           placeholder="グループ名"
           className={cn(articleField, fieldText)}
         />
@@ -38,6 +39,7 @@ export default function CreateGroupForm() {
         <Textarea
           id="description"
           name="description"
+          maxLength={LIMITS.groupDescription}
           placeholder="説明(任意)"
           className={cn(articleField, fieldText, "min-h-24")}
         />

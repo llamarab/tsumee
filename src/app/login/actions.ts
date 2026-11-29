@@ -6,6 +6,7 @@ import { generateSessionToken, SESSION_COOKIE_NAME } from "@/lib/session";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSafeNextPath } from "@/lib/nextPath";
+import { firstError, loginSchema } from "@/lib/validation";
 
 export type LoginState = {
   message: string;
@@ -17,14 +18,17 @@ export async function loginUser(
   _prevState: LoginState,
   formData: FormData
 ): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
   // フォームの値は書き換えられる可能性があるので、ここでも必ずチェックする
   const next = getSafeNextPath(formData.get("next"));
 
-  if (!email || !password) {
-    return { message: "メールアドレスとパスワードを入力してください" };
+  const parsed = loginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+  if (!parsed.success) {
+    return { message: firstError(parsed.error) };
   }
+  const { email, password } = parsed.data;
 
   const user = await prisma.user.findUnique({ where: { email } });
 

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
+import { firstError, updateGroupSchema } from "@/lib/validation";
 
 export type UpdateGroupState = {
   message: string;
@@ -18,18 +19,15 @@ export async function updateGroup(
     redirect("/login");
   }
 
-  const groupId = Number(formData.get("groupId"));
-  const name = String(formData.get("name") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-
-  if (!name) {
-    return { message: "グループ名を入力してください" };
+  const parsed = updateGroupSchema.safeParse({
+    groupId: formData.get("groupId"),
+    name: formData.get("name"),
+    description: formData.get("description"),
+  });
+  if (!parsed.success) {
+    return { message: firstError(parsed.error) };
   }
-
-  // DBのカラムが VarChar(50) のため、それを超える名前は保存できない
-  if (name.length > 50) {
-    return { message: "グループ名は50文字以内で入力してください" };
-  }
+  const { groupId, name, description } = parsed.data;
 
   const membership = await prisma.groupMembership.findUnique({
     where: { groupId_userId: { groupId, userId: user.id } },
@@ -41,7 +39,7 @@ export async function updateGroup(
 
   await prisma.groupTable.update({
     where: { id: groupId },
-    data: { name, description: description || null },
+    data: { name, description },
   });
 
   revalidatePath("/", "layout");

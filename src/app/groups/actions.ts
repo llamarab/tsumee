@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { createGroupSchema, firstError } from "@/lib/validation";
 
 export type CreateGroupState = {
   message: string;
@@ -18,19 +19,21 @@ export async function createGroup(
     redirect("/login");
   }
 
-  const name = String(formData.get("name") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-
-  if (!name) {
-    return { message: "グループ名を入力してください" };
+  const parsed = createGroupSchema.safeParse({
+    name: formData.get("name"),
+    description: formData.get("description"),
+  });
+  if (!parsed.success) {
+    return { message: firstError(parsed.error) };
   }
+  const { name, description } = parsed.data;
 
   // グループ作成 + 作成者を管理者として参加させる、を1つのトランザクションにまとめる
   const group = await prisma.$transaction(async (tx) => {
     const group = await tx.groupTable.create({
       data: {
         name,
-        description: description || null,
+        description,
         createdBy: user.id,
       },
     });

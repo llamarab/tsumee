@@ -9,6 +9,7 @@ import { cn } from "cn";
 import { articleField, fieldText } from "@/lib/articleStyles";
 import { updateGroup, type UpdateGroupState } from "./actions";
 import PageContainer from "@/components/PageContainer";
+import { LIMITS } from "@/lib/limits";
 
 const initialState: UpdateGroupState = { message: "" };
 
@@ -43,7 +44,7 @@ export default function EditGroupForm({
             name="name"
             defaultValue={name}
             required
-            maxLength={50}
+            maxLength={LIMITS.groupName}
             placeholder="グループ名"
             className={cn(articleField, fieldText)}
           />
@@ -53,6 +54,7 @@ export default function EditGroupForm({
           <Textarea
             id="description"
             name="description"
+            maxLength={LIMITS.groupDescription}
             defaultValue={description}
             placeholder="説明(任意)"
             className={cn(articleField, fieldText, "min-h-24")}

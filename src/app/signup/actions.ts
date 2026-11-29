@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { redirect } from "next/navigation";
 import { getSafeNextPath, withNext } from "@/lib/nextPath";
+import { firstError, signupSchema } from "@/lib/validation";
 
 export type SignupState = {
   message: string;
@@ -13,17 +14,17 @@ export async function registerUser(
   _prevState: SignupState,
   formData: FormData
 ): Promise<SignupState> {
-  const username = String(formData.get("username") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
   const next = getSafeNextPath(formData.get("next"));
 
-  if (!username || !email || !password) {
-    return { message: "すべての項目を入力してください" };
+  const parsed = signupSchema.safeParse({
+    username: formData.get("username"),
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+  if (!parsed.success) {
+    return { message: firstError(parsed.error) };
   }
-  if (password.length < 8) {
-    return { message: "パスワードは8文字以上にしてください" };
-  }
+  const { username, email, password } = parsed.data;
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {

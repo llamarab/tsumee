@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updatePost, type UpdatePostState } from "./actions";
 import PageContainer from "@/components/PageContainer";
+import { LIMITS } from "@/lib/limits";
 import {
   articleBodyText,
   articleField,
@@ -51,7 +52,7 @@ export default function EditPostForm({
             name="title"
             defaultValue={values.title}
             required
-            maxLength={255}
+            maxLength={LIMITS.postTitle}
             placeholder="タイトル"
             className={cn(articleTitleField, articleTitleText)}
           />
@@ -64,6 +65,7 @@ export default function EditPostForm({
             name="body"
             defaultValue={values.body}
             required
+            maxLength={LIMITS.postBody}
             placeholder="本文"
             className={cn(articleField, articleBodyText, "min-h-72")}
           />

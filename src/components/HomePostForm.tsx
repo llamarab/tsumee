@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import GroupPicker from "@/components/GroupPicker";
+import { LIMITS } from "@/lib/limits";
 import { cn } from "cn";
 import {
   articleBodyText,
@@ -111,7 +112,7 @@ export default function HomePostForm({
             id="title"
             name="title"
             required
-            maxLength={255}
+            maxLength={LIMITS.postTitle}
             placeholder="タイトル"
             className={cn(articleTitleField, articleTitleText)}
             defaultValue={values?.title}
@@ -124,6 +125,7 @@ export default function HomePostForm({
             id="body"
             name="body"
             required
+            maxLength={LIMITS.postBody}
             placeholder="本文"
             className={cn(articleField, articleBodyText, "min-h-72")}
             defaultValue={values?.body}

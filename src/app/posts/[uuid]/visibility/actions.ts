@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/session";
 import { unlinkPostFromGroups } from "@/lib/postGroups";
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
+import { firstError, updateVisibilitySchema } from "@/lib/validation";
 
 export type UpdateVisibilityState = {
   message: string;
@@ -19,8 +20,14 @@ export async function updateVisibility(
     redirect("/login");
   }
 
-  const uuid = String(formData.get("uuid") ?? "");
-  const groupIds = formData.getAll("groupIds").map(Number);
+  const parsed = updateVisibilitySchema.safeParse({
+    uuid: formData.get("uuid"),
+    groupIds: formData.getAll("groupIds"),
+  });
+  if (!parsed.success) {
+    return { message: firstError(parsed.error) };
+  }
+  const { uuid, groupIds } = parsed.data;
 
   const post = await prisma.post.findUnique({
     where: { uuid },
