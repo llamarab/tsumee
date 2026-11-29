@@ -5,9 +5,9 @@
 ## 構成(npm workspaces のモノレポ)
 
 ```
-apps/web/         画面(Next.js)
+apps/web/         画面(Next.js)。DB には触らず、API を呼ぶ
 apps/api/         API(Hono)。web のサーバーからだけ呼ぶ
-packages/db/      Prisma(schema、migrations、Client)
+packages/db/      Prisma(schema、migrations、Client)。api だけが使う
 packages/shared/  web と api で共通のもの(zod のルール、文字数の上限など)
 scripts/          開発用のスクリプト
 ```

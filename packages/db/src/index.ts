@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
-// DB に接続する Prisma Client。web(移行中)と api の両方から使う。
+// DB に接続する Prisma Client。api だけが使う(web は API を通してデータを扱い、DB には触らない)。
 // 接続先は環境変数(DB_*)で決まる。.env はリポジトリのルートにあり、
 // ルートの npm スクリプト(scripts/with-env.mjs)が読み込んでからアプリを起動する
 
