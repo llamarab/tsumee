@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
+import { parseParam, postUuidParam } from "@/lib/validation";
 import EditPostForm from "./EditPostForm";
 
 export default async function EditPostPage({
@@ -14,6 +15,10 @@ export default async function EditPostPage({
   }
 
   const { uuid } = await params;
+  // URL の uuid の形がおかしければ、DB に問い合わせずに「見つかりません」にする
+  if (parseParam(postUuidParam, uuid) === null) {
+    notFound();
+  }
 
   const post = await prisma.post.findUnique({
     where: { uuid },

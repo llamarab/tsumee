@@ -6,16 +6,27 @@ import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { unlinkUserPostsFromGroup } from "@/lib/postGroups";
+import {
+  deleteGroupSchema,
+  groupIdArgSchema,
+  groupIdSchema,
+  memberActionSchema,
+  parseOrThrow,
+  setAdminRoleSchema,
+} from "@/lib/validation";
 
 // 「招待」ボタン用。グループの招待コードを返し、まだ無ければ作る。
 // 招待コードは1グループにつき1つで、作り直しはしない(一度渡したリンクがずっと使える)
 export async function getOrCreateInviteCode(
-  groupId: number
+  rawGroupId: number
 ): Promise<{ code?: string; error?: string }> {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
+
+  // 引数の型(number)は TypeScript 上だけの約束で、実行時には何が来るかわからないのでチェックする
+  const groupId = parseOrThrow(groupIdArgSchema, rawGroupId);
 
   const membership = await prisma.groupMembership.findUnique({
     where: { groupId_userId: { groupId, userId: user.id } },
@@ -46,7 +57,9 @@ export async function leaveGroup(formData: FormData) {
     redirect("/login");
   }
 
-  const groupId = Number(formData.get("groupId"));
+  const { groupId } = parseOrThrow(groupIdSchema, {
+    groupId: formData.get("groupId"),
+  });
 
   const group = await prisma.groupTable.findUnique({ where: { id: groupId } });
 
@@ -75,8 +88,10 @@ export async function removeMember(formData: FormData) {
     redirect("/login");
   }
 
-  const groupId = Number(formData.get("groupId"));
-  const targetUserId = BigInt(String(formData.get("userId") ?? "0"));
+  const { groupId, userId: targetUserId } = parseOrThrow(memberActionSchema, {
+    groupId: formData.get("groupId"),
+    userId: formData.get("userId"),
+  });
 
   const myMembership = await prisma.groupMembership.findUnique({
     where: { groupId_userId: { groupId, userId: user.id } },
@@ -122,13 +137,11 @@ export async function setAdminRole(formData: FormData) {
     redirect("/login");
   }
 
-  const groupId = Number(formData.get("groupId"));
-  const targetUserId = BigInt(String(formData.get("userId") ?? "0"));
-  const role = String(formData.get("role") ?? "");
-
-  if (role !== "admin" && role !== "member") {
-    throw new Error("不正な操作です");
-  }
+  const { groupId, userId: targetUserId, role } = parseOrThrow(setAdminRoleSchema, {
+    groupId: formData.get("groupId"),
+    userId: formData.get("userId"),
+    role: formData.get("role"),
+  });
 
   const group = await prisma.groupTable.findUnique({ where: { id: groupId } });
 
@@ -167,8 +180,11 @@ export async function deleteGroup(formData: FormData): Promise<DeleteGroupState>
     redirect("/login");
   }
 
-  const groupId = Number(formData.get("groupId"));
-  const confirmName = String(formData.get("confirmName") ?? "").trim();
+  const { groupId, confirmName } = parseOrThrow(deleteGroupSchema, {
+    groupId: formData.get("groupId"),
+    // メンバーが作成者だけのときは入力欄が無く、null になる
+    confirmName: formData.get("confirmName") ?? undefined,
+  });
 
   const membership = await prisma.groupMembership.findUnique({
     where: { groupId_userId: { groupId, userId: user.id } },

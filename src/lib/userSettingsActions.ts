@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { postListViewSchema } from "@/lib/validation";
 
 // 投稿一覧の表示方法(リスト/カード)を、ログイン中のユーザーの設定として保存する。
 // グループページの切り替えボタンと、アカウントのポップアップの両方から使う
@@ -13,11 +14,12 @@ export async function setPostListView(formData: FormData) {
     redirect("/login");
   }
 
-  const view = formData.get("view");
-  // 決まった値以外が送られてきたら何もしない
-  if (view !== "list" && view !== "card") {
+  // 決まった値("list" か "card")以外が送られてきたら何もしない
+  const parsed = postListViewSchema.safeParse(formData.get("view"));
+  if (!parsed.success) {
     return;
   }
+  const view = parsed.data;
 
   await prisma.user.update({
     where: { id: user.id },

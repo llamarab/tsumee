@@ -5,9 +5,10 @@ import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { withNext } from "@/lib/nextPath";
+import { joinGroupSchema, parseOrThrow } from "@/lib/validation";
 
 export async function joinGroup(formData: FormData) {
-  const code = String(formData.get("code") ?? "");
+  const { code } = parseOrThrow(joinGroupSchema, { code: formData.get("code") });
 
   const user = await getCurrentUser();
   if (!user) {

@@ -26,16 +26,26 @@ function optionalText(label: string, max: number) {
     .transform((value) => value || null);
 }
 
-// 数字の文字列で届く ID("12" など)を、正の整数にする
+// 数字の文字列で届く ID("12" など)を、正の整数にする。
+// JavaScript の number で正確に扱える範囲(15桁まで)に限る
 const id = z
   .string(INVALID)
-  .regex(/^[1-9][0-9]*$/, INVALID)
+  .regex(/^[1-9][0-9]{0,14}$/, INVALID)
   .transform(Number);
+
+// ユーザー ID は Prisma で BigInt として扱っているので、BigInt にする
+const userId = z
+  .string(INVALID)
+  .regex(/^[1-9][0-9]{0,18}$/, INVALID)
+  .transform((value) => BigInt(value));
 
 // 複数選択の ID(チェックボックス)。重複は1つにまとめる
 const idList = z.array(id).transform((ids) => [...new Set(ids)]);
 
 const postUuid = z.uuid(INVALID);
+
+// 招待コード(crypto.randomBytes(8) を16進数にした16文字)
+const inviteCode = z.string(INVALID).regex(/^[0-9a-f]{16}$/, INVALID);
 
 const groupName = requiredText("グループ名", LIMITS.groupName);
 const groupDescription = optionalText("グループの説明", LIMITS.groupDescription);
@@ -89,7 +99,68 @@ export const updateVisibilitySchema = z.object({
   groupIds: idList,
 });
 
+// ---- ボタンだけで送信する操作 ----
+// ユーザーが手で入力する値ではないので、おかしな値が来たら parseOrThrow で止める
+
+export const groupIdSchema = z.object({ groupId: id });
+
+// Server Action を引数で直接呼ぶ場合(招待リンクの作成)
+export const groupIdArgSchema = z.int(INVALID).positive(INVALID);
+
+export const memberActionSchema = z.object({
+  groupId: id,
+  userId,
+});
+
+export const setAdminRoleSchema = z.object({
+  groupId: id,
+  userId,
+  role: z.enum(["admin", "member"], INVALID),
+});
+
+export const deleteGroupSchema = z.object({
+  groupId: id,
+  // 確認用のグループ名(メンバーが作成者だけのときは入力欄が無いので、空でもよい)。
+  // ユーザーが手で入力する値なので、長さで弾かず、actions 側で「一致しません」と案内する
+  // (グループ名と比べるだけで、DB には保存しない)
+  confirmName: z.string(INVALID).trim().optional().default(""),
+});
+
+export const postUuidSchema = z.object({ uuid: postUuid });
+
+// 外すグループを選び忘れた(0個)場合は、actions 側でダイアログにメッセージを出す
+export const removePostFromGroupsSchema = z.object({
+  uuid: postUuid,
+  groupIds: idList,
+});
+
+export const joinGroupSchema = z.object({ code: inviteCode });
+
+export const postListViewSchema = z.enum(["list", "card"], INVALID);
+
+// ---- URL に含まれる値(/groups/[id] など) ----
+
+export const groupIdParam = id;
+export const postUuidParam = postUuid;
+export const inviteCodeParam = inviteCode;
+
 // チェックに失敗したとき、画面に出すメッセージ(最初の1つ)を取り出す
 export function firstError(error: z.ZodError): string {
   return error.issues[0]?.message ?? INVALID;
+}
+
+// ボタン操作用。おかしな値なら「不正な操作です」で止める
+// (権限エラーと同じく例外にする。画面の操作では起きず、値を書き換えられたときだけ起きるため)
+export function parseOrThrow<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
+  const result = schema.safeParse(input);
+  if (!result.success) {
+    throw new Error("不正な操作です");
+  }
+  return result.data;
+}
+
+// URL の値用。おかしな値なら null を返す(ページ側で notFound() にする)
+export function parseParam<T extends z.ZodType>(schema: T, input: unknown): z.output<T> | null {
+  const result = schema.safeParse(input);
+  return result.success ? result.data : null;
 }

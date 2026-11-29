@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
+import { parseParam, groupIdParam } from "@/lib/validation";
 import EditGroupForm from "./EditGroupForm";
 import DeleteGroupForm from "./DeleteGroupForm";
 
@@ -15,7 +16,11 @@ export default async function EditGroupPage({
   }
 
   const { id } = await params;
-  const groupId = Number(id);
+  // URL の ID がおかしければ、DB に問い合わせずに「見つかりません」にする
+  const groupId = parseParam(groupIdParam, id);
+  if (groupId === null) {
+    notFound();
+  }
 
   const membership = await prisma.groupMembership.findUnique({
     where: { groupId_userId: { groupId, userId: user.id } },

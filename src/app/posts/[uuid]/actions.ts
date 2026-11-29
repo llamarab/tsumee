@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { getAdminGroupsForPost } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
+import { parseOrThrow, postUuidSchema, removePostFromGroupsSchema } from "@/lib/validation";
 
 // 投稿そのものの削除。投稿先のすべてのグループから消えるので、投稿者本人だけができる
 export async function deletePost(formData: FormData) {
@@ -14,7 +15,7 @@ export async function deletePost(formData: FormData) {
     redirect("/login");
   }
 
-  const uuid = String(formData.get("uuid") ?? "");
+  const { uuid } = parseOrThrow(postUuidSchema, { uuid: formData.get("uuid") });
 
   const post = await prisma.post.findUnique({ where: { uuid } });
 
@@ -44,7 +45,10 @@ export async function removePostFromAdminGroups(formData: FormData) {
     redirect("/login");
   }
 
-  const uuid = String(formData.get("uuid") ?? "");
+  const { uuid, groupIds } = parseOrThrow(removePostFromGroupsSchema, {
+    uuid: formData.get("uuid"),
+    groupIds: formData.getAll("groupIds"),
+  });
 
   const post = await prisma.post.findUnique({ where: { uuid } });
 
@@ -58,14 +62,13 @@ export async function removePostFromAdminGroups(formData: FormData) {
   }
 
   // 選んだグループだけから外す。選べるのは自分が管理者を務めるグループに限る
-  const selectedIds = new Set(formData.getAll("groupIds").map(String));
-  if (selectedIds.size === 0) {
+  if (groupIds.length === 0) {
     return { error: "外すグループを選んでください" };
   }
 
   const adminGroups = await getAdminGroupsForPost(user.id, post.id);
-  const targetGroups = adminGroups.filter((g) => selectedIds.has(String(g.id)));
-  if (targetGroups.length !== selectedIds.size) {
+  const targetGroups = adminGroups.filter((g) => groupIds.includes(Number(g.id)));
+  if (targetGroups.length !== groupIds.length) {
     return { error: "この投稿をグループから外す権限がありません" };
   }
 

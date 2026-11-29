@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
+import { parseParam, inviteCodeParam } from "@/lib/validation";
 import { joinGroup } from "./actions";
 import { Button } from "@/components/ui/button";
 import PageContainer from "@/components/PageContainer";
@@ -12,6 +13,10 @@ export default async function JoinPage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
+  // 招待コードの形がおかしければ、DB に問い合わせずに「見つかりません」にする
+  if (parseParam(inviteCodeParam, code) === null) {
+    notFound();
+  }
 
   // Cookieはあるがセッションが切れている場合はproxyを通過してここに来るので、
   // ここでも戻り先を付けてログイン画面へ送る
