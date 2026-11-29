@@ -1,0 +1,42 @@
+# CI: main に push したとき(と PR を作ったとき)に、lint・型チェック・テストを自動で実行する。
+# 失敗すると GitHub の画面に ❌ が付き、通知が来る。
+# DB は使わないので、Pi の DB やパスワードを GitHub に渡す必要はない
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # prisma7.config.ts が DATABASE_URL を必須にしているので、ダミーの値を入れる。
+      # prisma generate は DB に接続しないので、実在しない接続先でよい
+      DATABASE_URL: mysql://ci:ci@localhost:3306/ci
+    steps:
+      - name: コードを取得
+        uses: actions/checkout@v5
+
+      - name: Node.js を用意
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: パッケージをインストール
+        run: npm ci
+
+      - name: Prisma Client を生成
+        run: npx prisma generate
+
+      - name: lint
+        run: npm run lint
+
+      - name: 型チェック
+        run: npm run typecheck
+
+      - name: テスト
+        run: npm test
