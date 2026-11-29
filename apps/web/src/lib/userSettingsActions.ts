@@ -1,9 +1,9 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { api } from "@/lib/api";
+import { getCurrentUser } from "@/lib/session";
 import { postListViewSchema } from "@noname/shared/validation";
 
 // 投稿一覧の表示方法(リスト/カード)を、ログイン中のユーザーの設定として保存する。
@@ -19,12 +19,11 @@ export async function setPostListView(formData: FormData) {
   if (!parsed.success) {
     return;
   }
-  const view = parsed.data;
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { postListView: view },
-  });
+  const res = await api("/me/settings", { method: "PATCH", body: { postListView: parsed.data } });
+  if (!res.ok) {
+    throw new Error(`表示方法を保存できませんでした(${res.status})`);
+  }
 
   // どのグループのページでも同じ設定を使うので、全体を更新する
   revalidatePath("/", "layout");
@@ -37,8 +36,8 @@ export async function disablePrivatePostConfirm() {
     redirect("/login");
   }
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { confirmPrivatePost: false },
-  });
+  const res = await api("/me/settings", { method: "PATCH", body: { confirmPrivatePost: false } });
+  if (!res.ok) {
+    throw new Error(`設定を保存できませんでした(${res.status})`);
+  }
 }

@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getGroup } from "@/lib/groups";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, groupIdParam } from "@noname/shared/validation";
 import EditGroupForm from "./EditGroupForm";
@@ -22,50 +22,32 @@ export default async function EditGroupPage({
     notFound();
   }
 
-  const membership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId, userId: user.id } },
-    include: { group: true },
-  });
-
-  // メンバーでなければグループの存在自体を見せない
-  if (!membership) {
+  // メンバーでなければグループの存在自体を見せない(チェックは API が行う)
+  const group = await getGroup(groupId);
+  if (!group) {
     notFound();
   }
 
   // メンバーだが管理者ではない場合はグループページに戻す
-  if (membership.role !== "admin") {
+  if (group.myRole !== "admin") {
     redirect(`/groups/${groupId}`);
   }
 
-  // グループの削除は作成者だけ。削除の確認ダイアログに出す情報もここで集める
-  const isOwner = membership.group.createdBy === user.id;
-  let deleteButton = null;
-  if (isOwner) {
-    const [memberCount, posts] = await Promise.all([
-      prisma.groupMembership.count({ where: { groupId } }),
-      prisma.post.findMany({
-        where: { postGroups: { some: { groupId } } },
-        select: { _count: { select: { postGroups: true } } },
-      }),
-    ]);
-    // このグループにしか載っていない記事(削除後は投稿者だけが見られる非公開の投稿になる)
-    const soloPostsCount = posts.filter((p) => p._count.postGroups <= 1).length;
-
-    deleteButton = (
-      <DeleteGroupForm
-        groupId={groupId}
-        groupName={membership.group.name}
-        soloPostsCount={soloPostsCount}
-        memberCount={memberCount}
-      />
-    );
-  }
+  // グループの削除は作成者だけ。削除の確認ダイアログに出す情報も API が返している
+  const deleteButton = group.isOwner ? (
+    <DeleteGroupForm
+      groupId={groupId}
+      groupName={group.name}
+      soloPostsCount={group.soloPostsCount ?? 0}
+      memberCount={group.members.length}
+    />
+  ) : null;
 
   return (
     <EditGroupForm
       groupId={groupId}
-      name={membership.group.name}
-      description={membership.group.description ?? ""}
+      name={group.name}
+      description={group.description ?? ""}
       deleteButton={deleteButton}
     />
   );

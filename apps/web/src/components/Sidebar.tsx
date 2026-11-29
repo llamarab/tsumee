@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getMyGroups } from "@/lib/groups";
 import AccountDialog from "./AccountDialog";
 import AddGroupMenu from "./AddGroupMenu";
 import Link from "next/link";
@@ -30,20 +30,8 @@ export default async function Sidebar() {
     return null;
   }
 
-  const memberships = await prisma.groupMembership.findMany({
-    where: { userId: user.id },
-    include: {
-      group: {
-        include: {
-          memberships: {
-            include: { user: true },
-            orderBy: { id: "asc" },
-          },
-        },
-      },
-    },
-    orderBy: { id: "asc" },
-  });
+  // 参加しているグループ(メンバーの名前つき)
+  const groups = await getMyGroups();
 
   return (
     <aside className="w-80 shrink-0 bg-sidebar text-sidebar-foreground p-6 box-border border-r border-sidebar-border">
@@ -94,38 +82,38 @@ export default async function Sidebar() {
         <AddGroupMenu className="opacity-0 transition-opacity group-hover/heading:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100" />
       </h2>
 
-      {memberships.length === 0 ? (
+      {groups.length === 0 ? (
         <p className={sidebarText}>まだ参加しているグループがありません</p>
       ) : (
         <div className="flex flex-col gap-0.5">
-          {memberships.map((m) => (
+          {groups.map((g) => (
             <Link
-              key={String(m.groupId)}
-              href={`/groups/${m.groupId}`}
+              key={g.id}
+              href={`/groups/${g.id}`}
               // ふだんは白(サイドバーと同じ色)、ホバーしたらごく薄い橙に変える
               className="flex items-center gap-2 bg-card rounded-lg px-2 py-1.5 no-underline text-inherit transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <Avatar size="sm">
                 <AvatarFallback className="bg-avatar text-foreground text-xs">
-                  {m.group.name.charAt(0)}
+                  {g.name.charAt(0)}
                 </AvatarFallback>
               </Avatar>
-              <p className={cn(sidebarText, "m-0 flex-1 min-w-0 truncate")}>{m.group.name}</p>
+              <p className={cn(sidebarText, "m-0 flex-1 min-w-0 truncate")}>{g.name}</p>
               {/*
                 参加している人のアイコンを、名前の右に少し重ねて並べる(行の高さを増やさないため)。
                 多いときは先頭の数人だけ出し、残りは「+人数」にまとめる
               */}
               <AvatarGroup className="-space-x-1.5 shrink-0 *:data-[slot=avatar]:ring-card">
-                {m.group.memberships.slice(0, MAX_MEMBER_ICONS).map((mem) => (
-                  <Avatar key={mem.id} title={mem.user.username} className="size-5">
+                {g.memberNames.slice(0, MAX_MEMBER_ICONS).map((name, i) => (
+                  <Avatar key={i} title={name} className="size-5">
                     <AvatarFallback className="text-[10px] text-foreground">
-                      {mem.user.username.charAt(0)}
+                      {name.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
                 ))}
-                {m.group.memberships.length > MAX_MEMBER_ICONS && (
+                {g.memberNames.length > MAX_MEMBER_ICONS && (
                   <AvatarGroupCount className="size-5 text-[9px] ring-card">
-                    +{m.group.memberships.length - MAX_MEMBER_ICONS}
+                    +{g.memberNames.length - MAX_MEMBER_ICONS}
                   </AvatarGroupCount>
                 )}
               </AvatarGroup>

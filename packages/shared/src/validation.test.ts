@@ -18,6 +18,7 @@ import {
   postUuidParam,
   postUuidSchema,
   removePostFromGroupsSchema,
+  updateSettingsSchema,
   setAdminRoleSchema,
   signupSchema,
   updateGroupSchema,
@@ -217,6 +218,19 @@ describe("parseOrThrow(ボタン操作)", () => {
   it("表示設定は list か card だけ", () => {
     expect(postListViewSchema.safeParse("card").success).toBe(true);
     expect(postListViewSchema.safeParse("grid").success).toBe(false);
+  });
+});
+
+describe("updateSettingsSchema(設定の変更)", () => {
+  it("変える項目だけを送れる", () => {
+    expect(updateSettingsSchema.parse({ postListView: "card" })).toEqual({ postListView: "card" });
+    expect(updateSettingsSchema.parse({ confirmPrivatePost: false })).toEqual({ confirmPrivatePost: false });
+  });
+
+  it("何も送らない・決まった値以外はエラー", () => {
+    expect(updateSettingsSchema.safeParse({}).success).toBe(false);
+    expect(updateSettingsSchema.safeParse({ postListView: "grid" }).success).toBe(false);
+    expect(updateSettingsSchema.safeParse({ confirmPrivatePost: "false" }).success).toBe(false);
   });
 });
 

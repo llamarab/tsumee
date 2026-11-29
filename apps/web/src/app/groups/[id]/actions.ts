@@ -1,21 +1,19 @@
 "use server";
 
-import crypto from "crypto";
-import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { unlinkUserPostsFromGroup } from "@/lib/postGroups";
-import {
-  deleteGroupSchema,
-  groupIdArgSchema,
-  groupIdSchema,
-  memberActionSchema,
-  parseOrThrow,
-  setAdminRoleSchema,
-} from "@noname/shared/validation";
+import { api, apiError } from "@/lib/api";
+import { getCurrentUser } from "@/lib/session";
+import { groupIdArgSchema, groupIdParam, memberActionSchema, parseParam } from "@noname/shared/validation";
 
-// 「招待」ボタン用。グループの招待コードを返し、まだ無ければ作る。
+// グループの操作。権限のチェックと DB の更新は API が行う。
+// 抜ける・除名・権限の変更・削除のダイアログ(ConfirmDialog)は、
+// { error } を返すとダイアログの中にメッセージを表示する
+type ActionResult = { error?: string };
+
+const INVALID_OPERATION: ActionResult = { error: "不正な操作です" };
+
+// 「招待」ボタン用。グループの招待コードを返し、まだ無ければ作る(メンバーなら誰でもできる)。
 // 招待コードは1グループにつき1つで、作り直しはしない(一度渡したリンクがずっと使える)
 export async function getOrCreateInviteCode(
   rawGroupId: number
@@ -26,191 +24,114 @@ export async function getOrCreateInviteCode(
   }
 
   // 引数の型(number)は TypeScript 上だけの約束で、実行時には何が来るかわからないのでチェックする
-  const groupId = parseOrThrow(groupIdArgSchema, rawGroupId);
-
-  const membership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId, userId: user.id } },
-  });
-
-  // 招待はメンバーなら誰でもできる
-  if (!membership) {
-    return { error: "このグループのメンバーではありません" };
+  const parsed = groupIdArgSchema.safeParse(rawGroupId);
+  if (!parsed.success) {
+    return INVALID_OPERATION;
   }
 
-  // 同時に押されても2つ作られないよう、upsert の update は空にして既存のコードをそのまま返す
-  const invite = await prisma.inviteCode.upsert({
-    where: { groupId },
-    create: {
-      groupId,
-      code: crypto.randomBytes(8).toString("hex"),
-      createdBy: user.id,
-    },
-    update: {},
-  });
-
-  return { code: invite.code };
+  const res = await api(`/groups/${parsed.data}/invite-code`, { method: "POST" });
+  if (!res.ok) {
+    return { error: await apiError(res) };
+  }
+  return (await res.json()) as { code: string };
 }
 
-export async function leaveGroup(formData: FormData) {
+// グループを抜ける(作成者は抜けられない)。
+// 抜けた本人の投稿は、このグループとの紐付けだけが外れる(どこにも載らなくなった投稿は非公開で残る)
+export async function leaveGroup(formData: FormData): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
-  const { groupId } = parseOrThrow(groupIdSchema, {
-    groupId: formData.get("groupId"),
-  });
-
-  const group = await prisma.groupTable.findUnique({ where: { id: groupId } });
-
-  // 作成者はグループを抜けられない(画面にもボタンを出していないが、直接送信された場合に備える)
-  if (group && group.createdBy === user.id) {
-    throw new Error("グループの作成者はグループを抜けられません");
+  const groupId = parseParam(groupIdParam, formData.get("groupId"));
+  if (groupId === null) {
+    return INVALID_OPERATION;
   }
 
-  await prisma.$transaction(async (tx) => {
-    // グループ削除時と同様、抜けた本人の投稿とこのグループとの紐付けだけを解除する。
-    // 紐付けが0件になった投稿は投稿者本人のみ閲覧できる非公開の投稿として残る
-    await unlinkUserPostsFromGroup(tx, user.id, groupId);
-
-    await tx.groupMembership.deleteMany({
-      where: { groupId, userId: user.id },
-    });
-  });
+  const res = await api(`/groups/${groupId}/members/me`, { method: "DELETE" });
+  if (!res.ok) {
+    return { error: await apiError(res) };
+  }
 
   revalidatePath("/", "layout");
   redirect("/home");
 }
 
-export async function removeMember(formData: FormData) {
+// メンバーの除名(管理者だけ。管理者や自分自身は除名できない)
+export async function removeMember(formData: FormData): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
-  const { groupId, userId: targetUserId } = parseOrThrow(memberActionSchema, {
+  const parsed = memberActionSchema.safeParse({
     groupId: formData.get("groupId"),
     userId: formData.get("userId"),
   });
-
-  const myMembership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId, userId: user.id } },
-  });
-
-  if (!myMembership || myMembership.role !== "admin") {
-    throw new Error("権限がありません");
+  if (!parsed.success) {
+    return INVALID_OPERATION;
   }
+  const { groupId, userId } = parsed.data;
 
-  if (targetUserId === user.id) {
-    throw new Error("自分自身は除名できません");
+  const res = await api(`/groups/${groupId}/members/${userId}`, { method: "DELETE" });
+  if (!res.ok) {
+    return { error: await apiError(res) };
   }
-
-  const target = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId, userId: targetUserId } },
-  });
-
-  if (!target) {
-    throw new Error("このメンバーはグループに参加していません");
-  }
-
-  if (target.role === "admin") {
-    throw new Error("管理者は除名できません");
-  }
-
-  await prisma.$transaction(async (tx) => {
-    // 自分で抜けた時と同様、除名された人の投稿とこのグループとの紐付けだけを解除する。
-    // 紐付けが0件になった投稿は投稿者本人のみ閲覧できる非公開の投稿として残る
-    await unlinkUserPostsFromGroup(tx, targetUserId, groupId);
-
-    await tx.groupMembership.delete({
-      where: { groupId_userId: { groupId, userId: targetUserId } },
-    });
-  });
 
   revalidatePath("/", "layout");
+  return {};
 }
 
 // 作成者がメンバーの管理者権限を付与・剥奪する。管理者同士ではこの操作はできない
-export async function setAdminRole(formData: FormData) {
+export async function setAdminRole(formData: FormData): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
-  const { groupId, userId: targetUserId, role } = parseOrThrow(setAdminRoleSchema, {
+  const parsed = memberActionSchema.safeParse({
     groupId: formData.get("groupId"),
     userId: formData.get("userId"),
-    role: formData.get("role"),
   });
-
-  const group = await prisma.groupTable.findUnique({ where: { id: groupId } });
-
-  if (!group || group.createdBy !== user.id) {
-    throw new Error("権限がありません");
+  if (!parsed.success) {
+    return INVALID_OPERATION;
   }
+  const { groupId, userId } = parsed.data;
 
-  // 作成者自身の権限は変更できない
-  if (targetUserId === user.id) {
-    throw new Error("自分自身の権限は変更できません");
-  }
-
-  const target = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId, userId: targetUserId } },
+  // role("admin" / "member")のチェックは API が行う
+  const res = await api(`/groups/${groupId}/members/${userId}`, {
+    method: "PATCH",
+    body: { role: formData.get("role") },
   });
-
-  if (!target) {
-    throw new Error("このメンバーはグループに参加していません");
+  if (!res.ok) {
+    return { error: await apiError(res) };
   }
-
-  await prisma.groupMembership.update({
-    where: { groupId_userId: { groupId, userId: targetUserId } },
-    data: { role },
-  });
 
   revalidatePath(`/groups/${groupId}`);
+  return {};
 }
 
-export type DeleteGroupState = {
-  error?: string;
-};
-
-export async function deleteGroup(formData: FormData): Promise<DeleteGroupState> {
+// グループの削除(作成者だけ)。作成者以外のメンバーがいるときは、確認のためグループ名の入力が必要
+export async function deleteGroup(formData: FormData): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
-  const { groupId, confirmName } = parseOrThrow(deleteGroupSchema, {
-    groupId: formData.get("groupId"),
-    // メンバーが作成者だけのときは入力欄が無く、null になる
-    confirmName: formData.get("confirmName") ?? undefined,
-  });
-
-  const membership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId, userId: user.id } },
-    include: { group: true },
-  });
-
-  // グループの削除は作成者のみ可能(管理者でも削除はできない)
-  if (!membership || membership.group.createdBy !== user.id) {
-    throw new Error("権限がありません");
+  const groupId = parseParam(groupIdParam, formData.get("groupId"));
+  if (groupId === null) {
+    return INVALID_OPERATION;
   }
 
-  // 作成者以外のメンバーがいるときだけ、確認のためグループ名の入力を求める。
-  // 画面側の表示に頼らず、ここでもメンバー数を数えて判定する
-  const memberCount = await prisma.groupMembership.count({ where: { groupId } });
-  if (memberCount > 1 && confirmName !== membership.group.name) {
-    return { error: "グループ名が一致しません" };
-  }
-
-  await prisma.$transaction(async (tx) => {
-    // 投稿本体は削除せず、このグループとの紐付けだけ解除する。
-    // 紐付けが0件になった投稿は投稿者本人のみ閲覧できる非公開の投稿として残る
-    await tx.postGroup.deleteMany({ where: { groupId } });
-    await tx.groupMembership.deleteMany({ where: { groupId } });
-    await tx.inviteCode.deleteMany({ where: { groupId } });
-    await tx.groupTable.delete({ where: { id: groupId } });
+  const res = await api(`/groups/${groupId}`, {
+    method: "DELETE",
+    // メンバーが作成者だけのときは入力欄が無いので、送らない
+    body: { confirmName: formData.get("confirmName") ?? undefined },
   });
+  if (!res.ok) {
+    return { error: await apiError(res) };
+  }
 
   revalidatePath("/", "layout");
   redirect("/home");

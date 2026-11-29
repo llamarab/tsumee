@@ -1,10 +1,9 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createGroupSchema, firstError } from "@noname/shared/validation";
 
 export type CreateGroupState = {
   message: string;
@@ -19,36 +18,16 @@ export async function createGroup(
     redirect("/login");
   }
 
-  const parsed = createGroupSchema.safeParse({
-    name: formData.get("name"),
-    description: formData.get("description"),
+  // 入力のチェック、作成(作成者は管理者として参加する)は API が行う
+  const res = await api("/groups", {
+    method: "POST",
+    body: { name: formData.get("name"), description: formData.get("description") },
   });
-  if (!parsed.success) {
-    return { message: firstError(parsed.error) };
+  if (!res.ok) {
+    return { message: await apiError(res) };
   }
-  const { name, description } = parsed.data;
+  const group = (await res.json()) as { id: number };
 
-  // グループ作成 + 作成者を管理者として参加させる、を1つのトランザクションにまとめる
-  const group = await prisma.$transaction(async (tx) => {
-    const group = await tx.groupTable.create({
-      data: {
-        name,
-        description,
-        createdBy: user.id,
-      },
-    });
-
-    await tx.groupMembership.create({
-      data: {
-        groupId: group.id,
-        userId: user.id,
-        role: "admin",
-      },
-    });
-
-    return group;
-  });
-  
   revalidatePath("/", "layout");
   // 作成したグループの詳細ページへ移動する
   redirect(`/groups/${group.id}`);

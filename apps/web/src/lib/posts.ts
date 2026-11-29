@@ -28,12 +28,3 @@ export async function getPost(uuid: string): Promise<PostDetail | null> {
   }
   return (await res.json()) as PostDetail;
 }
-
-/** 参加しているグループ(投稿先を選ぶときに使う)。参加した順 */
-export async function getMyGroups(): Promise<{ id: number; name: string }[]> {
-  const res = await api("/me/groups");
-  if (!res.ok) {
-    throw new Error(`参加しているグループを取得できませんでした(${res.status})`);
-  }
-  return (await res.json()) as { id: number; name: string }[];
-}

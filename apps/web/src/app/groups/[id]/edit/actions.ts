@@ -1,10 +1,10 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
-import { firstError, updateGroupSchema } from "@noname/shared/validation";
+import { api, apiError } from "@/lib/api";
+import { getCurrentUser } from "@/lib/session";
+import { groupIdParam, parseParam } from "@noname/shared/validation";
 
 export type UpdateGroupState = {
   message: string;
@@ -19,28 +19,20 @@ export async function updateGroup(
     redirect("/login");
   }
 
-  const parsed = updateGroupSchema.safeParse({
-    groupId: formData.get("groupId"),
-    name: formData.get("name"),
-    description: formData.get("description"),
-  });
-  if (!parsed.success) {
-    return { message: firstError(parsed.error) };
-  }
-  const { groupId, name, description } = parsed.data;
-
-  const membership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId, userId: user.id } },
-  });
-
-  if (!membership || membership.role !== "admin") {
-    return { message: "このグループを編集する権限がありません" };
+  // groupId は URL に入れて API を呼ぶので、形を先に確かめておく
+  const groupId = parseParam(groupIdParam, formData.get("groupId"));
+  if (groupId === null) {
+    return { message: "入力内容が正しくありません" };
   }
 
-  await prisma.groupTable.update({
-    where: { id: groupId },
-    data: { name, description },
+  // 入力のチェック、管理者かの確認、保存は API が行う
+  const res = await api(`/groups/${groupId}`, {
+    method: "PATCH",
+    body: { name: formData.get("name"), description: formData.get("description") },
   });
+  if (!res.ok) {
+    return { message: await apiError(res) };
+  }
 
   revalidatePath("/", "layout");
   redirect(`/groups/${groupId}`, RedirectType.replace);

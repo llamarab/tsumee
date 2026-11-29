@@ -82,6 +82,17 @@ describe("ログインが必要な API", () => {
     ["DELETE", "/posts/0d649bc1-4786-46f2-aaf3-4dada82b443d"],
     ["DELETE", "/posts/0d649bc1-4786-46f2-aaf3-4dada82b443d/groups"],
     ["GET", "/groups/1/posts"],
+    ["PATCH", "/me/settings"],
+    ["POST", "/groups"],
+    ["GET", "/groups/1"],
+    ["PATCH", "/groups/1"],
+    ["DELETE", "/groups/1"],
+    ["DELETE", "/groups/1/members/me"],
+    ["DELETE", "/groups/1/members/2"],
+    ["PATCH", "/groups/1/members/2"],
+    ["POST", "/groups/1/invite-code"],
+    ["GET", "/invites/0123456789abcdef"],
+    ["POST", "/invites/0123456789abcdef/join"],
   ])("%s %s はログインしていなければ 401", async (method, path) => {
     const res = await app.request(path, { method });
     expect(res.status).toBe(401);

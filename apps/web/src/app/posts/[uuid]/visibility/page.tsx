@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/session";
-import { getMyGroups, getPost } from "@/lib/posts";
+import { getMyGroups } from "@/lib/groups";
+import { getPost } from "@/lib/posts";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
 import VisibilityForm from "./VisibilityForm";

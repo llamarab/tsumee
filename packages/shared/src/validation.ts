@@ -138,6 +138,16 @@ export const joinGroupSchema = z.object({ code: inviteCode });
 
 export const postListViewSchema = z.enum(["list", "card"], INVALID);
 
+// ユーザーの設定の変更(変える項目だけを送る)
+// - postListView:投稿一覧の表示方法
+// - confirmPrivatePost:投稿先を選ばずに投稿するときの確認ダイアログを出すか
+export const updateSettingsSchema = z
+  .object({
+    postListView: postListViewSchema.optional(),
+    confirmPrivatePost: z.boolean(INVALID).optional(),
+  })
+  .refine((v) => v.postListView !== undefined || v.confirmPrivatePost !== undefined, INVALID);
+
 // ---- URL に含まれる値(/groups/[id] など) ----
 
 export const groupIdParam = id;

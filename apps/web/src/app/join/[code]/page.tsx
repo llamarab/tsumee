@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { api } from "@/lib/api";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, inviteCodeParam } from "@noname/shared/validation";
 import { joinGroup } from "./actions";
@@ -25,16 +25,22 @@ export default async function JoinPage({
     redirect(withNext("/login", `/join/${encodeURIComponent(code)}`));
   }
 
-  const invite = await prisma.inviteCode.findUnique({
-    where: { code },
-    include: { group: true },
-  });
-
-  if (!invite) {
+  // 招待コードが使えるかどうかは API が調べる
+  const res = await api(`/invites/${code}`);
+  if (res.status === 404) {
     notFound();
   }
+  if (!res.ok) {
+    throw new Error(`招待コードを確認できませんでした(${res.status})`);
+  }
+  const invite = (await res.json()) as {
+    groupId: number;
+    groupName: string;
+    description: string | null;
+    status: "ok" | "expired" | "limit" | "member";
+  };
 
-  if (invite.expiresAt && invite.expiresAt < new Date()) {
+  if (invite.status === "expired") {
     return (
       <PageContainer size="narrow">
         <p>この招待コードは有効期限が切れています</p>
@@ -42,7 +48,7 @@ export default async function JoinPage({
     );
   }
 
-  if (invite.maxUses !== null && invite.useCount >= invite.maxUses) {
+  if (invite.status === "limit") {
     return (
       <PageContainer size="narrow">
         <p>この招待コードは使用回数の上限に達しています</p>
@@ -50,18 +56,15 @@ export default async function JoinPage({
     );
   }
 
-  const existingMembership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId: invite.groupId, userId: user.id } },
-  });
-
-  if (existingMembership) {
+  // もう参加しているなら、そのままグループのページへ
+  if (invite.status === "member") {
     redirect(`/groups/${invite.groupId}`);
   }
 
   return (
     <PageContainer size="narrow">
-      <h1>{invite.group.name}に参加しますか?</h1>
-      <p>{invite.group.description}</p>
+      <h1>{invite.groupName}に参加しますか?</h1>
+      <p>{invite.description}</p>
       <form action={joinGroup}>
         <input type="hidden" name="code" value={code} />
         <Button type="submit">参加する</Button>

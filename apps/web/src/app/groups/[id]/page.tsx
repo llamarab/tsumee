@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getGroup } from "@/lib/groups";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, groupIdParam } from "@noname/shared/validation";
 import LeaveGroupButton from "./LeaveGroupButton";
@@ -29,24 +29,13 @@ export default async function GroupDetailPage({
     notFound();
   }
 
-  const membership = await prisma.groupMembership.findUnique({
-    where: { groupId_userId: { groupId, userId: user.id } },
-    include: { group: true },
-  });
-
-  if (!membership) {
+  // メンバーかどうかのチェックは API が行う(メンバーでなければグループの存在自体を見せない)
+  const group = await getGroup(groupId);
+  if (!group) {
     notFound();
   }
 
-  const members = await prisma.groupMembership.findMany({
-    where: { groupId },
-    include: { user: true },
-    orderBy: { id: "asc" },
-  });
-
-  const isAdmin = membership.role === "admin";
-  // 招待リンクはメンバーなら誰でもコピーできる(1グループ1つなので、誰が押しても同じリンク)
-  const inviteCode = await prisma.inviteCode.findUnique({ where: { groupId } });
+  const isAdmin = group.myRole === "admin";
 
   // 投稿は最初は日付ごと(今日)に表示する。?date=all ですべて、?month= で月ごとになる
   const postList = await loadPostPeriod({
@@ -61,7 +50,7 @@ export default async function GroupDetailPage({
 
   // 作成者(グループを作った人)は管理者とは別の役割として扱う。
   // 作成者のメンバー情報の role も "admin" なので、管理者ができる操作はすべて作成者もできる
-  const isOwner = membership.group.createdBy === user.id;
+  const isOwner = group.isOwner;
 
   return (
     // 上の余白を広めにとって、全体を少し下げている
@@ -73,48 +62,46 @@ export default async function GroupDetailPage({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           {/* グループ名はほかの文字より少し大きくする */}
-          <h1 className="break-words text-xl/snug">{membership.group.name}</h1>
+          <h1 className="break-words text-xl/snug">{group.name}</h1>
           {/*
             説明の長さや有無で下の投稿一覧の位置がずれないよう、常に1行分の高さにする。
             長い説明は「…」で省略し、マウスを乗せると全文が出る
           */}
           <p
             className="h-[1lh] truncate text-sm text-muted-foreground"
-            title={membership.group.description ?? undefined}
+            title={group.description ?? undefined}
           >
-            {membership.group.description}
+            {group.description}
           </p>
         </div>
         <GroupMenu
           groupId={groupId}
-          inviteCode={inviteCode?.code ?? null}
+          inviteCode={group.inviteCode}
           isAdmin={isAdmin}
-          memberCount={members.length}
+          memberCount={group.members.length}
           memberList={
             <ul className="divide-y divide-border">
-              {members.map((m) => (
-                <li key={m.id} className="flex flex-wrap items-center gap-2 py-3">
+              {group.members.map((m) => (
+                <li key={m.userId} className="flex flex-wrap items-center gap-2 py-3">
                   <span className="mr-auto text-base">
-                    {m.user.username}
+                    {m.username}
                     <span className="ml-1 text-sm text-muted-foreground">
-                      {m.userId === membership.group.createdBy
-                        ? "(作成者)"
-                        : m.role === "admin" && "(管理者)"}
+                      {m.isOwner ? "(作成者)" : m.role === "admin" && "(管理者)"}
                     </span>
                   </span>
-                  {isOwner && m.userId !== user.id && (
+                  {isOwner && !m.isMe && (
                     <AdminRoleButton
                       groupId={groupId}
-                      userId={String(m.userId)}
-                      username={m.user.username}
+                      userId={m.userId}
+                      username={m.username}
                       isAdmin={m.role === "admin"}
                     />
                   )}
-                  {isAdmin && m.role !== "admin" && m.userId !== user.id && (
+                  {isAdmin && m.role !== "admin" && !m.isMe && (
                     <RemoveMemberButton
                       groupId={groupId}
-                      userId={String(m.userId)}
-                      username={m.user.username}
+                      userId={m.userId}
+                      username={m.username}
                     />
                   )}
                 </li>
@@ -134,7 +121,7 @@ export default async function GroupDetailPage({
         作成者はグループを抜けられない(グループの削除は、編集ページの保存ボタンの横にある)
       */}
       {!isOwner && (
-        <LeaveGroupButton groupId={groupId} groupName={membership.group.name} />
+        <LeaveGroupButton groupId={groupId} groupName={group.name} />
       )}
     </PageContainer>
   );

@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { getMyGroups } from "@/lib/posts";
+import { getMyGroups } from "@/lib/groups";
 import HomePostForm from "@/components/HomePostForm";
 import { redirect } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
