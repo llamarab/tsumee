@@ -15,9 +15,9 @@ const itemClass =
   "block w-full rounded-md px-2 py-1.5 text-left text-sm text-inherit no-underline transition-colors hover:bg-accent outline-none focus-visible:bg-accent";
 
 /**
- * サイドバーの「グループ」の右に出す＋ボタン。押すと「作成」「招待」を選べる。
+ * サイドバーの「グループ」の右に出す＋ボタン。押すと「作成」「参加」を選べる。
  * - 作成: グループ作成ページ(/groups/new)をメイン画面に開く
- * - 招待: その場で招待コードの入力欄に切り替わる
+ * - 参加: その場で招待コードの入力欄に切り替わる
  * 入力欄を含むので DropdownMenu ではなく Popover を使う
  * (DropdownMenu はキー操作で項目を選ぶ部品で、入力欄と操作がぶつかるため)
  */
@@ -27,7 +27,7 @@ export default function AddGroupMenu({ className }: { className?: string }) {
 
   function handleOpenChange(open: boolean) {
     setIsOpen(open);
-    // 開き直したときは、いつも「作成」「招待」の選択から始める
+    // 開き直したときは、いつも「作成」「参加」の選択から始める
     if (open) setView("menu");
   }
 
@@ -50,7 +50,7 @@ export default function AddGroupMenu({ className }: { className?: string }) {
               作成
             </Link>
             <button type="button" onClick={() => setView("invite")} className={itemClass}>
-              招待
+              参加
             </button>
           </div>
         ) : (

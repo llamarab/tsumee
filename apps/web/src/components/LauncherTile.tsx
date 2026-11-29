@@ -12,6 +12,7 @@ import { cn } from "cn";
  *
  * - href を渡すとリンク、渡さなければボタンになる
  * - selected を渡すと選択式のマスになり、選んでいるときは丸の右上に ✓ が付く
+ * - size="sm" を渡すと、ひとまわり小さく表示する(丸の中のアイコンは渡す側で小さくする)
  */
 export default function LauncherTile({
   visual,
@@ -22,6 +23,7 @@ export default function LauncherTile({
   onClick,
   disabled,
   selected,
+  size = "default",
 }: {
   /** 丸の中に出すもの(アイコンや文字) */
   visual: ReactNode;
@@ -34,10 +36,14 @@ export default function LauncherTile({
   disabled?: boolean;
   /** 選択式のマスのとき、選んでいるかどうか */
   selected?: boolean;
+  /** マスの大きさ。sm は幅 64px・丸 32px(default は幅 96px・丸 40px) */
+  size?: "default" | "sm";
 }) {
+  const isSmall = size === "sm";
   const isToggle = selected !== undefined;
   const className = cn(
-    "flex w-24 flex-col items-center gap-1.5 rounded-lg px-1 py-2.5 text-xs no-underline text-inherit outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50",
+    "flex flex-col items-center rounded-lg px-1 no-underline text-inherit outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50",
+    isSmall ? "w-16 gap-1 py-1.5 text-[11px]" : "w-24 gap-1.5 py-2.5 text-xs",
     tone === "success" && "text-primary",
     tone === "error" && "text-destructive"
   );
@@ -45,7 +51,8 @@ export default function LauncherTile({
     <>
       <span
         className={cn(
-          "relative flex size-10 items-center justify-center rounded-full bg-muted transition-colors",
+          "relative flex items-center justify-center rounded-full bg-muted transition-colors",
+          isSmall ? "size-8" : "size-10",
           selected && "bg-foreground/10 ring-1 ring-inset ring-foreground/25"
         )}
       >
