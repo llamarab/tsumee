@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import PostList from "@/components/PostList";
 import PageContainer from "@/components/PageContainer";
 import { loadPostPeriod } from "@/lib/postDates";
@@ -17,12 +17,15 @@ export default async function MyPostsPage({
   }
 
   // 最初はすべての投稿を並べる(グループページとは逆)。?date= で日付ごと、?month= で月ごとになる
-  const { posts, period } = await loadPostPeriod({
-    where: { authorId: user.id },
+  const result = await loadPostPeriod({
+    apiPath: "/posts?author=me",
     basePath: "/posts",
     searchParams: await searchParams,
     defaultMode: "all",
   });
+  if (!result) {
+    notFound();
+  }
 
   return (
     // グループページと同じく、上の余白を広めにとって全体を少し下げている
@@ -33,16 +36,7 @@ export default async function MyPostsPage({
         自分が書いた記事
       </p>
 
-      <PostList
-        view={user.postListView}
-        period={period}
-        posts={posts.map((post) => ({
-          uuid: post.uuid,
-          title: post.title,
-          authorName: user.username,
-          createdAt: post.createdAt,
-        }))}
-      />
+      <PostList view={user.postListView} period={result.period} posts={result.posts} />
     </PageContainer>
   );
 }

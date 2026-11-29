@@ -71,6 +71,23 @@ describe("POST /auth/logout", () => {
   });
 });
 
+describe("ログインが必要な API", () => {
+  it.each([
+    ["GET", "/me/groups"],
+    ["GET", "/posts?author=me"],
+    ["GET", "/posts/0d649bc1-4786-46f2-aaf3-4dada82b443d"],
+    ["POST", "/posts"],
+    ["PATCH", "/posts/0d649bc1-4786-46f2-aaf3-4dada82b443d"],
+    ["PUT", "/posts/0d649bc1-4786-46f2-aaf3-4dada82b443d/groups"],
+    ["DELETE", "/posts/0d649bc1-4786-46f2-aaf3-4dada82b443d"],
+    ["DELETE", "/posts/0d649bc1-4786-46f2-aaf3-4dada82b443d/groups"],
+    ["GET", "/groups/1/posts"],
+  ])("%s %s はログインしていなければ 401", async (method, path) => {
+    const res = await app.request(path, { method });
+    expect(res.status).toBe(401);
+  });
+});
+
 describe("存在しないパス", () => {
   it("404 を返す", async () => {
     const res = await app.request("/nothing");

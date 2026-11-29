@@ -1,10 +1,10 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
-import { firstError, updatePostSchema } from "@noname/shared/validation";
+import { parseParam, postUuidParam } from "@noname/shared/validation";
 
 export type UpdatePostState = {
   message: string;
@@ -36,26 +36,20 @@ export async function updatePost(
     attempt: (_prevState.attempt ?? 0) + 1,
   });
 
-  const parsed = updatePostSchema.safeParse({
-    uuid: formData.get("uuid"),
-    title: rawTitle,
-    body: rawBody,
-  });
-  if (!parsed.success) {
-    return fail(firstError(parsed.error));
-  }
-  const { uuid, title, body } = parsed.data;
-
-  const post = await prisma.post.findUnique({ where: { uuid } });
-
-  if (!post || post.authorId !== user.id) {
-    return fail("この投稿を編集する権限がありません");
+  // uuid は URL に入れて API を呼ぶので、形を先に確かめておく
+  const uuid = parseParam(postUuidParam, formData.get("uuid"));
+  if (uuid === null) {
+    return fail("入力内容が正しくありません");
   }
 
-  await prisma.post.update({
-    where: { uuid },
-    data: { title, body },
+  // 入力のチェック、投稿者かの確認、保存は API が行う
+  const res = await api(`/posts/${uuid}`, {
+    method: "PATCH",
+    body: { title: rawTitle, body: rawBody },
   });
+  if (!res.ok) {
+    return fail(await apiError(res));
+  }
 
   revalidatePath("/", "layout");
   redirect(`/posts/${uuid}`, RedirectType.replace);

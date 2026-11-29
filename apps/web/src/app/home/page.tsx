@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getMyGroups } from "@/lib/posts";
 import HomePostForm from "@/components/HomePostForm";
 import { redirect } from "next/navigation";
 import PageContainer from "@/components/PageContainer";
@@ -11,16 +11,8 @@ export default async function HomePage() {
     redirect("/login");
   }
 
-  const memberships = await prisma.groupMembership.findMany({
-    where: { userId: user.id },
-    include: { group: true },
-    orderBy: { id: "asc" },
-  });
-
-  const groups = memberships.map((m) => ({
-    id: Number(m.groupId),
-    name: m.group.name,
-  }));
+  // 投稿先として選べる、参加しているグループ
+  const groups = await getMyGroups();
 
   return (
     <PageContainer size="wide" className="flex-1">

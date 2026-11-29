@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getMyGroups, getPost } from "@/lib/posts";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
 import VisibilityForm from "./VisibilityForm";
@@ -20,26 +20,21 @@ export default async function VisibilityPage({
     notFound();
   }
 
-  const post = await prisma.post.findUnique({
-    where: { uuid },
-    include: { postGroups: true },
-  });
-
-  if (!post || post.authorId !== user.id) {
+  // 公開範囲を変えられるのは投稿者だけ。それ以外は「見つかりません」にする
+  const post = await getPost(uuid);
+  if (!post || !post.isAuthor) {
     notFound();
   }
 
-  const memberships = await prisma.groupMembership.findMany({
-    where: { userId: user.id },
-    include: { group: true },
-  });
+  // 投稿先として選べる、参加しているグループ
+  const groups = await getMyGroups();
 
   return (
     <VisibilityForm
       uuid={uuid}
       title={post.title}
-      groups={memberships.map((m) => ({ id: Number(m.groupId), name: m.group.name }))}
-      linkedGroupIds={post.postGroups.map((pg) => Number(pg.groupId))}
+      groups={groups}
+      linkedGroupIds={post.linkedGroupIds}
     />
   );
 }

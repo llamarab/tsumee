@@ -6,7 +6,8 @@
   "exports": {
     "./validation": "./src/validation.ts",
     "./limits": "./src/limits.ts",
-    "./session": "./src/session.ts"
+    "./session": "./src/session.ts",
+    "./postDates": "./src/postDates.ts"
   },
   "scripts": {
     "test": "vitest run",

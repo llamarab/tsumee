@@ -1,11 +1,9 @@
 "use server";
 
-import crypto from "crypto";
-import { prisma } from "@/lib/prisma";
+import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createPostSchema, firstError } from "@noname/shared/validation";
 
 export type CreatePostState = {
   message: string;
@@ -39,44 +37,16 @@ export async function createPost(
     attempt: (_prevState.attempt ?? 0) + 1,
   });
 
-  const parsed = createPostSchema.safeParse({
-    title: rawTitle,
-    body: rawBody,
-    groupIds: rawGroupIds,
-  });
-  if (!parsed.success) {
-    return fail(firstError(parsed.error));
-  }
+  // 入力のチェック、参加しているグループかの確認、保存は API が行う。
   // 投稿先を選ばなかった場合(groupIds が空)は、投稿者だけが見られる非公開の投稿になる
-  const { title, body, groupIds } = parsed.data;
-
-  const memberships = await prisma.groupMembership.findMany({
-    where: { userId: user.id, groupId: { in: groupIds } },
+  const res = await api("/posts", {
+    method: "POST",
+    body: { title: rawTitle, body: rawBody, groupIds: rawGroupIds },
   });
-
-  if (memberships.length !== groupIds.length) {
-    return fail("選択したグループの中に、参加していないグループが含まれています");
+  if (!res.ok) {
+    return fail(await apiError(res));
   }
-
-  const post = await prisma.$transaction(async (tx) => {
-    const created = await tx.post.create({
-      data: {
-        uuid: crypto.randomUUID(),
-        authorId: user.id,
-        title,
-        body,
-      },
-    });
-
-    // 投稿先が無い(非公開の投稿)ときは、グループとの紐付けを作らない
-    if (groupIds.length > 0) {
-      await tx.postGroup.createMany({
-        data: groupIds.map((groupId) => ({ postId: created.id, groupId })),
-      });
-    }
-
-    return created;
-  });
+  const post = (await res.json()) as { uuid: string };
 
   revalidatePath("/", "layout");
   redirect(`/posts/${post.uuid}`);

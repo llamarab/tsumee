@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getPost } from "@/lib/posts";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
 import EditPostForm from "./EditPostForm";
@@ -20,32 +20,14 @@ export default async function EditPostPage({
     notFound();
   }
 
-  const post = await prisma.post.findUnique({
-    where: { uuid },
-    include: { postGroups: true },
-  });
-
+  // 見る権限のチェックは API が行う(見られない投稿は「見つかりません」)
+  const post = await getPost(uuid);
   if (!post) {
     notFound();
   }
 
-  const isOrphaned = post.postGroups.length === 0;
-
-  if (isOrphaned) {
-    if (post.authorId !== user.id) {
-      notFound();
-    }
-  } else {
-    const groupIds = post.postGroups.map((pg) => pg.groupId);
-    const membership = await prisma.groupMembership.findFirst({
-      where: { groupId: { in: groupIds }, userId: user.id },
-    });
-    if (!membership) {
-      notFound();
-    }
-  }
-
-  if (post.authorId !== user.id) {
+  // 見られるが自分の投稿ではない場合は、投稿のページに戻す
+  if (!post.isAuthor) {
     redirect(`/posts/${uuid}`);
   }
 

@@ -1,8 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getPost } from "@/lib/posts";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
-import { getAdminGroupsForPost } from "@/lib/permissions";
 import PostActionsMenu from "./PostActionsMenu";
 import { cn } from "cn";
 import { articleBodyText, articleTitleText } from "@/lib/articleStyles";
@@ -24,38 +23,11 @@ export default async function PostPage({
     notFound();
   }
 
-  const post = await prisma.post.findUnique({
-    where: { uuid },
-    include: { author: true, postGroups: { include: { group: true } } },
-  });
-
+  // 見る権限のチェックは API が行う(見られない投稿は、存在しないのと同じ扱い)
+  const post = await getPost(uuid);
   if (!post) {
     notFound();
   }
-
-  const isOrphaned = post.postGroups.length === 0;
-
-  if (isOrphaned) {
-    if (post.authorId !== user.id) {
-      notFound();
-    }
-  } else {
-    const groupIds = post.postGroups.map((pg) => pg.groupId);
-    const membership = await prisma.groupMembership.findFirst({
-      where: { groupId: { in: groupIds }, userId: user.id },
-    });
-    if (!membership) {
-      notFound();
-    }
-  }
-
-  const isAuthor = post.authorId === user.id;
-  // 他人の投稿でも、自分が管理者のグループに載っていれば「グループから外す」ができる
-  const adminGroups = isAuthor
-    ? []
-    : await getAdminGroupsForPost(user.id, post.id);
-  // 投稿が今載っているグループの数(外したあと非公開になるかの判定に使う)
-  const postGroupCount = post.postGroups.length;
 
   return (
     // 上の余白を広めにとって、全体を少し下げている(グループページと同じ)
@@ -66,16 +38,16 @@ export default async function PostPage({
         <h1 className={cn(articleTitleText, "min-w-0 break-words py-1")}>
           {post.title}
         </h1>
-        {isAuthor ? (
+        {post.isAuthor ? (
           <PostActionsMenu mode="author" uuid={uuid} title={post.title} />
         ) : (
-          adminGroups.length > 0 && (
+          post.adminGroups.length > 0 && (
             <PostActionsMenu
               mode="admin"
               uuid={uuid}
               title={post.title}
-              groups={adminGroups.map((g) => ({ id: String(g.id), name: g.name }))}
-              postGroupCount={postGroupCount}
+              groups={post.adminGroups.map((g) => ({ id: String(g.id), name: g.name }))}
+              postGroupCount={post.postGroupCount}
             />
           )
         )}
@@ -87,8 +59,8 @@ export default async function PostPage({
         自分にしか見えない(どのグループにも載っていない)投稿は、その右に鍵マークを付ける
       */}
       <div className="mt-8 flex items-center justify-end gap-2 text-sm text-muted-foreground">
-        <span className="min-w-0 truncate">{post.author.username}</span>
-        {isOrphaned && (
+        <span className="min-w-0 truncate">{post.authorName}</span>
+        {post.isPrivate && (
           <span
             role="img"
             aria-label="非公開(自分にしか見えません)"

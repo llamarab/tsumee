@@ -49,12 +49,15 @@ export default async function GroupDetailPage({
   const inviteCode = await prisma.inviteCode.findUnique({ where: { groupId } });
 
   // 投稿は最初は日付ごと(今日)に表示する。?date=all ですべて、?month= で月ごとになる
-  const { posts, period } = await loadPostPeriod({
-    where: { postGroups: { some: { groupId } } },
+  const postList = await loadPostPeriod({
+    apiPath: `/groups/${groupId}/posts`,
     basePath: `/groups/${groupId}`,
     searchParams: await searchParams,
     defaultMode: "day",
   });
+  if (!postList) {
+    notFound();
+  }
 
   // 作成者(グループを作った人)は管理者とは別の役割として扱う。
   // 作成者のメンバー情報の role も "admin" なので、管理者ができる操作はすべて作成者もできる
@@ -123,13 +126,8 @@ export default async function GroupDetailPage({
 
       <PostList
         view={user.postListView}
-        period={period}
-        posts={posts.map((post) => ({
-          uuid: post.uuid,
-          title: post.title,
-          authorName: post.author.username,
-          createdAt: post.createdAt,
-        }))}
+        period={postList.period}
+        posts={postList.posts}
       />
 
       {/*
