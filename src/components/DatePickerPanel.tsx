@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,22 +42,28 @@ function buildMonth(year: number, month: number) {
 }
 
 /**
- * 日付を選ぶパネル。上に月・年の切り替え、真ん中に1か月分の日付、下に「決定」ボタンを置く。
- * 日付を押すと選んだ状態になり(橙の文字+下線)、「決定」で onConfirm に渡す。
+ * 日付か月を選ぶパネル。上に年(と月)の切り替えと「月｜日」の切り替え、その下に日付か月を並べる。
+ * - 日: 1か月分の日付。押すと onSelect("day", "2026-11-28")
+ * - 月: 1月〜12月。押すと onSelect("month", "2026-11")
+ * 押したらその場で渡す(決定ボタンは置かない)。今表示している日(月)は、橙の文字+下線で示す。
  * 日曜は橙、前後の月の日は薄い色で出す。
  * 全体に、文字は真っ黒・太字にせず、橙も少し薄めて、淡い印象にしている。
  */
 export default function DatePickerPanel({
+  kind,
   value,
-  onConfirm,
+  onSelect,
 }: {
-  /** 最初に選んでおく日("2026-11-28") */
+  /** 今の表示(日付ごとか月ごとか)。パネルもこちらで開く */
+  kind: "day" | "month";
+  /** 今表示している日("2026-11-28")か月("2026-11")。印を付ける */
   value: string;
-  onConfirm: (dateKey: string) => void;
+  onSelect: (kind: "day" | "month", key: string) => void;
 }) {
-  const initial = parseKey(value);
-  const [selected, setSelected] = useState(value);
-  // 表示している月(選んだ日とは別に、月・年の切り替えで動かせる)
+  const initial = parseKey(kind === "day" ? value : `${value}-01`);
+  // パネルで出しているもの(「月｜日」で切り替える)
+  const [mode, setMode] = useState(kind);
+  // 表示している年・月(選んだ日とは別に、年・月の切り替えで動かせる)
   const [view, setView] = useState({ year: initial.year, month: initial.month });
 
   const thisYear = new Date().getFullYear();
@@ -66,77 +71,177 @@ export default function DatePickerPanel({
   const firstYear = Math.min(thisYear - 10, initial.year);
   const years = Array.from({ length: thisYear + 1 - firstYear + 1 }, (_, i) => firstYear + i);
 
-  const days = buildMonth(view.year, view.month);
-
   return (
-    <div className="grid gap-4">
-      <h2 className="m-0 text-lg font-semibold text-foreground/80">日付を選ぶ</h2>
-
-      <div className="flex gap-2">
-        <SelectBox
-          label="月"
-          value={view.month}
-          options={Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `${i + 1}月` }))}
-          onChange={(month) => setView((v) => ({ ...v, month }))}
-        />
+    // 「月｜日」を切り替えても幅が変わらないよう、最小の幅をそろえておく
+    <div className="grid min-w-68 gap-4">
+      <div className="flex items-center gap-2">
+        {/* 日を選ぶときだけ、月のプルダウンも出す(月を選ぶときは下に月が並ぶので要らない) */}
+        {mode === "day" && (
+          <SelectBox
+            label="月"
+            value={view.month}
+            options={Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `${i + 1}月` }))}
+            onChange={(month) => setView((v) => ({ ...v, month }))}
+          />
+        )}
         <SelectBox
           label="年"
           value={view.year}
           options={years.map((y) => ({ value: y, label: `${y}年` }))}
           onChange={(year) => setView((v) => ({ ...v, year }))}
         />
+        <ModeSwitch mode={mode} onChange={setMode} />
       </div>
 
-      <div className="grid grid-cols-7 gap-y-1 text-center">
-        {WEEKDAYS.map((w, i) => (
-          <span
-            key={w}
-            className={cn("pb-1 text-xs font-medium", i === 0 ? "text-primary/70" : "text-muted-foreground")}
+      {mode === "day" ? (
+        <DayGrid
+          year={view.year}
+          month={view.month}
+          selected={kind === "day" ? value : null}
+          onSelect={(key) => onSelect("day", key)}
+        />
+      ) : (
+        <MonthGrid
+          year={view.year}
+          selected={kind === "month" ? value : null}
+          onSelect={(key) => onSelect("month", key)}
+        />
+      )}
+    </div>
+  );
+}
+
+// 選んだ日・月の印(文字の下の橙の線)
+function SelectedMark() {
+  return (
+    <span className="absolute bottom-1 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-primary/60" />
+  );
+}
+
+/*
+  「月｜日」の切り替え。プルダウンと同じ薄い灰色の台の上に、小さなボタンを2つ並べ、
+  選んでいる方だけ白く浮かせて橙の文字にする
+*/
+function ModeSwitch({
+  mode,
+  onChange,
+}: {
+  mode: "day" | "month";
+  onChange: (mode: "day" | "month") => void;
+}) {
+  const options = [
+    { value: "month", label: "月" },
+    { value: "day", label: "日" },
+  ] as const;
+  return (
+    <div
+      role="group"
+      aria-label="月で選ぶか日で選ぶか"
+      className="ml-auto flex h-10 items-center gap-0.5 rounded-lg bg-muted/70 p-1"
+    >
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          onClick={() => onChange(o.value)}
+          aria-pressed={mode === o.value}
+          className={cn(
+            "h-8 rounded-md px-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
+            mode === o.value
+              ? "bg-card text-primary shadow-sm"
+              : "text-foreground/60 hover:text-foreground/80"
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// 1か月分の日付(日曜始まり、前後の月の日も含む)
+function DayGrid({
+  year,
+  month,
+  selected,
+  onSelect,
+}: {
+  year: number;
+  month: number;
+  selected: string | null;
+  onSelect: (dateKey: string) => void;
+}) {
+  return (
+    <div className="grid grid-cols-7 gap-y-1 text-center">
+      {WEEKDAYS.map((w, i) => (
+        <span
+          key={w}
+          className={cn("pb-1 text-xs font-medium", i === 0 ? "text-primary/70" : "text-muted-foreground")}
+        >
+          {w}
+        </span>
+      ))}
+      {buildMonth(year, month).map((d) => {
+        const isSelected = d.key === selected;
+        return (
+          <button
+            key={d.key}
+            type="button"
+            // 前後の月の日も、押せばそのままその日を選ぶ
+            onClick={() => onSelect(d.key)}
+            aria-pressed={isSelected}
+            aria-label={d.key}
+            className={cn(
+              "relative mx-auto flex size-9 items-center justify-center rounded-md text-sm font-medium tabular-nums outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+              !d.inMonth
+                ? "text-muted-foreground/40"
+                : isSelected
+                  ? "text-primary"
+                  : d.weekday === 0
+                    ? "text-primary/70"
+                    : "text-foreground/70"
+            )}
           >
-            {w}
-          </span>
-        ))}
-        {days.map((d) => {
-          const isSelected = d.key === selected;
-          return (
-            <button
-              key={d.key}
-              type="button"
-              onClick={() => {
-                setSelected(d.key);
-                // 前後の月の日を押したときは、その月に切り替える
-                if (!d.inMonth) setView(parseKey(d.key));
-              }}
-              aria-pressed={isSelected}
-              aria-label={d.key}
-              className={cn(
-                "relative mx-auto flex size-9 items-center justify-center rounded-md text-sm font-medium tabular-nums outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
-                !d.inMonth
-                  ? "text-muted-foreground/40"
-                  : isSelected
-                    ? "text-primary"
-                    : d.weekday === 0
-                      ? "text-primary/70"
-                      : "text-foreground/70"
-              )}
-            >
-              {String(d.day).padStart(2, "0")}
-              {/* 選んだ日は、数字の下に橙の線を引く */}
-              {isSelected && (
-                <span className="absolute bottom-1 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-primary/60" />
-              )}
-            </button>
-          );
-        })}
-      </div>
+            {String(d.day).padStart(2, "0")}
+            {isSelected && <SelectedMark />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
-      <Button
-        type="button"
-        onClick={() => onConfirm(selected)}
-        className="mx-auto h-10 w-40 rounded-lg bg-primary/80 font-semibold shadow-md shadow-primary/15 hover:bg-primary/90"
-      >
-        決定
-      </Button>
+// 1月〜12月(4列×3行)
+function MonthGrid({
+  year,
+  selected,
+  onSelect,
+}: {
+  year: number;
+  selected: string | null;
+  onSelect: (monthKey: string) => void;
+}) {
+  return (
+    <div className="grid grid-cols-4 gap-1">
+      {Array.from({ length: 12 }, (_, i) => i + 1).map((month) => {
+        const key = `${year}-${String(month).padStart(2, "0")}`;
+        const isSelected = key === selected;
+        return (
+          <button
+            key={month}
+            type="button"
+            onClick={() => onSelect(key)}
+            aria-pressed={isSelected}
+            className={cn(
+              "relative flex h-11 items-center justify-center rounded-md text-sm font-medium tabular-nums outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+              isSelected ? "text-primary" : "text-foreground/70"
+            )}
+          >
+            {month}月
+            {isSelected && <SelectedMark />}
+          </button>
+        );
+      })}
     </div>
   );
 }
