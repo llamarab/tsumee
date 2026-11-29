@@ -1,4 +1,4 @@
-import { prisma } from "../src/lib/prisma";
+import { prisma } from "@noname/db";
 
 async function main() {
   // ユーザーを1件作成

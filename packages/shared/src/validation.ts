@@ -1,0 +1,166 @@
+import * as z from "zod";
+import { LIMITS } from "./limits";
+
+// サーバーで受け取った入力をチェックするルール(スキーマ)をここにまとめる。
+// フォームの値はブラウザ側で書き換えられたり、Server Action を直接呼ばれたりするので、
+// DB に渡す前に必ずここでチェックする。
+// (API を分けるときは、このファイルをフロントと API の両方から使う)
+
+const INVALID = "入力内容が正しくありません";
+
+// 前後の空白を除いた、必須の文字列
+function requiredText(label: string, max: number) {
+  return z
+    .string(INVALID)
+    .trim()
+    .min(1, `${label}を入力してください`)
+    .max(max, `${label}は${max}文字以内で入力してください`);
+}
+
+// 前後の空白を除いた、任意の文字列(空なら null にする)
+function optionalText(label: string, max: number) {
+  return z
+    .string(INVALID)
+    .trim()
+    .max(max, `${label}は${max}文字以内で入力してください`)
+    .transform((value) => value || null);
+}
+
+// 数字の文字列で届く ID("12" など)を、正の整数にする。
+// JavaScript の number で正確に扱える範囲(15桁まで)に限る
+const id = z
+  .string(INVALID)
+  .regex(/^[1-9][0-9]{0,14}$/, INVALID)
+  .transform(Number);
+
+// ユーザー ID は Prisma で BigInt として扱っているので、BigInt にする
+const userId = z
+  .string(INVALID)
+  .regex(/^[1-9][0-9]{0,18}$/, INVALID)
+  .transform((value) => BigInt(value));
+
+// 複数選択の ID(チェックボックス)。重複は1つにまとめる
+const idList = z.array(id).transform((ids) => [...new Set(ids)]);
+
+const postUuid = z.uuid(INVALID);
+
+// 招待コード(crypto.randomBytes(8) を16進数にした16文字)
+const inviteCode = z.string(INVALID).regex(/^[0-9a-f]{16}$/, INVALID);
+
+const groupName = requiredText("グループ名", LIMITS.groupName);
+const groupDescription = optionalText("グループの説明", LIMITS.groupDescription);
+const postTitle = requiredText("タイトル", LIMITS.postTitle);
+const postBody = requiredText("本文", LIMITS.postBody);
+
+export const signupSchema = z.object({
+  username: requiredText("ユーザー名", LIMITS.username),
+  email: requiredText("メールアドレス", LIMITS.email).pipe(
+    z.email("メールアドレスの形式が正しくありません")
+  ),
+  // パスワードは空白も含めてそのまま使う(trim しない)
+  password: z
+    .string(INVALID)
+    .min(LIMITS.passwordMin, `パスワードは${LIMITS.passwordMin}文字以上にしてください`)
+    .max(LIMITS.passwordMax, `パスワードは${LIMITS.passwordMax}文字以内にしてください`),
+});
+
+// ログインでは形式や長さのルールを見せない(ルールを推測されないように、必須だけ確認する)
+const LOGIN_REQUIRED = "メールアドレスとパスワードを入力してください";
+export const loginSchema = z.object({
+  email: z.string(INVALID).trim().min(1, LOGIN_REQUIRED),
+  password: z.string(INVALID).min(1, LOGIN_REQUIRED),
+});
+
+export const createGroupSchema = z.object({
+  name: groupName,
+  description: groupDescription,
+});
+
+export const updateGroupSchema = z.object({
+  groupId: id,
+  name: groupName,
+  description: groupDescription,
+});
+
+export const createPostSchema = z.object({
+  title: postTitle,
+  body: postBody,
+  groupIds: idList,
+});
+
+export const updatePostSchema = z.object({
+  uuid: postUuid,
+  title: postTitle,
+  body: postBody,
+});
+
+export const updateVisibilitySchema = z.object({
+  uuid: postUuid,
+  groupIds: idList,
+});
+
+// ---- ボタンだけで送信する操作 ----
+// ユーザーが手で入力する値ではないので、おかしな値が来たら parseOrThrow で止める
+
+export const groupIdSchema = z.object({ groupId: id });
+
+// Server Action を引数で直接呼ぶ場合(招待リンクの作成)
+export const groupIdArgSchema = z.int(INVALID).positive(INVALID);
+
+export const memberActionSchema = z.object({
+  groupId: id,
+  userId,
+});
+
+export const setAdminRoleSchema = z.object({
+  groupId: id,
+  userId,
+  role: z.enum(["admin", "member"], INVALID),
+});
+
+export const deleteGroupSchema = z.object({
+  groupId: id,
+  // 確認用のグループ名(メンバーが作成者だけのときは入力欄が無いので、空でもよい)。
+  // ユーザーが手で入力する値なので、長さで弾かず、actions 側で「一致しません」と案内する
+  // (グループ名と比べるだけで、DB には保存しない)
+  confirmName: z.string(INVALID).trim().optional().default(""),
+});
+
+export const postUuidSchema = z.object({ uuid: postUuid });
+
+// 外すグループを選び忘れた(0個)場合は、actions 側でダイアログにメッセージを出す
+export const removePostFromGroupsSchema = z.object({
+  uuid: postUuid,
+  groupIds: idList,
+});
+
+export const joinGroupSchema = z.object({ code: inviteCode });
+
+export const postListViewSchema = z.enum(["list", "card"], INVALID);
+
+// ---- URL に含まれる値(/groups/[id] など) ----
+
+export const groupIdParam = id;
+export const postUuidParam = postUuid;
+export const inviteCodeParam = inviteCode;
+
+// チェックに失敗したとき、画面に出すメッセージ(最初の1つ)を取り出す
+export function firstError(error: z.ZodError): string {
+  return error.issues[0]?.message ?? INVALID;
+}
+
+// ボタン操作用。おかしな値なら「不正な操作です」で止める
+// (権限エラーと同じく例外にする。画面の操作では起きず、値を書き換えられたときだけ起きるため)
+export function parseOrThrow<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
+  const result = schema.safeParse(input);
+  if (!result.success) {
+    throw new Error("不正な操作です");
+  }
+  return result.data;
+}
+
+// URL の値用。おかしな値なら null を返す(ページ側で notFound() にする)
+export function parseParam<T extends z.ZodType>(schema: T, input: unknown): z.output<T> | null {
+  const result = schema.safeParse(input);
+  return result.success ? result.data : null;
+}

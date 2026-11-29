@@ -1,7 +1,7 @@
 // Pi の DB のデータを、Mac のローカル DB にまるごと上書きコピーする。
 // 使い方: npm run db:local:sync
 //   コピー元(Pi)   … .env の DB_*
-//   コピー先(ローカル) … .env.db-local の DB_*（with-local-db.mjs が process.env に入れる）
+//   コピー先(ローカル) … .env.db-local の DB_*（with-env.mjs --local が process.env に入れる）
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import mariadb from "mariadb";

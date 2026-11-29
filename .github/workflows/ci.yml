@@ -1,4 +1,5 @@
 # CI: main に push したとき(と PR を作ったとき)に、lint・型チェック・テストを自動で実行する。
+# モノレポなので、ルートの npm スクリプトが apps/* と packages/* をまとめて実行する。
 # 失敗すると GitHub の画面に ❌ が付き、通知が来る。
 # DB は使わないので、Pi の DB やパスワードを GitHub に渡す必要はない
 name: CI
@@ -30,7 +31,7 @@ jobs:
         run: npm ci
 
       - name: Prisma Client を生成
-        run: npx prisma generate
+        run: npm run db:generate
 
       - name: lint
         run: npm run lint

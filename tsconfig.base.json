@@ -1,0 +1,16 @@
+{
+  // packages/* と apps/api で共通の TypeScript の設定(apps/web は Next.js 用の tsconfig を使う)
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "types": ["node"]
+  }
+}
