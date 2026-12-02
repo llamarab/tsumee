@@ -3,6 +3,7 @@
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { setAdminRole } from "./actions";
+import { useMemberAction } from "./useGroupMembers";
 
 // 作成者がメンバーに管理者権限を付与・剥奪するボタン。
 // isAdmin が true なら「管理者を外す」、false なら「管理者にする」として動く
@@ -17,6 +18,9 @@ export default function AdminRoleButton({
   username: string;
   isAdmin: boolean;
 }) {
+  // 切り替えに成功したら、メンバー一覧(React Query のキャッシュ)を取り直す
+  const action = useMemberAction(groupId, setAdminRole);
+
   return (
     <span>
       <ConfirmDialog
@@ -37,7 +41,7 @@ export default function AdminRoleButton({
         }
         confirmLabel={isAdmin ? "外す" : "管理者にする"}
         confirmVariant={isAdmin ? "destructive" : "default"}
-        action={setAdminRole}
+        action={action}
       >
         <input type="hidden" name="groupId" value={groupId} />
         <input type="hidden" name="userId" value={userId} />

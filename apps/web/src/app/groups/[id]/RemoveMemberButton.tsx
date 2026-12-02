@@ -3,6 +3,7 @@
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { removeMember } from "./actions";
+import { useMemberAction } from "./useGroupMembers";
 
 export default function RemoveMemberButton({
   groupId,
@@ -13,6 +14,9 @@ export default function RemoveMemberButton({
   userId: string;
   username: string;
 }) {
+  // 除名に成功したら、メンバー一覧(React Query のキャッシュ)を取り直す
+  const action = useMemberAction(groupId, removeMember);
+
   return (
     <span>
       <ConfirmDialog
@@ -23,7 +27,7 @@ export default function RemoveMemberButton({
         }
         title={`${username}さんをグループから除名しますか?`}
         confirmLabel="除名する"
-        action={removeMember}
+        action={action}
       >
         <input type="hidden" name="groupId" value={groupId} />
         <input type="hidden" name="userId" value={userId} />

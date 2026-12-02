@@ -3,8 +3,6 @@ import { getGroup } from "@/lib/groups";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, groupIdParam } from "@noname/shared/validation";
 import LeaveGroupButton from "./LeaveGroupButton";
-import AdminRoleButton from "./AdminRoleButton";
-import RemoveMemberButton from "./RemoveMemberButton";
 import GroupMenu from "./GroupMenu";
 import PostList from "@/components/PostList";
 import PageContainer from "@/components/PageContainer";
@@ -79,35 +77,7 @@ export default async function GroupDetailPage({
           inviteCode={group.inviteCode}
           isAdmin={isAdmin}
           memberCount={group.members.length}
-          memberList={
-            <ul className="divide-y divide-border">
-              {group.members.map((m) => (
-                <li key={m.userId} className="flex flex-wrap items-center gap-2 py-3">
-                  <span className="mr-auto text-base">
-                    {m.username}
-                    <span className="ml-1 text-sm text-muted-foreground">
-                      {m.isOwner ? "(作成者)" : m.role === "admin" && "(管理者)"}
-                    </span>
-                  </span>
-                  {isOwner && !m.isMe && (
-                    <AdminRoleButton
-                      groupId={groupId}
-                      userId={m.userId}
-                      username={m.username}
-                      isAdmin={m.role === "admin"}
-                    />
-                  )}
-                  {isAdmin && m.role !== "admin" && !m.isMe && (
-                    <RemoveMemberButton
-                      groupId={groupId}
-                      userId={m.userId}
-                      username={m.username}
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
-          }
+          isOwner={isOwner}
         />
       </div>
 

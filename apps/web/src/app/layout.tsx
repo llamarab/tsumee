@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, JetBrains_Mono, Zen_Kaku_Gothic_New } from "next/fon
 import localFont from "next/font/local";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
+import QueryProvider from "@/components/QueryProvider";
 import { cn } from "@/lib/utils";
 
 
@@ -60,12 +61,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, jetbrainsMono.variable, rinMincho.variable, zenKakuGothicNew.variable, "font-sans")}
     >
       <body className="min-h-full flex flex-col">
-        <div className="flex flex-1">
-          <Sidebar />
-          <div className="flex-1 flex flex-col">
-            {children}
+        <QueryProvider>
+          <div className="flex flex-1">
+            <Sidebar />
+            <div className="flex-1 flex flex-col">
+              {children}
+            </div>
           </div>
-        </div>
+        </QueryProvider>
       </body>
     </html>
   );

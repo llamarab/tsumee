@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
   Alert02Icon,
@@ -27,17 +27,17 @@ export default function GroupMenu({
   groupId,
   inviteCode,
   isAdmin,
+  isOwner,
   memberCount,
-  memberList,
 }: {
   groupId: number;
   /** 既にある招待コード。無ければ null(最初にコピーするときに作る) */
   inviteCode: string | null;
-  /** 管理者だけ「編集」を出す */
+  /** 管理者だけ「編集」を出す(メンバー一覧の除名ボタンも) */
   isAdmin: boolean;
+  /** 作成者だけ、メンバー一覧に管理者の切り替えボタンを出す */
+  isOwner: boolean;
   memberCount: number;
-  /** メンバー一覧の中身(サーバー側で組み立てたもの) */
-  memberList: ReactNode;
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMembersOpen, setIsMembersOpen] = useState(false);
@@ -160,12 +160,13 @@ export default function GroupMenu({
       </Popover>
 
       <MembersDialog
+        groupId={groupId}
         count={memberCount}
+        isAdmin={isAdmin}
+        isOwner={isOwner}
         open={isMembersOpen}
         onOpenChange={setIsMembersOpen}
-      >
-        {memberList}
-      </MembersDialog>
+      />
     </>
   );
 }
