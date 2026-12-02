@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { createPost, type CreatePostState } from "@/lib/postActions";
 import { disablePrivatePostConfirm } from "@/lib/userSettingsActions";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import GroupPicker from "@/components/GroupPicker";
+import { useIsClient, useLocalStorage } from "@/hooks/useLocalStorage";
+import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
 import { LIMITS } from "@noname/shared/limits";
 import { cn } from "cn";
 import {
@@ -29,10 +32,19 @@ import {
 
 const initialState: CreatePostState = { message: "" };
 
+/** 書きかけの下書き(localStorage に保存する) */
+type Draft = { title: string; body: string };
+const emptyDraft: Draft = { title: "", body: "" };
+/** 下書きを保存するのは、入力が止まってからこの時間(ミリ秒)たったとき */
+const DRAFT_SAVE_DELAY = 500;
+
 export default function HomePostForm({
+  userId,
   groups,
   confirmPrivatePost,
 }: {
+  /** 下書きの保存先をアカウントごとに分けるのに使う */
+  userId: string;
   groups: { id: number; name: string }[];
   /** 投稿先を選ばずに投稿するとき、確認ダイアログを出すか(アカウントの設定) */
   confirmPrivatePost: boolean;
@@ -48,16 +60,65 @@ export default function HomePostForm({
   // 「次回から表示しない」を選んだら、ページを読み直さなくてもすぐに出なくなるようにする
   const [shouldConfirm, setShouldConfirm] = useState(confirmPrivatePost);
 
+  // 書きかけのタイトルと本文を localStorage に保存しておき、次に開いたときに戻す。
+  // 同じブラウザで別のアカウントに切り替えても混ざらないよう、キーにユーザー ID を入れる。
+  // 投稿先のグループは毎回選び直すものなので保存しない
+  const [draft, setDraft, removeDraft] = useLocalStorage<Draft>(
+    `noname:post-draft:${userId}`,
+    emptyDraft,
+  );
+  // 保存は入力のたびではなく、入力が止まってから(Debounce)
+  const saveDraft = useDebouncedCallback((next: Draft) => {
+    if (next.title === "" && next.body === "") {
+      removeDraft();
+    } else {
+      setDraft(next);
+    }
+  }, DRAFT_SAVE_DELAY);
+  // 最初の HTML(サーバー)では localStorage を読めないので、ブラウザに来てから下書きを入れ直す
+  const isClient = useIsClient();
+
+  // 下書きを戻したことを、最初に1回だけトーストで知らせる
+  const restoreNotifiedRef = useRef(false);
+  useEffect(() => {
+    if (!isClient || restoreNotifiedRef.current) return;
+    restoreNotifiedRef.current = true;
+    if (draft.title !== "" || draft.body !== "") {
+      toast.info("下書きを復元しました", { id: "post-draft-restored" });
+    }
+  }, [isClient, draft]);
+
+  // 投稿に失敗して戻ってきたときは、送る前に消した下書きを保存し直す
+  useEffect(() => {
+    if (state.values) {
+      setDraft({ title: state.values.title, body: state.values.body });
+    }
+  }, [state.values, setDraft]);
+
+  // 入力のたびに呼ばれる(フォームの中の入力欄の変更は、フォームの onChange にまとめて届く)
+  function handleChange() {
+    const form = formRef.current;
+    if (!form) return;
+    const data = new FormData(form);
+    saveDraft.run({ title: String(data.get("title") ?? ""), body: String(data.get("body") ?? "") });
+  }
+
   // グループに参加しているのに投稿先を1つも選んでいないときは、送信を止めて確認する。
   // (参加していない人は、フォームの上に非公開になる旨を出しているので確認しない)
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    if (skipConfirmRef.current || !shouldConfirm || groups.length === 0) return;
-    const selected = new FormData(e.currentTarget).getAll("groupIds");
-    if (selected.length === 0) {
-      e.preventDefault();
-      setDontShowAgain(false);
-      setIsConfirmOpen(true);
+    if (!skipConfirmRef.current && shouldConfirm && groups.length > 0) {
+      const selected = new FormData(e.currentTarget).getAll("groupIds");
+      if (selected.length === 0) {
+        e.preventDefault();
+        setDontShowAgain(false);
+        setIsConfirmOpen(true);
+        return;
+      }
     }
+    // 送信する。待っている保存を取り消して、下書きを消す
+    // (失敗して戻ってきたときは、上の useEffect で保存し直す)
+    saveDraft.cancel();
+    removeDraft();
   }
 
   async function handleConfirm() {
@@ -76,13 +137,15 @@ export default function HomePostForm({
     <>
       {/*
         送信後、React はフォームを空に戻してしまう。エラーで戻ったときは attempt が変わるので、
-        key を変えてフォームを作り直し、送った内容(values)を初期値として入れ直す
+        key を変えてフォームを作り直し、送った内容(values)を初期値として入れ直す。
+        ブラウザに来たとき(isClient)にも1回だけ作り直して、localStorage の下書きを入れる
       */}
       <form
-        key={state.attempt ?? 0}
+        key={`${state.attempt ?? 0}-${isClient ? "client" : "server"}`}
         ref={formRef}
         action={formAction}
         onSubmit={handleSubmit}
+        onChange={handleChange}
         className="grid gap-4"
       >
         {groups.length === 0 ? (
@@ -117,7 +180,7 @@ export default function HomePostForm({
             maxLength={LIMITS.postTitle}
             placeholder="タイトル"
             className={cn(articleTitleField, articleTitleText)}
-            defaultValue={values?.title}
+            defaultValue={values?.title ?? draft.title}
           />
         </div>
         <div>
@@ -132,7 +195,7 @@ export default function HomePostForm({
             maxLength={LIMITS.postBody}
             placeholder="本文"
             className={cn(articleField, articleBodyText, "min-h-72")}
-            defaultValue={values?.body}
+            defaultValue={values?.body ?? draft.body}
           />
         </div>
         {state?.message && (
