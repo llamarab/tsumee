@@ -133,3 +133,13 @@ export async function loadPostPeriod({
 
   return { posts, period: { mode, hrefs, nav: null } };
 }
+
+/**
+ * 今表示している一覧の URL(例: "/groups/3?date=2026-12-01")。
+ * 記事へのリンクに ?from= で付けて、記事を削除したあとにこの一覧へ戻すのに使う
+ */
+export function periodHref(period: PostPeriod): string {
+  const { mode, nav, hrefs } = period;
+  if (mode === "all" || !nav) return hrefs.all;
+  return `${nav.basePath}?${nav.kind === "day" ? "date" : "month"}=${nav.value}`;
+}

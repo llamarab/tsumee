@@ -23,7 +23,13 @@ import { deletePost, removePostFromAdminGroups } from "./actions";
 
 type Props =
   // 投稿者本人：編集・公開範囲の変更・削除
-  | { mode: "author"; uuid: string; title: string }
+  | {
+      mode: "author";
+      uuid: string;
+      title: string;
+      /** 開いた一覧の URL(?from=)。削除したあとにそこへ戻す。null なら自分の投稿一覧へ */
+      from: string | null;
+    }
   // 他人の投稿を見ている管理者：自分が管理者のグループから外すだけ(投稿は消えない)
   | {
       mode: "admin";
@@ -50,7 +56,14 @@ export default function PostActionsMenu(props: Props) {
       description: "この操作は取り消せません。投稿先のすべてのグループから削除されます。",
       confirmLabel: "削除する",
       action: deletePost,
-      children: <input type="hidden" name="uuid" value={uuid} />,
+      children: (
+        <>
+          <input type="hidden" name="uuid" value={uuid} />
+          {props.mode === "author" && props.from && (
+            <input type="hidden" name="from" value={props.from} />
+          )}
+        </>
+      ),
     });
   }
 

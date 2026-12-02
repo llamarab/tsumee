@@ -6,14 +6,23 @@ import PostActionsMenu from "./PostActionsMenu";
 import { cn } from "cn";
 import { articleBodyText, articleTitleText } from "@/lib/articleStyles";
 import PageContainer from "@/components/PageContainer";
+import { getSafePostListPath } from "@/lib/nextPath";
 
-export default async function PostPage({ params }: { params: Promise<{ uuid: string }> }) {
+export default async function PostPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ uuid: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
   const { uuid } = await params;
+  // どの一覧から開いたか(?from=)。記事を削除したあとにそこへ戻す。無い・おかしいときは null
+  const from = getSafePostListPath((await searchParams).from);
   // URL の uuid の形がおかしければ、DB に問い合わせずに「見つかりません」にする
   if (parseParam(postUuidParam, uuid) === null) {
     notFound();
@@ -33,7 +42,7 @@ export default async function PostPage({ params }: { params: Promise<{ uuid: str
         {/* py-1 で、タイトルの1行目をメニューのボタン(高さ36px)の真ん中にそろえる */}
         <h1 className={cn(articleTitleText, "min-w-0 py-1 break-words")}>{post.title}</h1>
         {post.isAuthor ? (
-          <PostActionsMenu mode="author" uuid={uuid} title={post.title} />
+          <PostActionsMenu mode="author" uuid={uuid} title={post.title} from={from} />
         ) : (
           post.adminGroups.length > 0 && (
             <PostActionsMenu

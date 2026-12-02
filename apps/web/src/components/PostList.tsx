@@ -1,4 +1,4 @@
-import type { PostPeriod } from "@/lib/postDates";
+import { periodHref, type PostPeriod } from "@/lib/postDates";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
@@ -42,6 +42,9 @@ export default function PostList({
   period: PostPeriod;
 }) {
   const { mode, nav, hrefs } = period;
+  // 記事へのリンクに今の一覧の URL を付けておき、記事を削除したらここへ戻す
+  const postHref = (uuid: string) =>
+    `/posts/${uuid}?from=${encodeURIComponent(periodHref(period))}`;
   const isDayMode = mode === "day";
   const isPeriodMode = mode !== "all";
   return (
@@ -92,7 +95,7 @@ export default function PostList({
           {posts.map((post) => (
             <li key={post.uuid}>
               <Link
-                href={`/posts/${post.uuid}`}
+                href={postHref(post.uuid)}
                 className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline hover:bg-accent"
               >
                 {/*
@@ -123,7 +126,7 @@ export default function PostList({
           {posts.map((post) => (
             <li key={post.uuid} className="border-b border-border">
               <Link
-                href={`/posts/${post.uuid}`}
+                href={postHref(post.uuid)}
                 className="flex items-baseline gap-3 px-3 py-2 text-inherit no-underline hover:bg-accent"
               >
                 {/* タイトルは記事ページと同じフォント(Zen Kaku Gothic New)にする */}

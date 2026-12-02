@@ -19,3 +19,11 @@ export function getSafeNextPath(value: unknown): string | null {
 export function withNext(path: string, next: string | null): string {
   return next ? `${path}?next=${encodeURIComponent(next)}` : path;
 }
+
+// 記事ページから戻る先(?from=)として使ってよいパスなら、そのまま返す。だめなら null を返す。
+// 安全なパスであることに加えて、投稿一覧(/posts)かグループページ(/groups/数字)に限る
+export function getSafePostListPath(value: unknown): string | null {
+  const path = getSafeNextPath(value);
+  if (path === null) return null;
+  return /^\/(posts|groups\/\d+)(\?|$)/.test(path) ? path : null;
+}

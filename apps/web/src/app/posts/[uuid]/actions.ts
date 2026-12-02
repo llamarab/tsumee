@@ -6,6 +6,7 @@ import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
 import { setFlash } from "@/lib/flash";
+import { getSafePostListPath } from "@/lib/nextPath";
 
 // 削除・グループから外すのダイアログ(useConfirm で開く確認ダイアログ)は、{ error } を返すとダイアログの中に表示する
 type ActionResult = { error?: string };
@@ -27,10 +28,13 @@ export async function deletePost(formData: FormData): Promise<ActionResult> {
     return { error: "不正な操作です" };
   }
 
+  // 削除したあとは、記事を開いた一覧(from)に戻す。わからなければ自分の投稿一覧へ
+  const backTo = getSafePostListPath(formData.get("from")) ?? "/posts";
+
   const res = await api(`/posts/${uuid}`, { method: "DELETE" });
-  // すでに無い投稿なら、ホームに戻す
+  // すでに無い投稿なら、そのまま一覧に戻す
   if (res.status === 404) {
-    redirect("/home");
+    redirect(backTo);
   }
   if (!res.ok) {
     return { error: await apiError(res) };
@@ -38,7 +42,7 @@ export async function deletePost(formData: FormData): Promise<ActionResult> {
 
   revalidatePath("/", "layout");
   await setFlash("post-deleted");
-  redirect("/home");
+  redirect(backTo);
 }
 
 // 管理者が他人の投稿を、自分が管理者を務めるグループのうち選んだグループから外す(API が確かめる)。
