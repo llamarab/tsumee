@@ -5,6 +5,7 @@ import { redirect, RedirectType } from "next/navigation";
 import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { groupIdParam, parseParam } from "@noname/shared/validation";
+import { setFlash } from "@/lib/flash";
 
 export type UpdateGroupState = {
   message: string;
@@ -35,5 +36,6 @@ export async function updateGroup(
   }
 
   revalidatePath("/", "layout");
+  await setFlash("group-updated");
   redirect(`/groups/${groupId}`, RedirectType.replace);
 }

@@ -4,6 +4,7 @@ import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { setFlash } from "@/lib/flash";
 
 export type CreatePostState = {
   message: string;
@@ -49,5 +50,6 @@ export async function createPost(
   const post = (await res.json()) as { uuid: string };
 
   revalidatePath("/", "layout");
+  await setFlash("post-created");
   redirect(`/posts/${post.uuid}`);
 }

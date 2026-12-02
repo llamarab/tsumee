@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
+import { setFlash } from "@/lib/flash";
 
 export type UpdatePostState = {
   message: string;
@@ -52,5 +53,6 @@ export async function updatePost(
   }
 
   revalidatePath("/", "layout");
+  await setFlash("post-updated");
   redirect(`/posts/${uuid}`, RedirectType.replace);
 }

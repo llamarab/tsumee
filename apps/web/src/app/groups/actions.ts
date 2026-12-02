@@ -4,6 +4,7 @@ import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { setFlash } from "@/lib/flash";
 
 export type CreateGroupState = {
   message: string;
@@ -30,6 +31,7 @@ export async function createGroup(
 
   revalidatePath("/", "layout");
   // 作成したグループの詳細ページへ移動する
+  await setFlash("group-created");
   redirect(`/groups/${group.id}`);
 }
 

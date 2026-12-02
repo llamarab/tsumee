@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { apiGet } from "@/lib/apiClient";
 import type { GroupDetail } from "@/lib/groups";
 
@@ -28,13 +29,15 @@ type ActionResult = { error?: string };
 /**
  * メンバーを変える操作(除名・管理者の切り替え)を useMutation で包む。
  * 操作そのものは今までどおりサーバーアクションが行い(ページやサイドバーもそちらで更新される)、
- * 成功したらメンバー一覧のキャッシュを捨てて取り直す。
+ * 成功したらメンバー一覧のキャッシュを捨てて取り直し、successMessage をトーストで出す。
+ * (ページを移動しない操作なので、フラッシュメッセージではなくここで直接出す)
  *
  * 戻り値はそのまま ConfirmDialog の action に渡せる形({ error } を返す)にしている
  */
 export function useMemberAction(
   groupId: number,
   action: (formData: FormData) => Promise<ActionResult>,
+  successMessage: string,
 ) {
   const queryClient = useQueryClient();
   const mutation = useMutation({
@@ -44,7 +47,10 @@ export function useMemberAction(
         throw new Error(result.error);
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: groupQueryKey(groupId) }),
+    onSuccess: () => {
+      toast.success(successMessage);
+      return queryClient.invalidateQueries({ queryKey: groupQueryKey(groupId) });
+    },
   });
 
   return async (formData: FormData): Promise<ActionResult> => {

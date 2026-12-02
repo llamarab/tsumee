@@ -19,7 +19,11 @@ export default function AdminRoleButton({
   isAdmin: boolean;
 }) {
   // 切り替えに成功したら、メンバー一覧(React Query のキャッシュ)を取り直す
-  const action = useMemberAction(groupId, setAdminRole);
+  const action = useMemberAction(
+    groupId,
+    setAdminRole,
+    isAdmin ? `${username}さんを管理者から外しました` : `${username}さんを管理者にしました`,
+  );
 
   return (
     <span>

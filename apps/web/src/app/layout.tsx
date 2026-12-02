@@ -4,6 +4,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import QueryProvider from "@/components/QueryProvider";
+import FlashToast from "@/components/FlashToast";
+import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
@@ -75,6 +77,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="flex flex-1 flex-col">{children}</div>
           </div>
         </QueryProvider>
+        {/* トーストを出す場所(画面の下)。noname はライトモードだけなので明るい色に固定する */}
+        <Toaster theme="light" position="bottom-center" />
+        {/* 操作のあとに移動した先で、サーバーが予約したメッセージをトーストで出す */}
+        <FlashToast />
       </body>
     </html>
   );

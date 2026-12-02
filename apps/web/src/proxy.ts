@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
+import { FLASH_COOKIE_NAME, flashCookieOptions } from "@/lib/flashMessages";
 
 const PUBLIC_PATHS = ["/login", "/signup"];
 
@@ -24,7 +25,13 @@ export function proxy(request: NextRequest) {
     if (pathname !== "/") {
       loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
     }
-    return NextResponse.redirect(loginUrl);
+    const response = NextResponse.redirect(loginUrl);
+    // ログインが必要なページを開こうとしたときは、ログインページで「ログインしてください」と出す
+    // (トップページ "/" はふつうの入口なので出さない)
+    if (pathname !== "/") {
+      response.cookies.set(FLASH_COOKIE_NAME, "login-required", flashCookieOptions);
+    }
+    return response;
   }
 
   return NextResponse.next();

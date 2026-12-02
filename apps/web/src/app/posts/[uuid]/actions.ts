@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
+import { setFlash } from "@/lib/flash";
 
 // 削除・グループから外すのダイアログ(ConfirmDialog)は、{ error } を返すとダイアログの中に表示する
 type ActionResult = { error?: string };
@@ -36,6 +37,7 @@ export async function deletePost(formData: FormData): Promise<ActionResult> {
   }
 
   revalidatePath("/", "layout");
+  await setFlash("post-deleted");
   redirect("/home");
 }
 
@@ -67,5 +69,6 @@ export async function removePostFromAdminGroups(formData: FormData): Promise<Act
 
   revalidatePath("/", "layout");
   // 外したグループのページへ戻る(投稿ページには見る権限がなくなっていることがあるため)
+  await setFlash("post-removed-from-groups");
   redirect(`/groups/${groupIds[0]}`);
 }

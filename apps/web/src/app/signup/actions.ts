@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { api, apiError } from "@/lib/api";
 import { getSafeNextPath, withNext } from "@/lib/nextPath";
+import { setFlash } from "@/lib/flash";
 
 export type SignupState = {
   message: string;
@@ -28,5 +29,6 @@ export async function registerUser(
   }
 
   // 登録後はログイン画面へ。戻り先(next)もそのまま引き継ぐ
+  await setFlash("signed-up");
   redirect(withNext("/login", next));
 }

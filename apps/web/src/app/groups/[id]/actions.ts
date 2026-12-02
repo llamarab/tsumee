@@ -10,6 +10,7 @@ import {
   memberActionSchema,
   parseParam,
 } from "@noname/shared/validation";
+import { setFlash } from "@/lib/flash";
 
 // グループの操作。権限のチェックと DB の更新は API が行う。
 // 抜ける・除名・権限の変更・削除のダイアログ(ConfirmDialog)は、
@@ -60,6 +61,7 @@ export async function leaveGroup(formData: FormData): Promise<ActionResult> {
   }
 
   revalidatePath("/", "layout");
+  await setFlash("group-left");
   redirect("/home");
 }
 
@@ -139,5 +141,6 @@ export async function deleteGroup(formData: FormData): Promise<ActionResult> {
   }
 
   revalidatePath("/", "layout");
+  await setFlash("group-deleted");
   redirect("/home");
 }

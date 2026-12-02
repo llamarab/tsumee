@@ -15,7 +15,7 @@ export default function RemoveMemberButton({
   username: string;
 }) {
   // 除名に成功したら、メンバー一覧(React Query のキャッシュ)を取り直す
-  const action = useMemberAction(groupId, removeMember);
+  const action = useMemberAction(groupId, removeMember, `${username}さんを除名しました`);
 
   return (
     <span>
