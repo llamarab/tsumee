@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/session";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
 import { setFlash } from "@/lib/flash";
 
-// 削除・グループから外すのダイアログ(ConfirmDialog)は、{ error } を返すとダイアログの中に表示する
+// 削除・グループから外すのダイアログ(useConfirm で開く確認ダイアログ)は、{ error } を返すとダイアログの中に表示する
 type ActionResult = { error?: string };
 
 // uuid は URL に入れて API を呼ぶので、形を先に確かめておく

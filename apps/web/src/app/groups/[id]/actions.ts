@@ -13,7 +13,7 @@ import {
 import { setFlash } from "@/lib/flash";
 
 // グループの操作。権限のチェックと DB の更新は API が行う。
-// 抜ける・除名・権限の変更・削除のダイアログ(ConfirmDialog)は、
+// 抜ける・除名・権限の変更・削除のダイアログ(useConfirm で開く確認ダイアログ)は、
 // { error } を返すとダイアログの中にメッセージを表示する
 type ActionResult = { error?: string };
 

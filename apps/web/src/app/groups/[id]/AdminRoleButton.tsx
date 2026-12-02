@@ -1,7 +1,7 @@
 "use client";
 
-import ConfirmDialog from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/stores/confirmStore";
 import { setAdminRole } from "./actions";
 import { useMemberAction } from "./useGroupMembers";
 
@@ -18,6 +18,7 @@ export default function AdminRoleButton({
   username: string;
   isAdmin: boolean;
 }) {
+  const confirm = useConfirm();
   // 切り替えに成功したら、メンバー一覧(React Query のキャッシュ)を取り直す
   const action = useMemberAction(
     groupId,
@@ -26,27 +27,30 @@ export default function AdminRoleButton({
   );
 
   return (
-    <span>
-      <ConfirmDialog
-        trigger={<Button variant="outline">{isAdmin ? "管理者を外す" : "管理者にする"}</Button>}
-        title={
-          isAdmin
+    <Button
+      variant="outline"
+      onClick={() =>
+        confirm({
+          title: isAdmin
             ? `「${username}」さんを管理者から外しますか?`
-            : `「${username}」さんを管理者にしますか?`
-        }
-        description={
-          isAdmin
+            : `「${username}」さんを管理者にしますか?`,
+          description: isAdmin
             ? "一般メンバーに戻ります。"
-            : "グループの編集、メンバーの除名、ほかの人の投稿をグループから外すことができるようになります。"
-        }
-        confirmLabel={isAdmin ? "外す" : "管理者にする"}
-        confirmVariant={isAdmin ? "destructive" : "default"}
-        action={action}
-      >
-        <input type="hidden" name="groupId" value={groupId} />
-        <input type="hidden" name="userId" value={userId} />
-        <input type="hidden" name="role" value={isAdmin ? "member" : "admin"} />
-      </ConfirmDialog>
-    </span>
+            : "グループの編集、メンバーの除名、ほかの人の投稿をグループから外すことができるようになります。",
+          confirmLabel: isAdmin ? "外す" : "管理者にする",
+          confirmVariant: isAdmin ? "destructive" : "default",
+          action,
+          children: (
+            <>
+              <input type="hidden" name="groupId" value={groupId} />
+              <input type="hidden" name="userId" value={userId} />
+              <input type="hidden" name="role" value={isAdmin ? "member" : "admin"} />
+            </>
+          ),
+        })
+      }
+    >
+      {isAdmin ? "管理者を外す" : "管理者にする"}
+    </Button>
   );
 }

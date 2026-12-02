@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -10,7 +9,6 @@ import {
   UserGroupIcon,
   UserRemove01Icon,
 } from "@hugeicons/core-free-icons";
-import ConfirmDialog from "@/components/ConfirmDialog";
 import { GroupToggleCheckbox } from "@/components/GroupToggleCheckbox";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useConfirm } from "@/stores/confirmStore";
 import { deletePost, removePostFromAdminGroups } from "./actions";
 
 type Props =
@@ -41,9 +40,55 @@ type Props =
  */
 export default function PostActionsMenu(props: Props) {
   const { uuid, title } = props;
-  // 確認ダイアログはメニューの外に置き、メニューが閉じてから開く
-  // (メニューの中に置くと、メニューが閉じたときにダイアログも一緒に消えるため)
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  // 確認ダイアログはアプリ全体で1つ(layout.tsx の ConfirmDialogHost)。
+  // メニューの外にあるので、メニューが閉じてもダイアログは消えない
+  const confirm = useConfirm();
+
+  function confirmDelete() {
+    confirm({
+      title: `「${title}」を削除しますか?`,
+      description: "この操作は取り消せません。投稿先のすべてのグループから削除されます。",
+      confirmLabel: "削除する",
+      action: deletePost,
+      children: <input type="hidden" name="uuid" value={uuid} />,
+    });
+  }
+
+  function confirmRemoveFromGroups() {
+    if (props.mode !== "admin") return;
+    confirm({
+      title:
+        props.groups.length === 1
+          ? `「${title}」を「${props.groups[0].name}」から外しますか?`
+          : `「${title}」をどのグループから外しますか?`,
+      description: (
+        <>
+          外したグループのメンバーからは見えなくなります。投稿そのものは削除されず、ほかのグループには残ります。
+          {props.groups.length === props.postGroupCount &&
+            (props.groups.length === 1
+              ? "このグループにしか載っていないため、外すと投稿者だけが見られる非公開の投稿になります。"
+              : "すべてのグループから外すと、投稿者だけが見られる非公開の投稿になります。")}
+        </>
+      ),
+      confirmLabel: "外す",
+      action: removePostFromAdminGroups,
+      children: (
+        <>
+          <input type="hidden" name="uuid" value={uuid} />
+          {props.groups.length === 1 ? (
+            <input type="hidden" name="groupIds" value={props.groups[0].id} />
+          ) : (
+            // 自分が管理者のグループが複数あるときは、外すグループを選ぶ(最初は何も選ばない)
+            <div className="flex flex-wrap gap-2">
+              {props.groups.map((g) => (
+                <GroupToggleCheckbox key={g.id} name="groupIds" value={g.id} label={g.name} />
+              ))}
+            </div>
+          )}
+        </>
+      ),
+    });
+  }
 
   return (
     <>
@@ -69,65 +114,19 @@ export default function PostActionsMenu(props: Props) {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={() => setIsConfirmOpen(true)}>
+              <DropdownMenuItem variant="destructive" onSelect={confirmDelete}>
                 <HugeiconsIcon icon={Delete02Icon} />
                 削除する
               </DropdownMenuItem>
             </>
           ) : (
-            <DropdownMenuItem variant="destructive" onSelect={() => setIsConfirmOpen(true)}>
+            <DropdownMenuItem variant="destructive" onSelect={confirmRemoveFromGroups}>
               <HugeiconsIcon icon={UserRemove01Icon} />
               グループから外す
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-
-      {props.mode === "author" ? (
-        <ConfirmDialog
-          open={isConfirmOpen}
-          onOpenChange={setIsConfirmOpen}
-          title={`「${title}」を削除しますか?`}
-          description="この操作は取り消せません。投稿先のすべてのグループから削除されます。"
-          confirmLabel="削除する"
-          action={deletePost}
-        >
-          <input type="hidden" name="uuid" value={uuid} />
-        </ConfirmDialog>
-      ) : (
-        <ConfirmDialog
-          open={isConfirmOpen}
-          onOpenChange={setIsConfirmOpen}
-          title={
-            props.groups.length === 1
-              ? `「${title}」を「${props.groups[0].name}」から外しますか?`
-              : `「${title}」をどのグループから外しますか?`
-          }
-          description={
-            <>
-              外したグループのメンバーからは見えなくなります。投稿そのものは削除されず、ほかのグループには残ります。
-              {props.groups.length === props.postGroupCount &&
-                (props.groups.length === 1
-                  ? "このグループにしか載っていないため、外すと投稿者だけが見られる非公開の投稿になります。"
-                  : "すべてのグループから外すと、投稿者だけが見られる非公開の投稿になります。")}
-            </>
-          }
-          confirmLabel="外す"
-          action={removePostFromAdminGroups}
-        >
-          <input type="hidden" name="uuid" value={uuid} />
-          {props.groups.length === 1 ? (
-            <input type="hidden" name="groupIds" value={props.groups[0].id} />
-          ) : (
-            // 自分が管理者のグループが複数あるときは、外すグループを選ぶ(最初は何も選ばない)
-            <div className="flex flex-wrap gap-2">
-              {props.groups.map((g) => (
-                <GroupToggleCheckbox key={g.id} name="groupIds" value={g.id} label={g.name} />
-              ))}
-            </div>
-          )}
-        </ConfirmDialog>
-      )}
     </>
   );
 }

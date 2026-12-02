@@ -32,7 +32,7 @@ type ActionResult = { error?: string };
  * 成功したらメンバー一覧のキャッシュを捨てて取り直し、successMessage をトーストで出す。
  * (ページを移動しない操作なので、フラッシュメッセージではなくここで直接出す)
  *
- * 戻り値はそのまま ConfirmDialog の action に渡せる形({ error } を返す)にしている
+ * 戻り値はそのまま確認ダイアログ(useConfirm)の action に渡せる形({ error } を返す)にしている
  */
 export function useMemberAction(
   groupId: number,

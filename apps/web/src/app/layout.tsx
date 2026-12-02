@@ -5,6 +5,7 @@ import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import QueryProvider from "@/components/QueryProvider";
 import FlashToast from "@/components/FlashToast";
+import ConfirmDialogHost from "@/components/ConfirmDialogHost";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 
@@ -81,6 +82,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Toaster theme="light" position="bottom-center" />
         {/* 操作のあとに移動した先で、サーバーが予約したメッセージをトーストで出す */}
         <FlashToast />
+        {/* 「本当に〜しますか?」の確認ダイアログ(アプリ全体で1つ。useConfirm() で開く) */}
+        <ConfirmDialogHost />
       </body>
     </html>
   );
