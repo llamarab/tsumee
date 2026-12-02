@@ -1,0 +1,9 @@
+{
+  // 保存したときに Prettier で書式を整える(.prettierrc.json の設定を使う)
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  // Markdown は .prettierignore で除外しているので、保存しても整えない
+  "[markdown]": {
+    "editor.formatOnSave": false
+  }
+}

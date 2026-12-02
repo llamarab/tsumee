@@ -33,6 +33,11 @@ jobs:
       - name: Prisma Client を生成
         run: npm run db:generate
 
+      # 書式が Prettier の設定どおりか確かめるだけ(書き換えはしない)。
+      # 落ちたら手元で npm run format を実行してコミットし直す
+      - name: 書式チェック(Prettier)
+        run: npm run format:check
+
       - name: lint
         run: npm run lint
 

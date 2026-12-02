@@ -1,0 +1,4 @@
+{
+  // このリポジトリを開いたときに、入れておくとよい拡張機能として表示される
+  "recommendations": ["esbenp.prettier-vscode", "dbaeumer.vscode-eslint"]
+}

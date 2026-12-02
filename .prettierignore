@@ -1,0 +1,12 @@
+# Prettier(コードの書式を自動で整える道具)に触らせないもの。
+# .gitignore に書いたもの(node_modules・.next・.env など)は、これとは別に自動で除外される
+
+# shadcn が生成したファイル。生成されたままにして、shadcn で更新したときの差分を見やすくする
+apps/web/src/components/ui/
+
+# Markdown(学習メモ・設計メモなど)。表や改行の書き方を崩さない
+*.md
+
+# 自動で作られるファイル
+package-lock.json
+packages/db/prisma/migrations/
