@@ -27,7 +27,7 @@ export type PostListResult = {
 
 export async function listPosts(
   where: Prisma.PostWhereInput,
-  query: { date?: string; month?: string }
+  query: { date?: string; month?: string },
 ): Promise<PostListResult> {
   const monthKey = parseMonthKey(query.month);
   const dateKey = parseDateKey(query.date);

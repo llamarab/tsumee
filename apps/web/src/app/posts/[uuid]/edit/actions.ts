@@ -16,7 +16,7 @@ export type UpdatePostState = {
 
 export async function updatePost(
   _prevState: UpdatePostState,
-  formData: FormData
+  formData: FormData,
 ): Promise<UpdatePostState> {
   const user = await getCurrentUser();
   if (!user) {

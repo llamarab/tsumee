@@ -17,10 +17,7 @@ export default async function HomePage() {
   return (
     <PageContainer size="wide" className="flex-1">
       {/* グループに参加していなくても記事は書ける(自分だけが見られる非公開の投稿になる) */}
-      <HomePostForm
-        groups={groups}
-        confirmPrivatePost={user.confirmPrivatePost}
-      />
+      <HomePostForm groups={groups} confirmPrivatePost={user.confirmPrivatePost} />
     </PageContainer>
   );
 }

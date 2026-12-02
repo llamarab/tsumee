@@ -37,7 +37,9 @@ export default function EditGroupForm({
           見出しは画面には出さず(読み上げ用に残す)、入力欄の中の薄い文字で示す
         */}
         <div>
-          <Label htmlFor="name" className="sr-only">グループ名</Label>
+          <Label htmlFor="name" className="sr-only">
+            グループ名
+          </Label>
           <Input
             type="text"
             id="name"
@@ -50,7 +52,9 @@ export default function EditGroupForm({
           />
         </div>
         <div>
-          <Label htmlFor="description" className="sr-only">説明(任意)</Label>
+          <Label htmlFor="description" className="sr-only">
+            説明(任意)
+          </Label>
           <Textarea
             id="description"
             name="description"

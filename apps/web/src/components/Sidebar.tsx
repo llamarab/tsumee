@@ -17,7 +17,7 @@ const sidebarText = "text-sm font-medium text-foreground/80";
 // サイドバーのカテゴリ(ホーム・投稿一覧・グループ)のリンクの見た目
 const navLinkClass = cn(
   categoryText,
-  "-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 no-underline transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+  "-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 no-underline transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring/50",
 );
 
 // グループの行に出す、参加している人のアイコンの最大数(これより多いと「+人数」にまとめる)
@@ -34,12 +34,9 @@ export default async function Sidebar() {
   const groups = await getMyGroups();
 
   return (
-    <aside className="w-80 shrink-0 bg-sidebar text-sidebar-foreground p-6 box-border border-r border-sidebar-border">
-      <div className="flex justify-between items-center mb-6">
-        <Link
-          href="/home"
-          className={cn(sidebarText, "bg-card rounded-lg px-4 py-2 no-underline")}
-        >
+    <aside className="box-border w-80 shrink-0 border-r border-sidebar-border bg-sidebar p-6 text-sidebar-foreground">
+      <div className="mb-6 flex items-center justify-between">
+        <Link href="/home" className={cn(sidebarText, "rounded-lg bg-card px-4 py-2 no-underline")}>
           サイトアイコン
         </Link>
         <AccountDialog
@@ -55,7 +52,12 @@ export default async function Sidebar() {
       */}
       <nav className="mb-0.5 flex flex-col gap-0.5">
         <Link href="/home" className={navLinkClass}>
-          <HugeiconsIcon icon={Home01Icon} strokeWidth={2} className="size-4.5" aria-hidden="true" />
+          <HugeiconsIcon
+            icon={Home01Icon}
+            strokeWidth={2}
+            className="size-4.5"
+            aria-hidden="true"
+          />
           ホーム
         </Link>
         {/* 自分が書いた記事の一覧ページ */}
@@ -74,10 +76,15 @@ export default async function Sidebar() {
       <h2
         className={cn(
           categoryText,
-          "group/heading m-0 -mx-2 mb-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-sidebar-accent has-[[aria-expanded=true]]:bg-sidebar-accent"
+          "group/heading m-0 -mx-2 mb-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-sidebar-accent has-[[aria-expanded=true]]:bg-sidebar-accent",
         )}
       >
-        <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} className="size-4.5" aria-hidden="true" />
+        <HugeiconsIcon
+          icon={UserGroupIcon}
+          strokeWidth={2}
+          className="size-4.5"
+          aria-hidden="true"
+        />
         <span className="flex-1">グループ</span>
         <AddGroupMenu className="opacity-0 transition-opacity group-hover/heading:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100" />
       </h2>
@@ -91,19 +98,19 @@ export default async function Sidebar() {
               key={g.id}
               href={`/groups/${g.id}`}
               // ふだんは白(サイドバーと同じ色)、ホバーしたらごく薄い橙に変える
-              className="flex items-center gap-2 bg-card rounded-lg px-2 py-1.5 no-underline text-inherit transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="flex items-center gap-2 rounded-lg bg-card px-2 py-1.5 text-inherit no-underline transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <Avatar size="sm">
-                <AvatarFallback className="bg-avatar text-foreground text-xs">
+                <AvatarFallback className="bg-avatar text-xs text-foreground">
                   {g.name.charAt(0)}
                 </AvatarFallback>
               </Avatar>
-              <p className={cn(sidebarText, "m-0 flex-1 min-w-0 truncate")}>{g.name}</p>
+              <p className={cn(sidebarText, "m-0 min-w-0 flex-1 truncate")}>{g.name}</p>
               {/*
                 参加している人のアイコンを、名前の右に少し重ねて並べる(行の高さを増やさないため)。
                 多いときは先頭の数人だけ出し、残りは「+人数」にまとめる
               */}
-              <AvatarGroup className="-space-x-1.5 shrink-0 *:data-[slot=avatar]:ring-card">
+              <AvatarGroup className="shrink-0 -space-x-1.5 *:data-[slot=avatar]:ring-card">
                 {g.memberNames.slice(0, MAX_MEMBER_ICONS).map((name, i) => (
                   <Avatar key={i} title={name} className="size-5">
                     <AvatarFallback className="text-[10px] text-foreground">

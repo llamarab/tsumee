@@ -25,7 +25,7 @@ export async function getAdminGroupsForPost(userId: bigint, postId: bigint) {
  */
 export async function canViewPost(
   userId: bigint,
-  post: { authorId: bigint; postGroups: { groupId: bigint }[] }
+  post: { authorId: bigint; postGroups: { groupId: bigint }[] },
 ): Promise<boolean> {
   if (post.authorId === userId) return true;
   if (post.postGroups.length === 0) return false;

@@ -4,11 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
 import EditPostForm from "./EditPostForm";
 
-export default async function EditPostPage({
-  params,
-}: {
-  params: Promise<{ uuid: string }>;
-}) {
+export default async function EditPostPage({ params }: { params: Promise<{ uuid: string }> }) {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");

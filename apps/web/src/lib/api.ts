@@ -40,7 +40,12 @@ export async function api(path: string, options: ApiOptions = {}): Promise<Respo
 export async function apiError(res: Response): Promise<string> {
   try {
     const data: unknown = await res.json();
-    if (typeof data === "object" && data !== null && "error" in data && typeof data.error === "string") {
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "error" in data &&
+      typeof data.error === "string"
+    ) {
       return data.error;
     }
   } catch {

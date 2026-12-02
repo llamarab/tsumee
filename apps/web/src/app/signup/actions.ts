@@ -10,7 +10,7 @@ export type SignupState = {
 
 export async function registerUser(
   _prevState: SignupState,
-  formData: FormData
+  formData: FormData,
 ): Promise<SignupState> {
   const next = getSafeNextPath(formData.get("next"));
 

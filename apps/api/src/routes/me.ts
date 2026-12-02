@@ -47,7 +47,7 @@ me.get("/groups", async (c) => {
       id: Number(m.group.id),
       name: m.group.name,
       memberNames: m.group.memberships.map((mem) => mem.user.username),
-    }))
+    })),
   );
 });
 

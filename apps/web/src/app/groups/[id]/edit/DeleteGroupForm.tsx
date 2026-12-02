@@ -31,7 +31,8 @@ export default function DeleteGroupForm({
         <input type="hidden" name="groupId" value={groupId} />
         {soloPostsCount > 0 && (
           <p className="text-sm">
-            このグループのみに投稿されている記事が{soloPostsCount}件あります。削除後、それらの記事自体は削除されず、投稿者本人のみが閲覧できる非公開の投稿として残ります。
+            このグループのみに投稿されている記事が{soloPostsCount}
+            件あります。削除後、それらの記事自体は削除されず、投稿者本人のみが閲覧できる非公開の投稿として残ります。
           </p>
         )}
         {requireName && (

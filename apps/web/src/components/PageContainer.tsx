@@ -21,8 +21,6 @@ export default function PageContainer({
   children: ReactNode;
 }) {
   return (
-    <main className={cn("w-full mx-auto my-10 px-4", widths[size], className)}>
-      {children}
-    </main>
+    <main className={cn("mx-auto my-10 w-full px-4", widths[size], className)}>{children}</main>
   );
 }

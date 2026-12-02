@@ -6,8 +6,7 @@ import Sidebar from "@/components/Sidebar";
 import QueryProvider from "@/components/QueryProvider";
 import { cn } from "@/lib/utils";
 
-
-const jetbrainsMono = JetBrains_Mono({subsets:['latin'],variable:'--font-mono'});
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -58,15 +57,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ja"
-      className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, jetbrainsMono.variable, rinMincho.variable, zenKakuGothicNew.variable, "font-sans")}
+      className={cn(
+        "h-full",
+        "antialiased",
+        geistSans.variable,
+        geistMono.variable,
+        jetbrainsMono.variable,
+        rinMincho.variable,
+        zenKakuGothicNew.variable,
+        "font-sans",
+      )}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col">
         <QueryProvider>
           <div className="flex flex-1">
             <Sidebar />
-            <div className="flex-1 flex flex-col">
-              {children}
-            </div>
+            <div className="flex flex-1 flex-col">{children}</div>
           </div>
         </QueryProvider>
       </body>

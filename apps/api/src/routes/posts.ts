@@ -28,7 +28,10 @@ posts.get("/", async (c) => {
   }
   const user = c.get("user");
   return c.json(
-    await listPosts({ authorId: user.id }, { date: c.req.query("date"), month: c.req.query("month") })
+    await listPosts(
+      { authorId: user.id },
+      { date: c.req.query("date"), month: c.req.query("month") },
+    ),
   );
 });
 

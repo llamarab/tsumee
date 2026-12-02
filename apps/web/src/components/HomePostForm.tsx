@@ -107,7 +107,9 @@ export default function HomePostForm({
           見出しは画面には出さず(読み上げ用に残す)、入力欄の中の薄い文字で示す
         */}
         <div>
-          <Label htmlFor="title" className="sr-only">タイトル</Label>
+          <Label htmlFor="title" className="sr-only">
+            タイトル
+          </Label>
           <Input
             id="title"
             name="title"
@@ -119,7 +121,9 @@ export default function HomePostForm({
           />
         </div>
         <div>
-          <Label htmlFor="body" className="sr-only">本文</Label>
+          <Label htmlFor="body" className="sr-only">
+            本文
+          </Label>
           {/* 書いた分だけ縦に伸びる。何も書いていなくても、ある程度の高さは取っておく */}
           <Textarea
             id="body"

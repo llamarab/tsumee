@@ -146,10 +146,10 @@ function ModeSwitch({
           onClick={() => onChange(o.value)}
           aria-pressed={mode === o.value}
           className={cn(
-            "h-8 rounded-md px-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
+            "h-8 rounded-md px-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             mode === o.value
               ? "bg-card text-primary shadow-sm"
-              : "text-foreground/60 hover:text-foreground/80"
+              : "text-foreground/60 hover:text-foreground/80",
           )}
         >
           {o.label}
@@ -176,7 +176,10 @@ function DayGrid({
       {WEEKDAYS.map((w, i) => (
         <span
           key={w}
-          className={cn("pb-1 text-xs font-medium", i === 0 ? "text-primary/70" : "text-muted-foreground")}
+          className={cn(
+            "pb-1 text-xs font-medium",
+            i === 0 ? "text-primary/70" : "text-muted-foreground",
+          )}
         >
           {w}
         </span>
@@ -192,14 +195,14 @@ function DayGrid({
             aria-pressed={isSelected}
             aria-label={d.key}
             className={cn(
-              "relative mx-auto flex size-9 items-center justify-center rounded-md text-sm font-medium tabular-nums outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+              "relative mx-auto flex size-9 items-center justify-center rounded-md text-sm font-medium tabular-nums transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
               !d.inMonth
                 ? "text-muted-foreground/40"
                 : isSelected
                   ? "text-primary"
                   : d.weekday === 0
                     ? "text-primary/70"
-                    : "text-foreground/70"
+                    : "text-foreground/70",
             )}
           >
             {String(d.day).padStart(2, "0")}
@@ -233,12 +236,11 @@ function MonthGrid({
             onClick={() => onSelect(key)}
             aria-pressed={isSelected}
             className={cn(
-              "relative flex h-11 items-center justify-center rounded-md text-sm font-medium tabular-nums outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
-              isSelected ? "text-primary" : "text-foreground/70"
+              "relative flex h-11 items-center justify-center rounded-md text-sm font-medium tabular-nums transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+              isSelected ? "text-primary" : "text-foreground/70",
             )}
           >
-            {month}月
-            {isSelected && <SelectedMark />}
+            {month}月{isSelected && <SelectedMark />}
           </button>
         );
       })}
@@ -269,7 +271,7 @@ function SelectBox({
         <button
           type="button"
           aria-label={label}
-          className="flex h-10 items-center gap-3 rounded-lg bg-muted/70 pr-3.5 pl-4 text-sm font-medium text-foreground/75 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="flex h-10 items-center gap-3 rounded-lg bg-muted/70 pr-3.5 pl-4 text-sm font-medium text-foreground/75 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {current?.label}
           {/* ▼ */}
@@ -283,10 +285,7 @@ function SelectBox({
         align="start"
         className="max-h-60 rounded-xl p-1.5 shadow-lg ring-foreground/5"
       >
-        <DropdownMenuRadioGroup
-          value={String(value)}
-          onValueChange={(v) => onChange(Number(v))}
-        >
+        <DropdownMenuRadioGroup value={String(value)} onValueChange={(v) => onChange(Number(v))}>
           {options.map((o) => (
             <DropdownMenuRadioItem
               key={o.value}

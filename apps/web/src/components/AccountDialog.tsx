@@ -29,9 +29,9 @@ export default function AccountDialog({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button aria-label="アカウントと設定" className="rounded-full cursor-pointer">
+        <button aria-label="アカウントと設定" className="cursor-pointer rounded-full">
           <Avatar className="size-9">
-            <AvatarFallback className="bg-avatar text-foreground text-base">
+            <AvatarFallback className="bg-avatar text-base text-foreground">
               {username.charAt(0)}
             </AvatarFallback>
           </Avatar>
@@ -49,13 +49,13 @@ export default function AccountDialog({
 
         <section className="flex items-center gap-3">
           <Avatar className="size-12">
-            <AvatarFallback className="bg-avatar text-foreground text-lg">
+            <AvatarFallback className="bg-avatar text-lg text-foreground">
               {username.charAt(0)}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
             <p className="m-0 truncate">{username}</p>
-            <p className="m-0 text-sm text-muted-foreground truncate">{email}</p>
+            <p className="m-0 truncate text-sm text-muted-foreground">{email}</p>
           </div>
         </section>
 

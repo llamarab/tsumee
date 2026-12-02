@@ -7,11 +7,7 @@ import { cn } from "cn";
 import { articleBodyText, articleTitleText } from "@/lib/articleStyles";
 import PageContainer from "@/components/PageContainer";
 
-export default async function PostPage({
-  params,
-}: {
-  params: Promise<{ uuid: string }>;
-}) {
+export default async function PostPage({ params }: { params: Promise<{ uuid: string }> }) {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
@@ -35,9 +31,7 @@ export default async function PostPage({
       {/* タイトルが長くて折り返しても、メニューは1行目の右端に残す */}
       <div className="flex items-start justify-between gap-2">
         {/* py-1 で、タイトルの1行目をメニューのボタン(高さ36px)の真ん中にそろえる */}
-        <h1 className={cn(articleTitleText, "min-w-0 break-words py-1")}>
-          {post.title}
-        </h1>
+        <h1 className={cn(articleTitleText, "min-w-0 py-1 break-words")}>{post.title}</h1>
         {post.isAuthor ? (
           <PostActionsMenu mode="author" uuid={uuid} title={post.title} />
         ) : (

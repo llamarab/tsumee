@@ -22,13 +22,7 @@ export default function SignupForm({ next }: { next: string | null }) {
         {next && <input type="hidden" name="next" value={next} />}
         <div className="grid gap-1.5">
           <Label htmlFor="username">ユーザー名</Label>
-          <Input
-            type="text"
-            id="username"
-            name="username"
-            required
-            maxLength={LIMITS.username}
-          />
+          <Input type="text" id="username" name="username" required maxLength={LIMITS.username} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="email">メールアドレス</Label>

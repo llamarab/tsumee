@@ -49,12 +49,7 @@ export default function PostActionsMenu(props: Props) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="記事の操作"
-            className="shrink-0"
-          >
+          <Button variant="ghost" size="icon" aria-label="記事の操作" className="shrink-0">
             <HugeiconsIcon icon={MoreHorizontalIcon} />
           </Button>
         </DropdownMenuTrigger>
@@ -74,19 +69,13 @@ export default function PostActionsMenu(props: Props) {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                onSelect={() => setIsConfirmOpen(true)}
-              >
+              <DropdownMenuItem variant="destructive" onSelect={() => setIsConfirmOpen(true)}>
                 <HugeiconsIcon icon={Delete02Icon} />
                 削除する
               </DropdownMenuItem>
             </>
           ) : (
-            <DropdownMenuItem
-              variant="destructive"
-              onSelect={() => setIsConfirmOpen(true)}
-            >
+            <DropdownMenuItem variant="destructive" onSelect={() => setIsConfirmOpen(true)}>
               <HugeiconsIcon icon={UserRemove01Icon} />
               グループから外す
             </DropdownMenuItem>
@@ -133,12 +122,7 @@ export default function PostActionsMenu(props: Props) {
             // 自分が管理者のグループが複数あるときは、外すグループを選ぶ(最初は何も選ばない)
             <div className="flex flex-wrap gap-2">
               {props.groups.map((g) => (
-                <GroupToggleCheckbox
-                  key={g.id}
-                  name="groupIds"
-                  value={g.id}
-                  label={g.name}
-                />
+                <GroupToggleCheckbox key={g.id} name="groupIds" value={g.id} label={g.name} />
               ))}
             </div>
           )}

@@ -45,7 +45,9 @@ export default function EditPostForm({
       <form key={state.attempt ?? 0} action={formAction} className="grid gap-4">
         <input type="hidden" name="uuid" value={uuid} />
         <div>
-          <Label htmlFor="title" className="sr-only">タイトル</Label>
+          <Label htmlFor="title" className="sr-only">
+            タイトル
+          </Label>
           <Input
             type="text"
             id="title"
@@ -58,7 +60,9 @@ export default function EditPostForm({
           />
         </div>
         <div>
-          <Label htmlFor="body" className="sr-only">本文</Label>
+          <Label htmlFor="body" className="sr-only">
+            本文
+          </Label>
           {/* 書いた分だけ縦に伸びる。短い本文でも、ある程度の高さは取っておく */}
           <Textarea
             id="body"

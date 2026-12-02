@@ -55,7 +55,7 @@ const postBody = requiredText("本文", LIMITS.postBody);
 export const signupSchema = z.object({
   username: requiredText("ユーザー名", LIMITS.username),
   email: requiredText("メールアドレス", LIMITS.email).pipe(
-    z.email("メールアドレスの形式が正しくありません")
+    z.email("メールアドレスの形式が正しくありません"),
   ),
   // パスワードは空白も含めてそのまま使う(trim しない)
   password: z

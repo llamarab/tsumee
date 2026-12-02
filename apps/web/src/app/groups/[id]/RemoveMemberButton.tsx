@@ -20,11 +20,7 @@ export default function RemoveMemberButton({
   return (
     <span>
       <ConfirmDialog
-        trigger={
-          <Button variant="destructive">
-            除名
-          </Button>
-        }
+        trigger={<Button variant="destructive">除名</Button>}
         title={`${username}さんをグループから除名しますか?`}
         confirmLabel="除名する"
         action={action}

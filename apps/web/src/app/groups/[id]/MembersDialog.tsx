@@ -37,15 +37,19 @@ export default function MembersDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { data: members, isPending, isError, error, refetch, isFetching } = useGroupMembers(
-    groupId,
-    open,
-  );
+  const {
+    data: members,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useGroupMembers(groupId, open);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* ダイアログの標準は小さめ(text-xs・max-w-sm)なので、一覧が読みやすいよう大きくしている */}
-      <DialogContent className="sm:max-w-lg p-6 gap-5 text-sm">
+      <DialogContent className="gap-5 p-6 text-sm sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-lg">メンバー({members?.length ?? count})</DialogTitle>
           <DialogDescription className="sr-only">

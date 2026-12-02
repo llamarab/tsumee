@@ -14,7 +14,11 @@ async function findInvite(code: string | null) {
 }
 
 // 使えない理由(使えるなら null)
-function unusableReason(invite: { expiresAt: Date | null; maxUses: number | null; useCount: number }) {
+function unusableReason(invite: {
+  expiresAt: Date | null;
+  maxUses: number | null;
+  useCount: number;
+}) {
   if (invite.expiresAt && invite.expiresAt < new Date()) return "expired" as const;
   if (invite.maxUses !== null && invite.useCount >= invite.maxUses) return "limit" as const;
   return null;

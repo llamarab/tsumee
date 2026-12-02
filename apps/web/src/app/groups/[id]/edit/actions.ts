@@ -12,7 +12,7 @@ export type UpdateGroupState = {
 
 export async function updateGroup(
   _prevState: UpdateGroupState,
-  formData: FormData
+  formData: FormData,
 ): Promise<UpdateGroupState> {
   const user = await getCurrentUser();
   if (!user) {

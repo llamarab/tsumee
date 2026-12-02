@@ -15,7 +15,7 @@ export type CreatePostState = {
 
 export async function createPost(
   _prevState: CreatePostState,
-  formData: FormData
+  formData: FormData,
 ): Promise<CreatePostState> {
   const user = await getCurrentUser();
   if (!user) {

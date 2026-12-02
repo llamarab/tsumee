@@ -42,10 +42,10 @@ export default function LauncherTile({
   const isSmall = size === "sm";
   const isToggle = selected !== undefined;
   const className = cn(
-    "flex flex-col items-center rounded-lg px-1 no-underline text-inherit outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50",
+    "flex flex-col items-center rounded-lg px-1 text-inherit no-underline transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50",
     isSmall ? "w-16 gap-1 py-1.5 text-[11px]" : "w-24 gap-1.5 py-2.5 text-xs",
     tone === "success" && "text-primary",
-    tone === "error" && "text-destructive"
+    tone === "error" && "text-destructive",
   );
   const content = (
     <>
@@ -53,7 +53,7 @@ export default function LauncherTile({
         className={cn(
           "relative flex items-center justify-center rounded-full bg-muted transition-colors",
           isSmall ? "size-8" : "size-10",
-          selected && "bg-foreground/10 ring-1 ring-inset ring-foreground/25"
+          selected && "bg-foreground/10 ring-1 ring-foreground/25 ring-inset",
         )}
       >
         {visual}

@@ -26,7 +26,11 @@ const NO_PERMISSION = { error: "権限がありません" };
 // あるユーザーの投稿と、指定したグループとの紐付けを解除する。
 // グループから抜けた・除名されたときに使う。投稿本体は削除せず、
 // 紐付けが0件になった投稿は、投稿者本人のみ閲覧できる非公開の投稿として残る
-async function unlinkUserPostsFromGroup(tx: Prisma.TransactionClient, userId: bigint, groupId: number) {
+async function unlinkUserPostsFromGroup(
+  tx: Prisma.TransactionClient,
+  userId: bigint,
+  groupId: number,
+) {
   await tx.postGroup.deleteMany({ where: { groupId, post: { authorId: userId } } });
 }
 
@@ -42,7 +46,9 @@ groups.post("/", async (c) => {
   // グループ作成 + 作成者を管理者として参加させる、を1つのトランザクションにまとめる
   const group = await prisma.$transaction(async (tx) => {
     const group = await tx.groupTable.create({ data: { name, description, createdBy: user.id } });
-    await tx.groupMembership.create({ data: { groupId: group.id, userId: user.id, role: "admin" } });
+    await tx.groupMembership.create({
+      data: { groupId: group.id, userId: user.id, role: "admin" },
+    });
     return group;
   });
 
@@ -294,7 +300,7 @@ groups.get("/:id/posts", async (c) => {
   return c.json(
     await listPosts(
       { postGroups: { some: { groupId } } },
-      { date: c.req.query("date"), month: c.req.query("month") }
-    )
+      { date: c.req.query("date"), month: c.req.query("month") },
+    ),
   );
 });

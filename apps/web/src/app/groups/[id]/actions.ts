@@ -4,7 +4,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
-import { groupIdArgSchema, groupIdParam, memberActionSchema, parseParam } from "@noname/shared/validation";
+import {
+  groupIdArgSchema,
+  groupIdParam,
+  memberActionSchema,
+  parseParam,
+} from "@noname/shared/validation";
 
 // グループの操作。権限のチェックと DB の更新は API が行う。
 // 抜ける・除名・権限の変更・削除のダイアログ(ConfirmDialog)は、
@@ -16,7 +21,7 @@ const INVALID_OPERATION: ActionResult = { error: "不正な操作です" };
 // 「招待」ボタン用。グループの招待コードを返し、まだ無ければ作る(メンバーなら誰でもできる)。
 // 招待コードは1グループにつき1つで、作り直しはしない(一度渡したリンクがずっと使える)
 export async function getOrCreateInviteCode(
-  rawGroupId: number
+  rawGroupId: number,
 ): Promise<{ code?: string; error?: string }> {
   const user = await getCurrentUser();
   if (!user) {

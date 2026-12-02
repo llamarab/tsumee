@@ -15,9 +15,18 @@ const eslintConfig = defineConfig([
         "error",
         {
           paths: [
-            { name: "@noname/db", message: "web から DB は使えません。API(apps/api)を呼んでください" },
-            { name: "@prisma/client", message: "web から DB は使えません。API(apps/api)を呼んでください" },
-            { name: "@prisma/adapter-mariadb", message: "web から DB は使えません。API(apps/api)を呼んでください" },
+            {
+              name: "@noname/db",
+              message: "web から DB は使えません。API(apps/api)を呼んでください",
+            },
+            {
+              name: "@prisma/client",
+              message: "web から DB は使えません。API(apps/api)を呼んでください",
+            },
+            {
+              name: "@prisma/adapter-mariadb",
+              message: "web から DB は使えません。API(apps/api)を呼んでください",
+            },
           ],
         },
       ],

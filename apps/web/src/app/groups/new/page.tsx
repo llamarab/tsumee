@@ -5,7 +5,7 @@ import CreateGroupForm from "./CreateGroupForm";
 export default function NewGroupPage() {
   return (
     <PageContainer size="narrow">
-      <h1 className="text-xl/snug mb-4">新しいグループを作る</h1>
+      <h1 className="mb-4 text-xl/snug">新しいグループを作る</h1>
       <CreateGroupForm />
     </PageContainer>
   );

@@ -38,9 +38,17 @@ export default function AddGroupMenu({ className }: { className?: string }) {
           variant="ghost"
           size="icon-xs"
           aria-label="グループを追加"
-          className={cn("rounded-md text-foreground/60 hover:bg-card hover:text-foreground aria-expanded:bg-card", className)}
+          className={cn(
+            "rounded-md text-foreground/60 hover:bg-card hover:text-foreground aria-expanded:bg-card",
+            className,
+          )}
         >
-          <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} className="size-4" aria-hidden="true" />
+          <HugeiconsIcon
+            icon={PlusSignIcon}
+            strokeWidth={2}
+            className="size-4"
+            aria-hidden="true"
+          />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className={cn("p-1.5", view === "menu" ? "w-24" : "w-60 p-3")}>

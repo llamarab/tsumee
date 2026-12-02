@@ -24,11 +24,7 @@ export default function AdminRoleButton({
   return (
     <span>
       <ConfirmDialog
-        trigger={
-          <Button variant="outline">
-            {isAdmin ? "管理者を外す" : "管理者にする"}
-          </Button>
-        }
+        trigger={<Button variant="outline">{isAdmin ? "管理者を外す" : "管理者にする"}</Button>}
         title={
           isAdmin
             ? `「${username}」さんを管理者から外しますか?`

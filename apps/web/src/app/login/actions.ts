@@ -10,10 +10,7 @@ export type LoginState = {
   message: string;
 };
 
-export async function loginUser(
-  _prevState: LoginState,
-  formData: FormData
-): Promise<LoginState> {
+export async function loginUser(_prevState: LoginState, formData: FormData): Promise<LoginState> {
   // フォームの値は書き換えられる可能性があるので、戻り先もここでチェックする
   const next = getSafeNextPath(formData.get("next"));
 

@@ -12,7 +12,7 @@ export type UpdateVisibilityState = {
 
 export async function updateVisibility(
   _prevState: UpdateVisibilityState,
-  formData: FormData
+  formData: FormData,
 ): Promise<UpdateVisibilityState> {
   const user = await getCurrentUser();
   if (!user) {

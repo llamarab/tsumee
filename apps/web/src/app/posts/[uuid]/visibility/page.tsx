@@ -5,11 +5,7 @@ import { redirect, notFound } from "next/navigation";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
 import VisibilityForm from "./VisibilityForm";
 
-export default async function VisibilityPage({
-  params,
-}: {
-  params: Promise<{ uuid: string }>;
-}) {
+export default async function VisibilityPage({ params }: { params: Promise<{ uuid: string }> }) {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");

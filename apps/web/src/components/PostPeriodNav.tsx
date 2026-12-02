@@ -62,7 +62,10 @@ export default function PostPeriodNav({
             {label}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="center" className="w-auto rounded-2xl p-6 shadow-lg ring-foreground/5">
+        <PopoverContent
+          align="center"
+          className="w-auto rounded-2xl p-6 shadow-lg ring-foreground/5"
+        >
           <DatePickerPanel kind={kind} value={value} onSelect={handleSelect} />
         </PopoverContent>
       </Popover>
@@ -84,7 +87,14 @@ function PeriodLink({
   // 移動先が無いときは押せないボタンにする(リンクには disabled が無いため)
   if (!href) {
     return (
-      <Button type="button" variant="ghost" size="icon-sm" disabled aria-label={label} title={label}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        disabled
+        aria-label={label}
+        title={label}
+      >
         <HugeiconsIcon icon={icon} />
       </Button>
     );

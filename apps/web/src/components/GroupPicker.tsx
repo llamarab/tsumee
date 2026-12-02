@@ -23,15 +23,11 @@ export default function GroupPicker({
   const [selected, setSelected] = useState<string[]>(defaultSelected);
 
   function toggle(id: string) {
-    setSelected((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
   // ボタンには選んだグループ名を出す(並びはグループ一覧の順)
-  const selectedNames = groups
-    .filter((g) => selected.includes(g.id))
-    .map((g) => g.name);
+  const selectedNames = groups.filter((g) => selected.includes(g.id)).map((g) => g.name);
 
   return (
     <>
@@ -65,11 +61,7 @@ export default function GroupPicker({
               <LauncherTile
                 key={g.id}
                 // グループには決まったアイコンが無いので、名前の1文字目を出す
-                visual={
-                  <span className="text-base font-medium">
-                    {Array.from(g.name)[0]}
-                  </span>
-                }
+                visual={<span className="text-base font-medium">{Array.from(g.name)[0]}</span>}
                 label={g.name}
                 selected={selected.includes(g.id)}
                 onClick={() => toggle(g.id)}

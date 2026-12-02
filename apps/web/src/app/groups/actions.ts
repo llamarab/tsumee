@@ -11,7 +11,7 @@ export type CreateGroupState = {
 
 export async function createGroup(
   _prevState: CreateGroupState,
-  formData: FormData
+  formData: FormData,
 ): Promise<CreateGroupState> {
   const user = await getCurrentUser();
   if (!user) {

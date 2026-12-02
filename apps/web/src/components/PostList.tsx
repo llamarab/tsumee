@@ -64,11 +64,7 @@ export default function PostList({
             📅を押すたびに「すべて」と「日付ごと(月ごと)」が切り替わる。日付ごと・月ごとのときは押された見た目にする。
             日付ごとか月ごとかは、真ん中の日付を押して開くカレンダーの「月｜日」で選ぶ
           */}
-          <Button
-            asChild
-            size="icon-sm"
-            variant={isPeriodMode ? "secondary" : "ghost"}
-          >
+          <Button asChild size="icon-sm" variant={isPeriodMode ? "secondary" : "ghost"}>
             <Link
               href={isPeriodMode ? hrefs.all : hrefs.day}
               aria-pressed={isPeriodMode}
@@ -92,19 +88,19 @@ export default function PostList({
               : "まだ投稿がありません"}
         </p>
       ) : view === "card" ? (
-        <ul className="list-none p-0 m-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
           {posts.map((post) => (
             <li key={post.uuid}>
               <Link
                 href={`/posts/${post.uuid}`}
-                className="block h-full rounded-lg border border-border bg-card p-4 no-underline text-inherit hover:bg-accent"
+                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline hover:bg-accent"
               >
                 {/*
                   カードの大きさをそろえるため、タイトルは2行まで(超えた分は「…」)にし、
                   1行のタイトルでも2行分の高さを取る。フォントは記事ページのタイトルと同じにする
                 */}
                 <p
-                  className="m-0 h-[2lh] break-words line-clamp-2 font-article-title"
+                  className="m-0 line-clamp-2 h-[2lh] font-article-title break-words"
                   title={post.title}
                 >
                   {post.title}
@@ -123,15 +119,15 @@ export default function PostList({
           ))}
         </ul>
       ) : (
-        <ul className="list-none p-0 m-0 border-t border-border">
+        <ul className="m-0 list-none border-t border-border p-0">
           {posts.map((post) => (
             <li key={post.uuid} className="border-b border-border">
               <Link
                 href={`/posts/${post.uuid}`}
-                className="flex items-baseline gap-3 px-3 py-2 no-underline text-inherit hover:bg-accent"
+                className="flex items-baseline gap-3 px-3 py-2 text-inherit no-underline hover:bg-accent"
               >
                 {/* タイトルは記事ページと同じフォント(Zen Kaku Gothic New)にする */}
-                <span className="flex-1 min-w-0 truncate font-article-title">{post.title}</span>
+                <span className="min-w-0 flex-1 truncate font-article-title">{post.title}</span>
                 <span className="shrink-0 text-sm text-muted-foreground">{post.authorName}</span>
                 <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                   {isDayMode ? formatTime(post.createdAt) : formatDate(post.createdAt)}

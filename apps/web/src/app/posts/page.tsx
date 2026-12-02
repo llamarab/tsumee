@@ -32,9 +32,7 @@ export default async function MyPostsPage({
     <PageContainer size="list" className="mt-20">
       <h1 className="text-xl/snug">投稿一覧</h1>
       {/* グループページの説明の行と高さをそろえ、下の一覧の位置を合わせる */}
-      <p className="h-[1lh] truncate text-sm text-muted-foreground">
-        自分が書いた記事
-      </p>
+      <p className="h-[1lh] truncate text-sm text-muted-foreground">自分が書いた記事</p>
 
       <PostList view={user.postListView} period={result.period} posts={result.posts} />
     </PageContainer>

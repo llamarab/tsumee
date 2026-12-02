@@ -86,9 +86,7 @@ export default function ConfirmDialog({
         >
           <AlertDialogHeader>
             <AlertDialogTitle>{title}</AlertDialogTitle>
-            {description && (
-              <AlertDialogDescription>{description}</AlertDialogDescription>
-            )}
+            {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
           </AlertDialogHeader>
           {children}
           {error && (
@@ -107,13 +105,7 @@ export default function ConfirmDialog({
 }
 
 // useFormStatus は <form> の内側のコンポーネントでしか使えないため分けている
-function SubmitButton({
-  label,
-  variant,
-}: {
-  label: string;
-  variant: "destructive" | "default";
-}) {
+function SubmitButton({ label, variant }: { label: string; variant: "destructive" | "default" }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" variant={variant} disabled={pending}>

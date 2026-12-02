@@ -5,11 +5,7 @@ import { parseParam, groupIdParam } from "@noname/shared/validation";
 import EditGroupForm from "./EditGroupForm";
 import DeleteGroupForm from "./DeleteGroupForm";
 
-export default async function EditGroupPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function EditGroupPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");

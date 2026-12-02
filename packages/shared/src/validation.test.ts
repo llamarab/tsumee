@@ -54,32 +54,38 @@ describe("signupSchema(アカウント登録)", () => {
   });
 
   it("ユーザー名が空(空白だけ)ならエラー", () => {
-    expect(errorOf(signupSchema, { ...valid, username: "   " })).toBe("ユーザー名を入力してください");
+    expect(errorOf(signupSchema, { ...valid, username: "   " })).toBe(
+      "ユーザー名を入力してください",
+    );
   });
 
   it(`ユーザー名は${LIMITS.username}文字まで`, () => {
-    expect(errorOf(signupSchema, { ...valid, username: "a".repeat(LIMITS.username) })).toBeUndefined();
+    expect(
+      errorOf(signupSchema, { ...valid, username: "a".repeat(LIMITS.username) }),
+    ).toBeUndefined();
     expect(errorOf(signupSchema, { ...valid, username: "a".repeat(LIMITS.username + 1) })).toBe(
-      `ユーザー名は${LIMITS.username}文字以内で入力してください`
+      `ユーザー名は${LIMITS.username}文字以内で入力してください`,
     );
   });
 
   it("絵文字は1文字と数える", () => {
-    expect(errorOf(signupSchema, { ...valid, username: "😀".repeat(LIMITS.username) })).toBeUndefined();
+    expect(
+      errorOf(signupSchema, { ...valid, username: "😀".repeat(LIMITS.username) }),
+    ).toBeUndefined();
   });
 
   it("メールアドレスの形式が違えばエラー", () => {
     expect(errorOf(signupSchema, { ...valid, email: "taro" })).toBe(
-      "メールアドレスの形式が正しくありません"
+      "メールアドレスの形式が正しくありません",
     );
   });
 
   it(`パスワードは${LIMITS.passwordMin}〜${LIMITS.passwordMax}文字`, () => {
     expect(errorOf(signupSchema, { ...valid, password: "a".repeat(LIMITS.passwordMin - 1) })).toBe(
-      `パスワードは${LIMITS.passwordMin}文字以上にしてください`
+      `パスワードは${LIMITS.passwordMin}文字以上にしてください`,
     );
     expect(errorOf(signupSchema, { ...valid, password: "a".repeat(LIMITS.passwordMax + 1) })).toBe(
-      `パスワードは${LIMITS.passwordMax}文字以内にしてください`
+      `パスワードは${LIMITS.passwordMax}文字以内にしてください`,
     );
   });
 
@@ -92,10 +98,10 @@ describe("loginSchema(ログイン)", () => {
   it("形式や長さは見せず、空かどうかだけ確認する", () => {
     expect(errorOf(loginSchema, { email: "taro", password: "a" })).toBeUndefined();
     expect(errorOf(loginSchema, { email: " ", password: "a" })).toBe(
-      "メールアドレスとパスワードを入力してください"
+      "メールアドレスとパスワードを入力してください",
     );
     expect(errorOf(loginSchema, { email: "taro@example.com", password: "" })).toBe(
-      "メールアドレスとパスワードを入力してください"
+      "メールアドレスとパスワードを入力してください",
     );
   });
 });
@@ -109,24 +115,29 @@ describe("グループの作成・変更", () => {
   });
 
   it(`グループ名は${LIMITS.groupName}文字まで、説明は${LIMITS.groupDescription}文字まで`, () => {
-    expect(errorOf(createGroupSchema, { name: "a".repeat(LIMITS.groupName + 1), description: "" })).toBe(
-      `グループ名は${LIMITS.groupName}文字以内で入力してください`
-    );
     expect(
-      errorOf(createGroupSchema, { name: "家族", description: "a".repeat(LIMITS.groupDescription + 1) })
+      errorOf(createGroupSchema, { name: "a".repeat(LIMITS.groupName + 1), description: "" }),
+    ).toBe(`グループ名は${LIMITS.groupName}文字以内で入力してください`);
+    expect(
+      errorOf(createGroupSchema, {
+        name: "家族",
+        description: "a".repeat(LIMITS.groupDescription + 1),
+      }),
     ).toBe(`グループの説明は${LIMITS.groupDescription}文字以内で入力してください`);
   });
 
   it("変更では groupId を数値にする", () => {
-    expect(updateGroupSchema.parse({ groupId: "3", name: "家族", description: "" }).groupId).toBe(3);
+    expect(updateGroupSchema.parse({ groupId: "3", name: "家族", description: "" }).groupId).toBe(
+      3,
+    );
   });
 });
 
 describe("投稿の作成・編集・公開範囲", () => {
   it("投稿先の ID を数値にして、重複を1つにまとめる", () => {
-    expect(createPostSchema.parse({ title: "t", body: "b", groupIds: ["1", "2", "1"] }).groupIds).toEqual([
-      1, 2,
-    ]);
+    expect(
+      createPostSchema.parse({ title: "t", body: "b", groupIds: ["1", "2", "1"] }).groupIds,
+    ).toEqual([1, 2]);
   });
 
   it("投稿先は0個でもよい(非公開の投稿)", () => {
@@ -135,21 +146,29 @@ describe("投稿の作成・編集・公開範囲", () => {
 
   it("タイトル・本文が空ならエラー", () => {
     expect(errorOf(createPostSchema, { title: " ", body: "b", groupIds: [] })).toBe(
-      "タイトルを入力してください"
+      "タイトルを入力してください",
     );
-    expect(errorOf(createPostSchema, { title: "t", body: "", groupIds: [] })).toBe("本文を入力してください");
+    expect(errorOf(createPostSchema, { title: "t", body: "", groupIds: [] })).toBe(
+      "本文を入力してください",
+    );
   });
 
   it(`本文は${LIMITS.postBody}文字まで`, () => {
-    expect(errorOf(createPostSchema, { title: "t", body: "a".repeat(LIMITS.postBody + 1), groupIds: [] })).toBe(
-      `本文は${LIMITS.postBody}文字以内で入力してください`
-    );
+    expect(
+      errorOf(createPostSchema, {
+        title: "t",
+        body: "a".repeat(LIMITS.postBody + 1),
+        groupIds: [],
+      }),
+    ).toBe(`本文は${LIMITS.postBody}文字以内で入力してください`);
   });
 
   it("uuid の形式が違えばエラー", () => {
-    expect(errorOf(updatePostSchema, { uuid: "xxx", title: "t", body: "b" })).toBe("入力内容が正しくありません");
+    expect(errorOf(updatePostSchema, { uuid: "xxx", title: "t", body: "b" })).toBe(
+      "入力内容が正しくありません",
+    );
     expect(errorOf(updateVisibilitySchema, { uuid: UUID, groupIds: ["abc"] })).toBe(
-      "入力内容が正しくありません"
+      "入力内容が正しくありません",
     );
   });
 });
@@ -165,7 +184,7 @@ describe("parseOrThrow(ボタン操作)", () => {
     "groupId=%s は「不正な操作です」で止める",
     (groupId) => {
       expect(() => parseOrThrow(groupIdSchema, { groupId })).toThrow("不正な操作です");
-    }
+    },
   );
 
   it("ユーザー ID は BigInt にする", () => {
@@ -177,8 +196,12 @@ describe("parseOrThrow(ボタン操作)", () => {
   });
 
   it("権限は admin か member だけ", () => {
-    expect(parseOrThrow(setAdminRoleSchema, { groupId: "3", userId: "12", role: "member" }).role).toBe("member");
-    expect(() => parseOrThrow(setAdminRoleSchema, { groupId: "3", userId: "12", role: "owner" })).toThrow();
+    expect(
+      parseOrThrow(setAdminRoleSchema, { groupId: "3", userId: "12", role: "member" }).role,
+    ).toBe("member");
+    expect(() =>
+      parseOrThrow(setAdminRoleSchema, { groupId: "3", userId: "12", role: "owner" }),
+    ).toThrow();
   });
 
   it("招待リンクの引数は正の整数だけ(文字列の数字も弾く)", () => {
@@ -189,11 +212,15 @@ describe("parseOrThrow(ボタン操作)", () => {
   });
 
   it("グループ削除の確認名は trim し、無ければ空文字にする。長さでは弾かない", () => {
-    expect(parseOrThrow(deleteGroupSchema, { groupId: "3", confirmName: " 家族 " }).confirmName).toBe("家族");
-    expect(parseOrThrow(deleteGroupSchema, { groupId: "3", confirmName: undefined }).confirmName).toBe("");
-    expect(parseOrThrow(deleteGroupSchema, { groupId: "3", confirmName: "a".repeat(100) }).confirmName).toHaveLength(
-      100
-    );
+    expect(
+      parseOrThrow(deleteGroupSchema, { groupId: "3", confirmName: " 家族 " }).confirmName,
+    ).toBe("家族");
+    expect(
+      parseOrThrow(deleteGroupSchema, { groupId: "3", confirmName: undefined }).confirmName,
+    ).toBe("");
+    expect(
+      parseOrThrow(deleteGroupSchema, { groupId: "3", confirmName: "a".repeat(100) }).confirmName,
+    ).toHaveLength(100);
   });
 
   it("投稿の uuid の形式をチェックする", () => {
@@ -202,15 +229,21 @@ describe("parseOrThrow(ボタン操作)", () => {
   });
 
   it("外すグループは重複をまとめる。0個は通して actions 側で案内する", () => {
-    expect(parseOrThrow(removePostFromGroupsSchema, { uuid: UUID, groupIds: ["1", "1", "2"] }).groupIds).toEqual([
-      1, 2,
-    ]);
-    expect(parseOrThrow(removePostFromGroupsSchema, { uuid: UUID, groupIds: [] }).groupIds).toEqual([]);
-    expect(() => parseOrThrow(removePostFromGroupsSchema, { uuid: UUID, groupIds: ["abc"] })).toThrow();
+    expect(
+      parseOrThrow(removePostFromGroupsSchema, { uuid: UUID, groupIds: ["1", "1", "2"] }).groupIds,
+    ).toEqual([1, 2]);
+    expect(parseOrThrow(removePostFromGroupsSchema, { uuid: UUID, groupIds: [] }).groupIds).toEqual(
+      [],
+    );
+    expect(() =>
+      parseOrThrow(removePostFromGroupsSchema, { uuid: UUID, groupIds: ["abc"] }),
+    ).toThrow();
   });
 
   it("招待コードは16文字の 0-9a-f だけ", () => {
-    expect(parseOrThrow(joinGroupSchema, { code: "0123456789abcdef" }).code).toBe("0123456789abcdef");
+    expect(parseOrThrow(joinGroupSchema, { code: "0123456789abcdef" }).code).toBe(
+      "0123456789abcdef",
+    );
     expect(() => parseOrThrow(joinGroupSchema, { code: "0123456789ABCDEF" })).toThrow();
     expect(() => parseOrThrow(joinGroupSchema, { code: "abc" })).toThrow();
   });
@@ -224,7 +257,9 @@ describe("parseOrThrow(ボタン操作)", () => {
 describe("updateSettingsSchema(設定の変更)", () => {
   it("変える項目だけを送れる", () => {
     expect(updateSettingsSchema.parse({ postListView: "card" })).toEqual({ postListView: "card" });
-    expect(updateSettingsSchema.parse({ confirmPrivatePost: false })).toEqual({ confirmPrivatePost: false });
+    expect(updateSettingsSchema.parse({ confirmPrivatePost: false })).toEqual({
+      confirmPrivatePost: false,
+    });
   });
 
   it("何も送らない・決まった値以外はエラー", () => {

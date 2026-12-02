@@ -18,10 +18,10 @@ export function GroupToggleCheckbox({
     // 選んだときは背景を一段濃くして細い線で囲む(太字にすると幅が変わって隣が動くので、太さは変えない)
     <label
       className={[
-        "relative inline-flex h-8 items-center rounded-md px-3 text-sm cursor-pointer select-none transition-colors",
-        "bg-card text-muted-foreground ring-1 ring-inset ring-border hover:bg-accent dark:bg-muted/40",
+        "relative inline-flex h-8 cursor-pointer items-center rounded-md px-3 text-sm transition-colors select-none",
+        "bg-card text-muted-foreground ring-1 ring-border ring-inset hover:bg-accent dark:bg-muted/40",
         "has-[[data-state=checked]]:bg-foreground/10 has-[[data-state=checked]]:text-foreground",
-        "has-[[data-state=checked]]:ring-1 has-[[data-state=checked]]:ring-inset has-[[data-state=checked]]:ring-foreground/25",
+        "has-[[data-state=checked]]:ring-1 has-[[data-state=checked]]:ring-foreground/25 has-[[data-state=checked]]:ring-inset",
         // キーボードで選んでいるときは、ほかのボタンと同じ枠を出す
         "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30",
       ].join(" ")}

@@ -7,11 +7,7 @@ import { Button } from "@/components/ui/button";
 import PageContainer from "@/components/PageContainer";
 import { withNext } from "@/lib/nextPath";
 
-export default async function JoinPage({
-  params,
-}: {
-  params: Promise<{ code: string }>;
-}) {
+export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   // 招待コードの形がおかしければ、DB に問い合わせずに「見つかりません」にする
   if (parseParam(inviteCodeParam, code) === null) {

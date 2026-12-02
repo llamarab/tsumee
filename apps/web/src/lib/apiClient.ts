@@ -29,7 +29,12 @@ export async function apiGet<T>(path: string): Promise<T> {
 async function errorMessage(res: Response): Promise<string> {
   try {
     const data: unknown = await res.json();
-    if (typeof data === "object" && data !== null && "error" in data && typeof data.error === "string") {
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "error" in data &&
+      typeof data.error === "string"
+    ) {
       return data.error;
     }
   } catch {

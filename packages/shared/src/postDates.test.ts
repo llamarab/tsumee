@@ -16,12 +16,17 @@ describe("parseDateKey(URL の ?date=)", () => {
     expect(parseDateKey("2028-02-29")).toBe("2028-02-29"); // うるう年
   });
 
-  it.each([["2026-02-31"], ["2026-13-01"], ["2026-2-1"], ["all"], [""], [undefined], [["2026-11-28"]]])(
-    "%s は null",
-    (value) => {
-      expect(parseDateKey(value)).toBeNull();
-    }
-  );
+  it.each([
+    ["2026-02-31"],
+    ["2026-13-01"],
+    ["2026-2-1"],
+    ["all"],
+    [""],
+    [undefined],
+    [["2026-11-28"]],
+  ])("%s は null", (value) => {
+    expect(parseDateKey(value)).toBeNull();
+  });
 });
 
 describe("parseMonthKey(URL の ?month=)", () => {
@@ -29,9 +34,12 @@ describe("parseMonthKey(URL の ?month=)", () => {
     expect(parseMonthKey("2026-11")).toBe("2026-11");
   });
 
-  it.each([["2026-00"], ["2026-13"], ["2026-1"], ["2026-11-28"], [undefined]])("%s は null", (value) => {
-    expect(parseMonthKey(value)).toBeNull();
-  });
+  it.each([["2026-00"], ["2026-13"], ["2026-1"], ["2026-11-28"], [undefined]])(
+    "%s は null",
+    (value) => {
+      expect(parseMonthKey(value)).toBeNull();
+    },
+  );
 });
 
 describe("月の計算", () => {
