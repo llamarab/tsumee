@@ -159,15 +159,66 @@ useEffect(() => {
 | React Query | **サーバーのデータ**(本物は DB にある) | 記事一覧、グループ |
 | Zustand | **ブラウザだけの状態** | 下書き、タイマー |
 
+---
+
+## 追記(2026-12-02): メリットとデメリット
+
+### メリット
+
+| メリット | 内容 |
+|---|---|
+| 必要なときだけ取る | `enabled` で「開いたときだけ」などを指定できる。使わない人の分は通信しない |
+| キャッシュ | `staleTime` の間は取り直さずにすぐ表示。同じ `queryKey` を使う場所が増えても通信は1回 |
+| 読み込み中・エラーの状態 | `isPending` / `isError` / `refetch` がもらえる。Skeleton や「もう一度」が数行で書ける |
+| 更新後の取り直し | `invalidateQueries` の1行で、その部分だけ新しくなる |
+| 自動の再試行・再取得 | 失敗時の再試行、タブに戻ったときや一定時間ごとの取り直し |
+| 部分だけ更新できる | SSR はページを丸ごと作り直す(`revalidatePath`)。React Query は変わった部分だけ |
+| Devtools | キャッシュの中身といつ取ったかが画面で見える |
+
+### デメリット
+
+| デメリット | 内容 |
+|---|---|
+| 最初の表示が遅れる | 開いてから取りに行くので、Skeleton が一瞬出る。SSR なら最初から中身がある |
+| 仕組みが二重になる | SSR(`revalidatePath`)と React Query(`invalidateQueries`)の両方で更新する。片方を忘れると表示がずれる |
+| JavaScript が増える | ブラウザが読み込むファイルが大きくなる |
+| キャッシュの扱いが難しい | `staleTime` の間は、ほかの人の変更がすぐには見えない |
+| 通信が1回増える | Noname では中継口([bff.md](../2026-12-02/bff.md))を経由するため |
+
+→ **全部を React Query にしない**。開いたときだけ必要なデータ、頻繁に変わるデータにだけ使う。SSR との使い分けは [ssr-csr.md](../2026-12-02/ssr-csr.md)。
+
 ## Noname では？
 
-**今の作りなら要らない**。Server Components でデータを取り、Next.js の仕組みがサーバー側で同じ役割をしている。
+**2026-12-02 に、メンバー一覧のダイアログにだけ入れた**。ほかのページは SSR(Server Components)のまま。
 
-| やりたいこと | React Query | 今の Noname(Next.js) |
+### メンバー一覧を選んだ理由
+
+- 開いたときだけ必要なデータ(前は開かない人の分までサーバーで組み立てていた)
+- 除名・管理者の切り替えのあと、ダイアログを開いたまま一覧だけ更新したい
+- SEO にも最初の表示にも関係ない(Skeleton が一瞬出ても困らない)
+- 範囲が小さく、ほかのページに影響しない
+
+### 作ったもの
+
+| ファイル | 役割 |
+|---|---|
+| `components/QueryProvider.tsx` | `QueryClient` を作り、`layout.tsx` でアプリ全体を包む。`staleTime` 30秒、再試行1回 |
+| `app/api/[...path]/route.ts` | 中継口(BFF)。GET だけを API に転送([bff.md](../2026-12-02/bff.md)) |
+| `lib/apiClient.ts` | ブラウザ用の `apiGet()`。axios ではなく fetch を薄く包んだ。失敗したら例外を投げる |
+| `groups/[id]/useGroupMembers.ts` | カスタムフック。`useGroupMembers`(`useQuery`、開いたときだけ)と `useMemberAction`(サーバーアクションを `useMutation` で包み、成功したら `invalidateQueries`) |
+| `groups/[id]/MembersDialog.tsx` | 取得中は Skeleton([skeleton.md](../2026-12-02/skeleton.md))、失敗したら「もう一度読み込む」 |
+
+### 前に「要らない」と書いた理由(今も、ほかのページには当てはまる)
+
+| やりたいこと | React Query | Next.js(SSR) |
 |---|---|---|
-| データを取る | `useQuery` | Server Component で `await prisma...` |
+| データを取る | `useQuery` | Server Component で `await` |
 | データを変える | `useMutation` | サーバーアクション |
 | 変えた後に更新 | `invalidateQueries` | `revalidatePath` |
-| 戻ったときすぐ表示 | キャッシュ | Router Cache(一度開いたページを少しの間覚えておく) |
+| 戻ったときすぐ表示 | キャッシュ | Router Cache |
 
-活きる場面: ブラウザ側で頻繁に動くデータ(数秒ごとの更新、無限スクロール)、Next.js を使わない React アプリやスマホアプリ、外部 API をブラウザから直接たくさん呼ぶとき。
+### 今後の候補
+
+- 検索(Debounce と組み合わせる)
+- 新着のお知らせ・コメント(一定時間ごとに取り直す)
+- 投稿一覧の無限スクロール(`useInfiniteQuery`)
