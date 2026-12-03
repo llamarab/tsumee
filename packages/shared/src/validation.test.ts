@@ -15,6 +15,7 @@ import {
   parseOrThrow,
   parseParam,
   postFieldsSchema,
+  postSearchQuerySchema,
   postListViewSchema,
   postUuidParam,
   postUuidSchema,
@@ -229,6 +230,22 @@ describe("postFieldsSchema(投稿のタイトルと本文。ブラウザでの�
 
   it("投稿先(groupIds)が無くても通る", () => {
     expect(errorOf(postFieldsSchema, { title: "日記", body: "本文" })).toBeUndefined();
+  });
+});
+
+describe("postSearchQuerySchema(投稿の検索キーワード)", () => {
+  it("前後の空白を除く", () => {
+    expect(postSearchQuerySchema.parse("  日記 ")).toBe("日記");
+  });
+
+  it("空でも通る(検索しない)", () => {
+    expect(postSearchQuerySchema.parse("   ")).toBe("");
+  });
+
+  it("101文字以上ならエラー", () => {
+    expect(errorOf(postSearchQuerySchema, "あ".repeat(101))).toBe(
+      "検索キーワードは100文字以内で入力してください",
+    );
   });
 });
 

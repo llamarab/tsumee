@@ -151,6 +151,12 @@ export const removePostFromGroupsSchema = z.object({
 
 export const joinGroupSchema = z.object({ code: inviteCode });
 
+// 投稿の検索キーワード(?q=)。前後の空白を除く。空なら検索しない
+export const postSearchQuerySchema = z
+  .string(INVALID)
+  .trim()
+  .max(LIMITS.searchQuery, `検索キーワードは${LIMITS.searchQuery}文字以内で入力してください`);
+
 export const postListViewSchema = z.enum(["list", "card"], INVALID);
 
 // ユーザーの設定の変更(変える項目だけを送る)

@@ -10,11 +10,13 @@ import { useEffect, useMemo, useRef } from "react";
 //   save.cancel();  // 待っている分を取り消す
 //   save.flush();   // 待っている分を今すぐ実行する
 //
-// 画面を離れるとき(コンポーネントが消えるとき・タブを閉じるとき)は、待っている分を実行してから終わる
+// 画面を離れるとき(コンポーネントが消えるとき・タブを閉じるとき)は、待っている分を実行してから終わる。
+// 検索のように、離れたあとに実行されると困るものは { onLeave: "cancel" } で取り消す
 
 export function useDebouncedCallback<Args extends unknown[]>(
   callback: (...args: Args) => void,
   delay: number,
+  { onLeave = "flush" }: { onLeave?: "flush" | "cancel" } = {},
 ) {
   // いつも最新の callback を呼ぶ(呼ぶ側が毎回新しい関数を渡してもよいように)
   const callbackRef = useRef(callback);
@@ -48,14 +50,16 @@ export function useDebouncedCallback<Args extends unknown[]>(
     return { run, cancel, flush };
   }, [delay]);
 
-  // 画面を離れるときは、待っている分を実行してから終わる(打った最後の文字が消えないように)
+  // 画面を離れるときは、待っている分を実行してから終わる(打った最後の文字が消えないように)。
+  // onLeave: "cancel" のときは、実行せずに取り消す
   useEffect(() => {
-    window.addEventListener("pagehide", debounced.flush);
+    const leave = onLeave === "cancel" ? debounced.cancel : debounced.flush;
+    window.addEventListener("pagehide", leave);
     return () => {
-      window.removeEventListener("pagehide", debounced.flush);
-      debounced.flush();
+      window.removeEventListener("pagehide", leave);
+      leave();
     };
-  }, [debounced]);
+  }, [debounced, onLeave]);
 
   return debounced;
 }

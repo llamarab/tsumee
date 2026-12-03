@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 import { FLASH_COOKIE_NAME, flashCookieOptions } from "@/lib/flashMessages";
 
-const PUBLIC_PATHS = ["/login", "/signup"];
+// ログインしなくても開けるページ(LP・ログイン・新規登録と、検索エンジン向けの robots.txt)
+const PUBLIC_PATHS = ["/", "/login", "/signup", "/robots.txt"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -20,17 +21,12 @@ export function proxy(request: NextRequest) {
     }
 
     // 開こうとしていたページを ?next= に入れておき、ログイン後にそこへ戻す
-    // (トップページ "/" はログイン後の既定の行き先と同じなので付けない)
     const loginUrl = new URL("/login", request.url);
-    if (pathname !== "/") {
-      loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
-    }
+    loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
     const response = NextResponse.redirect(loginUrl);
     // ログインが必要なページを開こうとしたときは、ログインページで「ログインしてください」と出す
-    // (トップページ "/" はふつうの入口なので出さない)
-    if (pathname !== "/") {
-      response.cookies.set(FLASH_COOKIE_NAME, "login-required", flashCookieOptions);
-    }
+    // (トップページ "/" は LP としてログインなしで開けるので、ここには来ない)
+    response.cookies.set(FLASH_COOKIE_NAME, "login-required", flashCookieOptions);
     return response;
   }
 

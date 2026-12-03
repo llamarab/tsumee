@@ -12,4 +12,6 @@ export const LIMITS = {
   postTitle: 255, // DB は VarChar(255)
   // DB の Text は 65,535 バイトまで。日本語や絵文字は1文字最大4バイトなので、余裕を持たせる
   postBody: 10000,
+  // 投稿の検索キーワード
+  searchQuery: 100,
 } as const;

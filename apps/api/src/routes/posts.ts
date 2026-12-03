@@ -4,6 +4,7 @@ import { prisma } from "@noname/db";
 import {
   createPostSchema,
   firstError,
+  postSearchQuerySchema,
   postUuidParam,
   removePostFromGroupsSchema,
   updatePostSchema,
@@ -12,6 +13,7 @@ import {
 import { requireLogin, type AuthEnv } from "../auth";
 import { readJson } from "../http";
 import { canViewPost, getAdminGroupsForPost, isMemberOfAll } from "../permissions";
+import { escapeLikePattern } from "../like";
 import { listPosts } from "../postList";
 
 // 投稿の API(すべてログインが必要)
@@ -21,15 +23,28 @@ posts.use("*", requireLogin);
 const NOT_MEMBER_OF_SELECTED = "選択したグループの中に、参加していないグループが含まれています";
 const INVALID_OPERATION = "不正な操作です";
 
-// 自分の投稿の一覧(?author=me のみ対応。?date= / ?month= で期間を絞る)
+// 自分の投稿の一覧(?author=me のみ対応。?date= / ?month= で期間を絞る)。
+// ?q= があれば、タイトルか本文にその言葉が含まれる投稿だけにする
 posts.get("/", async (c) => {
   if (c.req.query("author") !== "me") {
     return c.json({ error: "author=me を指定してください" }, 400);
   }
+  const parsedQuery = postSearchQuerySchema.safeParse(c.req.query("q") ?? "");
+  if (!parsedQuery.success) {
+    return c.json({ error: firstError(parsedQuery.error) }, 400);
+  }
+  // % や _ を、何にでも一致する記号ではなく、ただの文字として探す
+  const q = escapeLikePattern(parsedQuery.data);
   const user = c.get("user");
   return c.json(
     await listPosts(
-      { authorId: user.id },
+      q
+        ? {
+            authorId: user.id,
+            // contains は LIKE '%q%' になる。大文字・小文字は DB の照合順序(utf8mb4 の _ci)で区別しない
+            OR: [{ title: { contains: q } }, { body: { contains: q } }],
+          }
+        : { authorId: user.id },
       { date: c.req.query("date"), month: c.req.query("month") },
     ),
   );

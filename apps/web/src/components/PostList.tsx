@@ -1,4 +1,5 @@
 import { periodHref, type PostPeriod } from "@/lib/postDates";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
@@ -35,11 +36,14 @@ export default function PostList({
   posts,
   view,
   period,
+  search,
 }: {
   posts: PostItem[];
   view: View;
   /** 表示のしかたと、切り替えのリンク(loadPostPeriod で作る) */
   period: PostPeriod;
+  /** 検索欄と、検索中のキーワード(投稿一覧ページだけ。左端に検索欄を置く) */
+  search?: { box: ReactNode; query: string };
 }) {
   const { mode, nav, hrefs } = period;
   // 記事へのリンクに今の一覧の URL を付けておき、記事を削除したらここへ戻す
@@ -60,7 +64,7 @@ export default function PostList({
         左右の列を同じ幅にしている)。すべてのときは真ん中を空けておく
       */}
       <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <div />
+        <div>{search?.box}</div>
         <div>{nav && <PostPeriodNav {...nav} />}</div>
         <div className="flex justify-end gap-1">
           {/*
@@ -84,11 +88,13 @@ export default function PostList({
       {posts.length === 0 ? (
         // 投稿が無いときの文言は、上の日付と同じく真ん中にそろえる
         <p className="py-8 text-center text-sm text-muted-foreground">
-          {mode === "day"
-            ? "この日の投稿はありません"
-            : mode === "month"
-              ? "この月の投稿はありません"
-              : "まだ投稿がありません"}
+          {search?.query
+            ? `「${search.query}」に一致する投稿はありません`
+            : mode === "day"
+              ? "この日の投稿はありません"
+              : mode === "month"
+                ? "この月の投稿はありません"
+                : "まだ投稿がありません"}
         </p>
       ) : view === "card" ? (
         <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
