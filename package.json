@@ -15,12 +15,15 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "db:generate": "node scripts/with-env.mjs npm run generate -w @noname/db",
     "db:migrate": "node scripts/with-env.mjs npm run migrate:dev -w @noname/db",
     "db:local:migrate": "node scripts/with-env.mjs --local npm run migrate:deploy -w @noname/db",
     "db:local:sync": "node scripts/with-env.mjs --local node scripts/sync-pi-to-local.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20",
     "concurrently": "^10.0.7",
     "prettier": "^3.10.1",
