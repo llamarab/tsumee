@@ -1,7 +1,20 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type BaseSyntheticEvent,
+} from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type * as z from "zod";
 import { toast } from "sonner";
+import { postFieldsSchema } from "@noname/shared/validation";
+import { LIMITS } from "@noname/shared/limits";
+import { cn } from "cn";
 import { createPost, type CreatePostState } from "@/lib/postActions";
 import { disablePrivatePostConfirm } from "@/lib/userSettingsActions";
 import { Button } from "@/components/ui/button";
@@ -9,11 +22,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import FieldError from "@/components/FieldError";
 import GroupPicker from "@/components/GroupPicker";
 import { useIsClient, useLocalStorage } from "@/hooks/useLocalStorage";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
-import { LIMITS } from "@noname/shared/limits";
-import { cn } from "cn";
 import {
   articleBodyText,
   articleTitleField,
@@ -32,6 +44,9 @@ import {
 
 const initialState: CreatePostState = { message: "" };
 
+type FormInput = z.input<typeof postFieldsSchema>;
+type FormOutput = z.output<typeof postFieldsSchema>;
+
 /** 書きかけの下書き(localStorage に保存する) */
 type Draft = { title: string; body: string };
 const emptyDraft: Draft = { title: "", body: "" };
@@ -49,13 +64,31 @@ export default function HomePostForm({
   /** 投稿先を選ばずに投稿するとき、確認ダイアログを出すか(アカウントの設定) */
   confirmPrivatePost: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(createPost, initialState);
-  const values = state.values;
+  // サーバーアクション(投稿)の結果。サーバーでしか分からないエラーが入る
+  const [state, formAction] = useActionState(createPost, initialState);
+  const [pending, startTransition] = useTransition();
 
-  const formRef = useRef<HTMLFormElement>(null);
-  // 確認ダイアログで「投稿する」を押したあとの送信では、もう一度ダイアログを出さない
-  const skipConfirmRef = useRef(false);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  // 入力チェックはブラウザで先に行う(React Hook Form + zod。ルールと文はサーバーと同じ)。
+  // React Hook Form で送るとフォームが空に戻らないので、サーバーでエラーになっても書いた内容が残る
+  const {
+    register,
+    handleSubmit,
+    clearErrors,
+    reset,
+    subscribe,
+    formState: { errors },
+  } = useForm<FormInput, unknown, FormOutput>({
+    resolver: zodResolver(postFieldsSchema),
+    // チェックしてエラーを出すのは、ボタンを押したときだけ(入力中や欄を離れたときはチェックしない)。
+    // 出たエラーは、その欄に入力したら消す(下の register の onChange)
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
+    defaultValues: emptyDraft,
+  });
+
+  // 投稿先を選ばずに投稿しようとしたときの確認ダイアログ。
+  // 送る中身を取っておき(「非公開で投稿する」で送る)、中身があるあいだダイアログを開く
+  const [pendingFormData, setPendingFormData] = useState<FormData | null>(null);
   const [dontShowAgain, setDontShowAgain] = useState(false);
   // 「次回から表示しない」を選んだら、ページを読み直さなくてもすぐに出なくなるようにする
   const [shouldConfirm, setShouldConfirm] = useState(confirmPrivatePost);
@@ -75,18 +108,29 @@ export default function HomePostForm({
       setDraft(next);
     }
   }, DRAFT_SAVE_DELAY);
-  // 最初の HTML(サーバー)では localStorage を読めないので、ブラウザに来てから下書きを入れ直す
+  // 最初の HTML(サーバー)では localStorage を読めないので、ブラウザに来てから下書きを入れる
   const isClient = useIsClient();
 
-  // 下書きを戻したことを、最初に1回だけトーストで知らせる
-  const restoreNotifiedRef = useRef(false);
+  // ブラウザに来たら1回だけ、保存してある下書きを入力欄に入れて、トーストで知らせる
+  const restoredRef = useRef(false);
   useEffect(() => {
-    if (!isClient || restoreNotifiedRef.current) return;
-    restoreNotifiedRef.current = true;
+    if (!isClient || restoredRef.current) return;
+    restoredRef.current = true;
     if (draft.title !== "" || draft.body !== "") {
+      reset(draft);
       toast.info("下書きを復元しました", { id: "post-draft-restored" });
     }
-  }, [isClient, draft]);
+  }, [isClient, draft, reset]);
+
+  // 入力が変わるたびに、下書きの保存を予約する
+  useEffect(() => {
+    return subscribe({
+      formState: { values: true },
+      callback: ({ values }) => {
+        saveDraft.run({ title: values.title ?? "", body: values.body ?? "" });
+      },
+    });
+  }, [subscribe, saveDraft]);
 
   // 投稿に失敗して戻ってきたときは、送る前に消した下書きを保存し直す
   useEffect(() => {
@@ -95,30 +139,29 @@ export default function HomePostForm({
     }
   }, [state.values, setDraft]);
 
-  // 入力のたびに呼ばれる(フォームの中の入力欄の変更は、フォームの onChange にまとめて届く)
-  function handleChange() {
-    const form = formRef.current;
-    if (!form) return;
-    const data = new FormData(form);
-    saveDraft.run({ title: String(data.get("title") ?? ""), body: String(data.get("body") ?? "") });
-  }
-
-  // グループに参加しているのに投稿先を1つも選んでいないときは、送信を止めて確認する。
-  // (参加していない人は、フォームの上に非公開になる旨を出しているので確認しない)
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    if (!skipConfirmRef.current && shouldConfirm && groups.length > 0) {
-      const selected = new FormData(e.currentTarget).getAll("groupIds");
-      if (selected.length === 0) {
-        e.preventDefault();
-        setDontShowAgain(false);
-        setIsConfirmOpen(true);
-        return;
-      }
-    }
-    // 送信する。待っている保存を取り消して、下書きを消す
-    // (失敗して戻ってきたときは、上の useEffect で保存し直す)
+  // 投稿する。待っている保存を取り消して、下書きを消す
+  // (失敗して戻ってきたときは、上の useEffect で保存し直す)
+  function send(formData: FormData) {
     saveDraft.cancel();
     removeDraft();
+    startTransition(() => formAction(formData));
+  }
+
+  // タイトル・本文のチェックが通ったときだけ呼ばれる。
+  // 投稿先(GroupPicker の hidden input)も含めて、フォームの中身をそのまま送る
+  function onValid(_values: FormOutput, e?: BaseSyntheticEvent) {
+    const form = e?.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const formData = new FormData(form);
+
+    // グループに参加しているのに投稿先を1つも選んでいないときは、送る前に確認する。
+    // (参加していない人は、フォームの上に非公開になる旨を出しているので確認しない)
+    if (shouldConfirm && groups.length > 0 && formData.getAll("groupIds").length === 0) {
+      setDontShowAgain(false);
+      setPendingFormData(formData);
+      return;
+    }
+    send(formData);
   }
 
   async function handleConfirm() {
@@ -126,28 +169,15 @@ export default function HomePostForm({
       setShouldConfirm(false);
       await disablePrivatePostConfirm();
     }
-    setIsConfirmOpen(false);
-    // requestSubmit は submit イベントをその場で起こすので、その間だけ確認を飛ばす
-    skipConfirmRef.current = true;
-    formRef.current?.requestSubmit();
-    skipConfirmRef.current = false;
+    const formData = pendingFormData;
+    setPendingFormData(null);
+    if (formData) send(formData);
   }
 
   return (
     <>
-      {/*
-        送信後、React はフォームを空に戻してしまう。エラーで戻ったときは attempt が変わるので、
-        key を変えてフォームを作り直し、送った内容(values)を初期値として入れ直す。
-        ブラウザに来たとき(isClient)にも1回だけ作り直して、localStorage の下書きを入れる
-      */}
-      <form
-        key={`${state.attempt ?? 0}-${isClient ? "client" : "server"}`}
-        ref={formRef}
-        action={formAction}
-        onSubmit={handleSubmit}
-        onChange={handleChange}
-        className="grid gap-4"
-      >
+      {/* ブラウザ標準のチェック(吹き出し)は使わず、入力欄の下に自分の文を出す(noValidate) */}
+      <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">
         {groups.length === 0 ? (
           // 参加中のグループが無いときは投稿先を選べないので、非公開になることを伝える
           <p className="m-0 text-sm text-muted-foreground">
@@ -160,7 +190,6 @@ export default function HomePostForm({
             <GroupPicker
               name="groupIds"
               groups={groups.map((g) => ({ id: String(g.id), name: g.name }))}
-              defaultSelected={values?.groupIds}
             />
           </div>
         )}
@@ -169,34 +198,36 @@ export default function HomePostForm({
           書いている途中から、投稿後に近い見え方になる。
           見出しは画面には出さず(読み上げ用に残す)、入力欄の中の薄い文字で示す
         */}
-        <div>
+        <div className="grid gap-1.5">
           <Label htmlFor="title" className="sr-only">
             タイトル
           </Label>
           <Input
             id="title"
-            name="title"
-            required
             maxLength={LIMITS.postTitle}
             placeholder="タイトル"
             className={cn(articleTitleField, articleTitleText)}
-            defaultValue={values?.title ?? draft.title}
+            aria-invalid={!!errors.title}
+            aria-describedby="title-error"
+            {...register("title", { onChange: () => clearErrors("title") })}
           />
+          <FieldError id="title-error" message={errors.title?.message} />
         </div>
-        <div>
+        <div className="grid gap-1.5">
           <Label htmlFor="body" className="sr-only">
             本文
           </Label>
           {/* 書いた分だけ縦に伸びる。何も書いていなくても、ある程度の高さは取っておく */}
           <Textarea
             id="body"
-            name="body"
-            required
             maxLength={LIMITS.postBody}
             placeholder="本文"
             className={cn(articleField, articleBodyText, "min-h-72")}
-            defaultValue={values?.body ?? draft.body}
+            aria-invalid={!!errors.body}
+            aria-describedby="body-error"
+            {...register("body", { onChange: () => clearErrors("body") })}
           />
+          <FieldError id="body-error" message={errors.body?.message} />
         </div>
         {state?.message && (
           <p className="text-sm text-destructive" aria-live="polite">
@@ -208,7 +239,12 @@ export default function HomePostForm({
         </Button>
       </form>
 
-      <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
+      <AlertDialog
+        open={pendingFormData !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingFormData(null);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>非公開で投稿しますか?</AlertDialogTitle>

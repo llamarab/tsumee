@@ -26,16 +26,17 @@ export default function SignupForm({ next }: { next: string | null }) {
   const [pending, startTransition] = useTransition();
 
   // 入力チェックはブラウザで先に行う(React Hook Form + zod)。ルールと文はサーバーと同じスキーマを使う。
-  // 入力欄から離れたときにチェックし、そのあとは入力するたびにチェックし直す(onTouched)
   const {
     register,
     handleSubmit,
-    trigger,
-    getFieldState,
+    clearErrors,
     formState: { errors },
   } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(signupFormSchema),
-    mode: "onTouched",
+    // チェックしてエラーを出すのは、ボタンを押したときだけ(入力中や欄を離れたときはチェックしない)。
+    // 出たエラーは、その欄に入力したら消す(下の register の onChange)
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
   });
 
   // チェックが全部通ったときだけ呼ばれる。確認用のパスワードはサーバーに送らない
@@ -61,7 +62,7 @@ export default function SignupForm({ next }: { next: string | null }) {
             maxLength={LIMITS.username}
             aria-invalid={!!errors.username}
             aria-describedby="username-error"
-            {...register("username")}
+            {...register("username", { onChange: () => clearErrors("username") })}
           />
           <FieldError id="username-error" message={errors.username?.message} />
         </div>
@@ -74,7 +75,7 @@ export default function SignupForm({ next }: { next: string | null }) {
             autoComplete="email"
             aria-invalid={!!errors.email}
             aria-describedby="email-error"
-            {...register("email")}
+            {...register("email", { onChange: () => clearErrors("email") })}
           />
           <FieldError id="email-error" message={errors.email?.message} />
         </div>
@@ -88,14 +89,8 @@ export default function SignupForm({ next }: { next: string | null }) {
             aria-invalid={!!errors.password}
             aria-describedby="password-error"
             {...register("password", {
-              // パスワードを直したら、確認用の欄の「一致しません」も見直す。
-              // ただし確認用の欄をまだ触っていないときは見直さない
-              // (TAB で移っただけで「確認用のパスワードを入力してください」が出ないように)
-              onChange: () => {
-                if (getFieldState("passwordConfirm").isTouched) {
-                  void trigger("passwordConfirm");
-                }
-              },
+              // パスワードを直すと一致することもあるので、確認用の「一致しません」も消す
+              onChange: () => clearErrors(["password", "passwordConfirm"]),
             })}
           />
           <FieldError id="password-error" message={errors.password?.message} />
@@ -109,7 +104,7 @@ export default function SignupForm({ next }: { next: string | null }) {
             autoComplete="new-password"
             aria-invalid={!!errors.passwordConfirm}
             aria-describedby="passwordConfirm-error"
-            {...register("passwordConfirm")}
+            {...register("passwordConfirm", { onChange: () => clearErrors("passwordConfirm") })}
           />
           <FieldError id="passwordConfirm-error" message={errors.passwordConfirm?.message} />
         </div>

@@ -28,10 +28,14 @@ export default function LoginForm({ next }: { next: string | null }) {
   const {
     register,
     handleSubmit,
+    clearErrors,
     formState: { errors },
   } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(loginSchema),
-    mode: "onTouched",
+    // チェックしてエラーを出すのは、ボタンを押したときだけ(入力中や欄を離れたときはチェックしない)。
+    // 出たエラーは、その欄に入力したら消す(下の register の onChange)
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
   });
 
   // チェックが全部通ったときだけ呼ばれる
@@ -58,7 +62,7 @@ export default function LoginForm({ next }: { next: string | null }) {
             autoComplete="email"
             aria-invalid={!!errors.email}
             aria-describedby="email-error"
-            {...register("email")}
+            {...register("email", { onChange: () => clearErrors("email") })}
           />
           <FieldError id="email-error" message={errors.email?.message} />
         </div>
@@ -70,7 +74,7 @@ export default function LoginForm({ next }: { next: string | null }) {
             autoComplete="current-password"
             aria-invalid={!!errors.password}
             aria-describedby="password-error"
-            {...register("password")}
+            {...register("password", { onChange: () => clearErrors("password") })}
           />
           <FieldError id="password-error" message={errors.password?.message} />
         </div>

@@ -14,6 +14,7 @@ import {
   memberActionSchema,
   parseOrThrow,
   parseParam,
+  postFieldsSchema,
   postListViewSchema,
   postUuidParam,
   postUuidSchema,
@@ -205,6 +206,29 @@ describe("投稿の作成・編集・公開範囲", () => {
     expect(errorOf(updateVisibilitySchema, { uuid: UUID, groupIds: ["abc"] })).toBe(
       "入力内容が正しくありません",
     );
+  });
+});
+
+describe("postFieldsSchema(投稿のタイトルと本文。ブラウザでのチェック)", () => {
+  it("タイトルと本文があれば通り、前後の空白を除く", () => {
+    expect(postFieldsSchema.parse({ title: " 日記 ", body: " 本文 " })).toEqual({
+      title: "日記",
+      body: "本文",
+    });
+  });
+
+  it("タイトルが空(空白だけ)ならエラー", () => {
+    expect(errorOf(postFieldsSchema, { title: "  ", body: "本文" })).toBe(
+      "タイトルを入力してください",
+    );
+  });
+
+  it("本文が空ならエラー", () => {
+    expect(errorOf(postFieldsSchema, { title: "日記", body: "" })).toBe("本文を入力してください");
+  });
+
+  it("投稿先(groupIds)が無くても通る", () => {
+    expect(errorOf(postFieldsSchema, { title: "日記", body: "本文" })).toBeUndefined();
   });
 });
 

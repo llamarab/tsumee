@@ -100,6 +100,9 @@ export const createPostSchema = z.object({
   groupIds: idList,
 });
 
+// 投稿のタイトルと本文だけ(ブラウザでのチェック。/home の投稿フォームと記事の編集フォームで使う)
+export const postFieldsSchema = createPostSchema.pick({ title: true, body: true });
+
 export const updatePostSchema = z.object({
   uuid: postUuid,
   title: postTitle,
