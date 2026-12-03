@@ -20,6 +20,7 @@ import {
   removePostFromGroupsSchema,
   updateSettingsSchema,
   setAdminRoleSchema,
+  signupFormSchema,
   signupSchema,
   updateGroupSchema,
   updatePostSchema,
@@ -91,6 +92,40 @@ describe("signupSchema(アカウント登録)", () => {
 
   it("項目が送られてこない(null)ならエラー", () => {
     expect(errorOf(signupSchema, { ...valid, username: null })).toBe("入力内容が正しくありません");
+  });
+});
+
+describe("signupFormSchema(アカウント登録の画面。確認用のパスワード付き)", () => {
+  const valid = {
+    username: "taro",
+    email: "taro@example.com",
+    password: "password123",
+    passwordConfirm: "password123",
+  };
+
+  it("パスワードと確認用が同じなら通る", () => {
+    expect(errorOf(signupFormSchema, valid)).toBeUndefined();
+  });
+
+  it("確認用が違うと、確認用の欄にエラーが付く", () => {
+    const result = signupFormSchema.safeParse({ ...valid, passwordConfirm: "password124" });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]).toMatchObject({
+      message: "パスワードが一致しません",
+      path: ["passwordConfirm"],
+    });
+  });
+
+  it("確認用が空ならエラー", () => {
+    expect(errorOf(signupFormSchema, { ...valid, passwordConfirm: "" })).toBe(
+      "確認用のパスワードを入力してください",
+    );
+  });
+
+  it("signupSchema のルール(メールの形式など)もそのまま使う", () => {
+    expect(errorOf(signupFormSchema, { ...valid, email: "abc" })).toBe(
+      "メールアドレスの形式が正しくありません",
+    );
   });
 });
 

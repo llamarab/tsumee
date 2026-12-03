@@ -64,6 +64,18 @@ export const signupSchema = z.object({
     .max(LIMITS.passwordMax, `パスワードは${LIMITS.passwordMax}文字以内にしてください`),
 });
 
+// アカウント登録の画面用(ブラウザでのチェック。React Hook Form で使う)。
+// signupSchema に確認用のパスワードを足し、一致しているかを確かめる。
+// 確認用のパスワードはサーバーには送らないので、API は signupSchema を使う
+export const signupFormSchema = signupSchema
+  .extend({
+    passwordConfirm: z.string(INVALID).min(1, "確認用のパスワードを入力してください"),
+  })
+  .refine((data) => data.password === data.passwordConfirm, {
+    message: "パスワードが一致しません",
+    path: ["passwordConfirm"],
+  });
+
 // ログインでは形式や長さのルールを見せない(ルールを推測されないように、必須だけ確認する)
 const LOGIN_REQUIRED = "メールアドレスとパスワードを入力してください";
 export const loginSchema = z.object({

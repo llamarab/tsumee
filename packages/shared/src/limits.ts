@@ -1,5 +1,6 @@
 // 入力の文字数の上限。サーバーのチェック(validation.ts)と、フォームの maxLength の両方で使う。
-// (フォームから validation.ts を読み込むとブラウザ側に zod まで入るので、数字だけをここに分けている)
+// (数字だけで済む所では、validation.ts(zod)を読み込まずにこちらを使う。
+//  React Hook Form でチェックするフォームは、validation.ts のスキーマをブラウザでも使っている)
 // DB のカラムの長さ(VarChar)以内にしてある
 export const LIMITS = {
   username: 20, // DB は VarChar(50)
