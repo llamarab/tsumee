@@ -5,6 +5,7 @@ import {
   createGroupSchema,
   deleteGroupSchema,
   firstError,
+  postPageSchema,
   groupIdParam,
   memberActionSchema,
   parseParam,
@@ -285,7 +286,7 @@ groups.post("/:id/invite-code", async (c) => {
   return c.json({ code: invite.code });
 });
 
-// グループの投稿一覧(?date= / ?month= で期間を絞る)。メンバーだけが見られる
+// グループの投稿一覧(?date= / ?month= で期間を絞る。?cursor= / ?limit= で続きを取る)。メンバーだけが見られる
 groups.get("/:id/posts", async (c) => {
   const user = c.get("user");
   const groupId = parseParam(groupIdParam, c.req.param("id"));
@@ -297,10 +298,19 @@ groups.get("/:id/posts", async (c) => {
   // メンバーでなければ、グループがあるかどうかも教えない
   if (!membership) return c.json(NOT_FOUND, 404);
 
+  const page = postPageSchema.safeParse({
+    cursor: c.req.query("cursor"),
+    limit: c.req.query("limit"),
+  });
+  if (!page.success) {
+    return c.json({ error: firstError(page.error) }, 400);
+  }
+
   return c.json(
     await listPosts(
       { postGroups: { some: { groupId } } },
       { date: c.req.query("date"), month: c.req.query("month") },
+      page.data,
     ),
   );
 });

@@ -1,44 +1,28 @@
-import { periodHref, type PostPeriod } from "@/lib/postDates";
+import { periodHref, type PostListItem, type PostListMore, type PostPeriod } from "@/lib/postDates";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
 import PostListViewToggle from "@/components/PostListViewToggle";
 import PostPeriodNav from "@/components/PostPeriodNav";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import PostItems from "@/components/PostItems";
 import { Button } from "@/components/ui/button";
 
 type View = "list" | "card";
-
-type PostItem = {
-  uuid: string;
-  title: string;
-  authorName: string;
-  createdAt: Date;
-};
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" });
-}
-
-// 1日ずつ表示するときは日付が全部同じなので、代わりに時刻を出す
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString("ja-JP", {
-    timeZone: "Asia/Tokyo",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 // 投稿の一覧(グループページと、自分の投稿一覧ページで使う)。表示方法(リスト/カード)はユーザーごとの設定で切り替わる。
 // period で「すべて」「日付ごと」「月ごと」の表示が決まる。日付ごと・月ごとのときは、上に日付(月)の切り替えが付く
 export default function PostList({
   posts,
+  more,
   view,
   period,
   search,
 }: {
-  posts: PostItem[];
+  /** 最初の20件 */
+  posts: PostListItem[];
+  /** 「もっと見る」で続きを読むための情報(loadPostPeriod で作る) */
+  more: PostListMore;
   view: View;
   /** 表示のしかたと、切り替えのリンク(loadPostPeriod で作る) */
   period: PostPeriod;
@@ -46,9 +30,6 @@ export default function PostList({
   search?: { box: ReactNode; query: string };
 }) {
   const { mode, nav, hrefs } = period;
-  // 記事へのリンクに今の一覧の URL を付けておき、記事を削除したらここへ戻す
-  const postHref = (uuid: string) =>
-    `/posts/${uuid}?from=${encodeURIComponent(periodHref(period))}`;
   const isDayMode = mode === "day";
   const isPeriodMode = mode !== "all";
   return (
@@ -96,55 +77,17 @@ export default function PostList({
                 ? "この月の投稿はありません"
                 : "まだ投稿がありません"}
         </p>
-      ) : view === "card" ? (
-        <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
-          {posts.map((post) => (
-            <li key={post.uuid}>
-              <Link
-                href={postHref(post.uuid)}
-                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline hover:bg-accent"
-              >
-                {/*
-                  カードの大きさをそろえるため、タイトルは2行まで(超えた分は「…」)にし、
-                  1行のタイトルでも2行分の高さを取る。フォントは記事ページのタイトルと同じにする
-                */}
-                <p
-                  className="m-0 line-clamp-2 h-[2lh] font-article-title break-words"
-                  title={post.title}
-                >
-                  {post.title}
-                </p>
-                {/* 投稿者はアイコン+名前で、カードの右下に出す */}
-                <div className="mt-3 flex items-center justify-end gap-2 text-sm text-muted-foreground">
-                  <Avatar size="sm">
-                    <AvatarFallback className="bg-avatar text-foreground">
-                      {Array.from(post.authorName)[0]}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="min-w-0 truncate">{post.authorName}</span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
       ) : (
-        <ul className="m-0 list-none border-t border-border p-0">
-          {posts.map((post) => (
-            <li key={post.uuid} className="border-b border-border">
-              <Link
-                href={postHref(post.uuid)}
-                className="flex items-baseline gap-3 px-3 py-2 text-inherit no-underline hover:bg-accent"
-              >
-                {/* タイトルは記事ページと同じフォント(Zen Kaku Gothic New)にする */}
-                <span className="min-w-0 flex-1 truncate font-article-title">{post.title}</span>
-                <span className="shrink-0 text-sm text-muted-foreground">{post.authorName}</span>
-                <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                  {isDayMode ? formatTime(post.createdAt) : formatDate(post.createdAt)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        // 中身(リスト/カード)と「もっと見る」は、ブラウザで続きを読むのでクライアントコンポーネントにしている。
+        // 期間や検索が変わったら(key が変わったら)、読んだ続きを捨てて作り直す
+        <PostItems
+          key={`${more.apiPath}|${more.nextCursor}`}
+          posts={posts}
+          more={more}
+          view={view}
+          isDayMode={isDayMode}
+          from={periodHref(period)}
+        />
       )}
     </section>
   );

@@ -157,6 +157,18 @@ export const postSearchQuerySchema = z
   .trim()
   .max(LIMITS.searchQuery, `検索キーワードは${LIMITS.searchQuery}文字以内で入力してください`);
 
+// 投稿一覧のページ分け(?cursor= / ?limit=)。
+// cursor は「この記事の続きから」の記事の uuid(無ければ最初から)。limit は1回に返す件数(1〜50、無ければ20)
+export const postPageSchema = z.object({
+  cursor: postUuid.optional(),
+  limit: z
+    .string(INVALID)
+    .regex(/^[1-9][0-9]{0,2}$/, INVALID)
+    .transform(Number)
+    .pipe(z.number().max(LIMITS.postPageMax, INVALID))
+    .default(LIMITS.postPageSize),
+});
+
 export const postListViewSchema = z.enum(["list", "card"], INVALID);
 
 // ユーザーの設定の変更(変える項目だけを送る)

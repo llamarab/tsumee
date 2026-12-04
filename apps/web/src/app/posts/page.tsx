@@ -44,6 +44,7 @@ export default async function MyPostsPage({
         view={user.postListView}
         period={result.period}
         posts={result.posts}
+        more={result.more}
         search={{ box: <PostSearchBox basePath="/posts" query={query} />, query }}
       />
     </PageContainer>

@@ -15,6 +15,7 @@ import {
   parseOrThrow,
   parseParam,
   postFieldsSchema,
+  postPageSchema,
   postSearchQuerySchema,
   postListViewSchema,
   postUuidParam,
@@ -246,6 +247,28 @@ describe("postSearchQuerySchema(投稿の検索キーワード)", () => {
     expect(errorOf(postSearchQuerySchema, "あ".repeat(101))).toBe(
       "検索キーワードは100文字以内で入力してください",
     );
+  });
+});
+
+describe("postPageSchema(投稿一覧のページ分け)", () => {
+  const uuid = "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e";
+
+  it("何も無ければ、最初から20件", () => {
+    expect(postPageSchema.parse({})).toEqual({ limit: 20 });
+  });
+
+  it("cursor と limit を受け取る(limit は数字にする)", () => {
+    expect(postPageSchema.parse({ cursor: uuid, limit: "5" })).toEqual({ cursor: uuid, limit: 5 });
+  });
+
+  it("limit が 0・51 以上・数字でなければエラー", () => {
+    for (const limit of ["0", "51", "abc", "-1", "1.5"]) {
+      expect(errorOf(postPageSchema, { limit })).toBe("入力内容が正しくありません");
+    }
+  });
+
+  it("cursor が uuid でなければエラー", () => {
+    expect(errorOf(postPageSchema, { cursor: "abc" })).toBe("入力内容が正しくありません");
   });
 });
 

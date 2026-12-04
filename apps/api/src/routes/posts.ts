@@ -4,6 +4,7 @@ import { prisma } from "@noname/db";
 import {
   createPostSchema,
   firstError,
+  postPageSchema,
   postSearchQuerySchema,
   postUuidParam,
   removePostFromGroupsSchema,
@@ -24,6 +25,7 @@ const NOT_MEMBER_OF_SELECTED = "選択したグループの中に、参加して
 const INVALID_OPERATION = "不正な操作です";
 
 // 自分の投稿の一覧(?author=me のみ対応。?date= / ?month= で期間を絞る)。
+// ?cursor= / ?limit= で、続きを少しずつ取る(ページ分け)。
 // ?q= があれば、タイトルか本文にその言葉が含まれる投稿だけにする
 posts.get("/", async (c) => {
   if (c.req.query("author") !== "me") {
@@ -32,6 +34,14 @@ posts.get("/", async (c) => {
   const parsedQuery = postSearchQuerySchema.safeParse(c.req.query("q") ?? "");
   if (!parsedQuery.success) {
     return c.json({ error: firstError(parsedQuery.error) }, 400);
+  }
+  // ページ分け(?cursor= / ?limit=)
+  const page = postPageSchema.safeParse({
+    cursor: c.req.query("cursor"),
+    limit: c.req.query("limit"),
+  });
+  if (!page.success) {
+    return c.json({ error: firstError(page.error) }, 400);
   }
   // % や _ を、何にでも一致する記号ではなく、ただの文字として探す
   const q = escapeLikePattern(parsedQuery.data);
@@ -46,6 +56,7 @@ posts.get("/", async (c) => {
           }
         : { authorId: user.id },
       { date: c.req.query("date"), month: c.req.query("month") },
+      page.data,
     ),
   );
 });

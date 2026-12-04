@@ -20,7 +20,9 @@
     "db:generate": "node scripts/with-env.mjs npm run generate -w @noname/db",
     "db:migrate": "node scripts/with-env.mjs npm run migrate:dev -w @noname/db",
     "db:local:migrate": "node scripts/with-env.mjs --local npm run migrate:deploy -w @noname/db",
-    "db:local:sync": "node scripts/with-env.mjs --local node scripts/sync-pi-to-local.mjs"
+    "db:local:sync": "node scripts/with-env.mjs --local node scripts/sync-pi-to-local.mjs",
+    "db:seed:test": "node scripts/with-env.mjs npx tsx scripts/seed-test-posts.mts",
+    "db:seed:test:clean": "node scripts/with-env.mjs npx tsx scripts/seed-test-posts.mts --clean"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

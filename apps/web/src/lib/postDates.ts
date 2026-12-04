@@ -40,11 +40,20 @@ export type PostListItem = {
   createdAt: Date;
 };
 
-type ApiPostList = {
+/** API が返す投稿一覧(1ページ分)。ブラウザで続きを読むとき(PostItems)にも使う */
+export type ApiPostList = {
   posts: { uuid: string; title: string; authorName: string; createdAt: string }[];
   prev: string | null;
   next: string | null;
+  /** 続きがあれば、次に ?cursor= に渡す値。続きが無ければ null */
+  nextCursor: string | null;
 };
+
+/**
+ * 「もっと見る」で続きを読むための情報。
+ * apiPath は、最初の20件を取ったのと同じ API のパス(期間や検索の条件付き)。これに ?cursor= を足して続きを取る
+ */
+export type PostListMore = { apiPath: string; nextCursor: string | null };
 
 /**
  * URL(?date= / ?month=)から表示のしかたを決め、投稿を取り出す。グループページと投稿一覧ページで使う。
@@ -66,7 +75,7 @@ export async function loadPostPeriod({
   basePath: string;
   searchParams: { [key: string]: string | string[] | undefined };
   defaultMode: "all" | "day";
-}): Promise<{ posts: PostListItem[]; period: PostPeriod } | null> {
+}): Promise<{ posts: PostListItem[]; period: PostPeriod; more: PostListMore } | null> {
   const today = toDateKey(new Date());
   const monthKey = parseMonthKey(searchParams.month);
   const dateKey = parseDateKey(searchParams.date);
@@ -82,13 +91,15 @@ export async function loadPostPeriod({
   // API には、表示する期間をはっきり渡す(すべてのときは何も付けない)
   const query = mode === "month" ? `month=${monthKey}` : mode === "day" ? `date=${dayKey}` : "";
   const separator = apiPath.includes("?") ? "&" : "?";
-  const res = await api(query ? `${apiPath}${separator}${query}` : apiPath);
+  const listApiPath = query ? `${apiPath}${separator}${query}` : apiPath;
+  const res = await api(listApiPath);
   if (res.status === 404) return null;
   if (!res.ok) {
     throw new Error(`投稿一覧を取得できませんでした(${res.status})`);
   }
   const data = (await res.json()) as ApiPostList;
   const posts = data.posts.map((post) => ({ ...post, createdAt: new Date(post.createdAt) }));
+  const more: PostListMore = { apiPath: listApiPath, nextCursor: data.nextCursor };
 
   const hrefs = {
     all: defaultMode === "all" ? basePath : `${basePath}?date=all`,
@@ -98,6 +109,7 @@ export async function loadPostPeriod({
   if (mode === "month" && monthKey) {
     return {
       posts,
+      more,
       period: {
         mode,
         hrefs,
@@ -116,6 +128,7 @@ export async function loadPostPeriod({
   if (mode === "day") {
     return {
       posts,
+      more,
       period: {
         mode,
         hrefs,
@@ -131,7 +144,7 @@ export async function loadPostPeriod({
     };
   }
 
-  return { posts, period: { mode, hrefs, nav: null } };
+  return { posts, more, period: { mode, hrefs, nav: null } };
 }
 
 /**

@@ -14,4 +14,7 @@ export const LIMITS = {
   postBody: 10000,
   // 投稿の検索キーワード
   searchQuery: 100,
+  // 投稿一覧で一度に返す件数(「もっと見る」1回分)と、?limit= で指定できる最大の件数
+  postPageSize: 20,
+  postPageMax: 50,
 } as const;

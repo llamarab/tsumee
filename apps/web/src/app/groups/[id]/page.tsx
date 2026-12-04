@@ -81,7 +81,12 @@ export default async function GroupDetailPage({
         />
       </div>
 
-      <PostList view={user.postListView} period={postList.period} posts={postList.posts} />
+      <PostList
+        view={user.postListView}
+        period={postList.period}
+        posts={postList.posts}
+        more={postList.more}
+      />
 
       {/*
         作成者はグループを抜けられない(グループの削除は、編集ページの保存ボタンの横にある)
