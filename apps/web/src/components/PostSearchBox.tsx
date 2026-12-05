@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { LIMITS } from "@noname/shared/limits";
 import { Button } from "@/components/ui/button";
+import { toolbarButtonClass } from "@/components/toolbarButton";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
@@ -93,7 +94,7 @@ export default function PostSearchBox({ basePath, query }: { basePath: string; q
         placeholder="検索"
         aria-label="投稿を検索"
         className={cn(
-          "h-8 duration-300 ease-out motion-reduce:transition-none",
+          "h-9 duration-300 ease-out motion-reduce:transition-none",
           // 開くときは、すぐ見える状態にする(入力欄に入れるように)。閉じるときは、縮み終わってから見えなくする
           open
             ? "visible w-40 opacity-100 transition-[width,opacity,padding] sm:w-48"
@@ -102,8 +103,9 @@ export default function PostSearchBox({ basePath, query }: { basePath: string; q
       />
       <Button
         type="button"
-        size="icon-sm"
-        variant={open ? "secondary" : "ghost"}
+        size="icon"
+        variant="ghost"
+        className={toolbarButtonClass(open)}
         aria-pressed={open}
         aria-label={open ? "検索をやめる" : "検索"}
         title={open ? "検索をやめる" : "検索"}

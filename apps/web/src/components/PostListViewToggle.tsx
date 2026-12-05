@@ -1,6 +1,7 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { GridViewIcon, ListViewIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
+import { toolbarButtonClass } from "@/components/toolbarButton";
 import { setPostListView } from "@/lib/userSettingsActions";
 
 type View = "list" | "card";
@@ -25,8 +26,9 @@ export default function PostListViewToggle({ view }: { view: View }) {
           type="submit"
           name="view"
           value={v.value}
-          size="icon-sm"
-          variant={v.value === view ? "secondary" : "ghost"}
+          size="icon"
+          variant="ghost"
+          className={toolbarButtonClass(v.value === view)}
           aria-pressed={v.value === view}
           aria-label={v.label}
           title={v.label}

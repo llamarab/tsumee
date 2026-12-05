@@ -15,7 +15,7 @@ export default async function HomePage() {
   const groups = await getMyGroups();
 
   return (
-    <PageContainer size="wide" className="flex-1">
+    <PageContainer size="wide" className="flex-1" hoverFrames>
       {/* グループに参加していなくても記事は書ける(自分だけが見られる非公開の投稿になる) */}
       <HomePostForm
         userId={String(user.id)}

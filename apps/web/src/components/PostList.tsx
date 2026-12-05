@@ -7,6 +7,7 @@ import PostListViewToggle from "@/components/PostListViewToggle";
 import PostPeriodNav from "@/components/PostPeriodNav";
 import PostItems from "@/components/PostItems";
 import { Button } from "@/components/ui/button";
+import { toolbarButtonClass } from "@/components/toolbarButton";
 
 type View = "list" | "card";
 
@@ -53,7 +54,7 @@ export default function PostList({
             📅を押すたびに「すべて」と「日付ごと(月ごと)」が切り替わる。日付ごと・月ごとのときは押された見た目にする。
             日付ごとか月ごとかは、真ん中の日付を押して開くカレンダーの「月｜日」で選ぶ
           */}
-          <Button asChild size="icon-sm" variant={isPeriodMode ? "secondary" : "ghost"}>
+          <Button asChild size="icon" variant="ghost" className={toolbarButtonClass(isPeriodMode)}>
             <Link
               href={isPeriodMode ? hrefs.all : hrefs.day}
               aria-pressed={isPeriodMode}
@@ -69,7 +70,7 @@ export default function PostList({
 
       {posts.length === 0 ? (
         // 投稿が無いときの文言は、上の日付と同じく真ん中にそろえる
-        <p className="py-8 text-center text-sm text-muted-foreground">
+        <p className="py-8 text-center text-xs text-muted-foreground">
           {search?.query
             ? `「${search.query}」に一致する投稿はありません`
             : mode === "day"

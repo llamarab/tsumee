@@ -14,13 +14,26 @@ const widths = {
 export default function PageContainer({
   size,
   className,
+  hoverFrames = false,
   children,
 }: {
   size: keyof typeof widths;
   className?: string;
+  /** マウスを乗せたときに、テラコッタの枠を出すか(今は /home と /posts だけ。globals.css の hover-frame) */
+  hoverFrames?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className={cn("mx-auto my-10 w-full px-4", widths[size], className)}>{children}</main>
+    <main
+      className={cn(
+        // ページを移ったときに、中身がふわっと出る(サイドバーは動かさない)
+        "mx-auto my-10 w-full animate-page-in px-4 motion-reduce:animate-none",
+        widths[size],
+        className,
+      )}
+      data-hover-frames={hoverFrames || undefined}
+    >
+      {children}
+    </main>
   );
 }

@@ -55,7 +55,7 @@ const DRAFT_SAVE_DELAY = 500;
 
 // /home の書く欄は、マウスを乗せても枠(下線)の色を変えない(書くことに集中できるように)。
 // 入力欄の部品が持つ「ホバーでテラコッタの枠」を、ふだんの灰色で上書きする
-const noHoverBorder = "hover:border-neutral-300";
+const noHoverBorder = "hover-frame:border-neutral-300";
 
 export default function HomePostForm({
   userId,

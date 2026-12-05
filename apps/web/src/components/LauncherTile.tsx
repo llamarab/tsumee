@@ -13,6 +13,9 @@ import { cn } from "cn";
  * - href を渡すとリンク、渡さなければボタンになる
  * - selected を渡すと選択式のマスになり、選んでいるときは丸の右上に ✓ が付く
  * - size="sm" を渡すと、ひとまわり小さく表示する(丸の中のアイコンは渡す側で小さくする)
+ *
+ * 見た目は投稿一覧の上のボタン(toolbarButton.ts)とそろえている。
+ * 枠は出さず、ふだんは灰色、マウスを乗せると少し濃く、選んでいるマスは薄い橙の丸と橙の文字にする
  */
 export default function LauncherTile({
   visual,
@@ -36,24 +39,27 @@ export default function LauncherTile({
   disabled?: boolean;
   /** 選択式のマスのとき、選んでいるかどうか */
   selected?: boolean;
-  /** マスの大きさ。sm は幅 64px・丸 32px(default は幅 96px・丸 40px) */
+  /** マスの大きさ。sm は幅 64px・丸 36px(default は幅 96px・丸 44px) */
   size?: "default" | "sm";
 }) {
   const isSmall = size === "sm";
   const isToggle = selected !== undefined;
   const className = cn(
-    "flex flex-col items-center rounded-lg px-1 text-inherit no-underline transition-colors outline-none hover:bg-muted hover:ring-1 hover:ring-hover-border hover:ring-inset focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50",
+    "group/tile flex flex-col items-center rounded-lg px-1 no-underline transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50",
     isSmall ? "w-16 gap-1 py-1.5 text-[11px]" : "w-24 gap-1.5 py-2.5 text-xs",
-    tone === "success" && "text-primary",
-    tone === "error" && "text-destructive",
+    selected ? "text-primary" : "text-muted-foreground hover:text-foreground",
+    tone === "success" && "text-primary hover:text-primary",
+    tone === "error" && "text-destructive hover:text-destructive",
   );
   const content = (
     <>
       <span
         className={cn(
-          "relative flex items-center justify-center rounded-full bg-muted transition-colors",
-          isSmall ? "size-8" : "size-10",
-          selected && "bg-foreground/10 ring-1 ring-foreground/25 ring-inset",
+          "relative flex items-center justify-center rounded-full transition-colors",
+          isSmall ? "size-9" : "size-11",
+          selected
+            ? "bg-primary/15 group-hover/tile:bg-primary/20"
+            : "bg-muted group-hover/tile:bg-foreground/10",
         )}
       >
         {visual}

@@ -8,6 +8,7 @@ import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import DatePickerPanel from "@/components/DatePickerPanel";
+import { cn } from "@/lib/utils";
 
 /**
  * 投稿一覧を日付ごと・月ごとに表示するときの切り替え(‹ 2026/11/28(土) › / ‹ 2026年11月 ›)。
@@ -37,6 +38,13 @@ export default function PostPeriodNav({
   const [isOpen, setIsOpen] = useState(false);
   const unit = kind === "day" ? "日" : "月";
 
+  // 日付(月)が変わったら、新しい日付をその向きから少しスライドさせて出す
+  // (後の日なら右から、前の日なら左から。"2026-11-28" は文字のまま比べて前後が分かる)
+  const [shown, setShown] = useState({ value, from: null as "left" | "right" | null });
+  if (shown.value !== value) {
+    setShown({ value, from: value > shown.value ? "right" : "left" });
+  }
+
   // カレンダーで選んだら、閉じてその日(月)へ移動する。月を選んだら月ごと、日を選んだら日付ごとになる
   function handleSelect(pickedKind: "day" | "month", picked: string) {
     setIsOpen(false);
@@ -59,7 +67,16 @@ export default function PostPeriodNav({
             title={`カレンダーから${kind === "day" ? "日付" : "月"}を選ぶ`}
             className="tabular-nums"
           >
-            {label}
+            <span
+              key={value}
+              className={cn(
+                "motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0",
+                shown.from === "right" && "motion-safe:slide-in-from-right-2",
+                shown.from === "left" && "motion-safe:slide-in-from-left-2",
+              )}
+            >
+              {label}
+            </span>
           </Button>
         </PopoverTrigger>
         <PopoverContent

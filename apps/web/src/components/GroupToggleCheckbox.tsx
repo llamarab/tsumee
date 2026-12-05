@@ -19,7 +19,7 @@ export function GroupToggleCheckbox({
     <label
       className={[
         "relative inline-flex h-8 cursor-pointer items-center rounded-md px-3 text-sm transition-colors select-none",
-        "bg-card text-muted-foreground ring-1 ring-border ring-inset hover:bg-accent hover:ring-hover-border dark:bg-muted/40",
+        "bg-card text-muted-foreground ring-1 ring-border ring-inset hover:bg-accent dark:bg-muted/40 hover-frame:ring-hover-border",
         "has-[[data-state=checked]]:bg-foreground/10 has-[[data-state=checked]]:text-foreground",
         "has-[[data-state=checked]]:ring-1 has-[[data-state=checked]]:ring-foreground/25 has-[[data-state=checked]]:ring-inset",
         // キーボードで選んでいるときは、ほかのボタンと同じ枠を出す

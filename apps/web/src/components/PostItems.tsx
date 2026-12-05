@@ -31,6 +31,9 @@ function withCursor(apiPath: string, cursor: string): string {
   return `${apiPath}${separator}cursor=${encodeURIComponent(cursor)}`;
 }
 
+// 記事の行・カードが出てくるときの動き(globals.css の rise-in)
+const riseIn = "animate-rise-in motion-reduce:animate-none";
+
 /**
  * 投稿一覧の中身(リスト/カード)と「もっと見る」ボタン。
  *
@@ -98,13 +101,15 @@ export default function PostItems({
       {view === "card" ? (
         <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
           {allPosts.map((post) => (
-            <li key={post.uuid}>
+            // 出てくるときは、下から少し浮き上がる(「もっと見る」で増えた分も)
+            <li key={post.uuid} className={riseIn}>
               {/*
-                マウスを乗せると、枠の色はそのままで少し浮く(上に動いて影が付く)
+                マウスを乗せると、枠の色はそのままで少し浮く(上に動いて影が付く)。
+                押した瞬間は、すっと沈む(元の高さに戻り、影も小さくなる)
               */}
               <Link
                 href={postHref(post.uuid)}
-                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 {/*
                   カードの大きさをそろえるため、タイトルは2行まで(超えた分は「…」)にし、
@@ -112,7 +117,7 @@ export default function PostItems({
                 */}
                 <p
                   className={cn(
-                    "m-0 line-clamp-2 h-[2lh] font-article-title break-words",
+                    "m-0 line-clamp-2 h-[2lh] font-article-title text-sm break-words",
                     emphasisText,
                   )}
                   title={post.title}
@@ -120,7 +125,7 @@ export default function PostItems({
                   {post.title}
                 </p>
                 {/* 投稿者はアイコン+名前で、カードの右下に出す */}
-                <div className="mt-3 flex items-center justify-end gap-2 text-sm text-muted-foreground">
+                <div className="mt-3 flex items-center justify-end gap-2 text-xs text-muted-foreground">
                   <Avatar size="sm">
                     <AvatarFallback className="bg-avatar text-foreground">
                       {Array.from(post.authorName)[0]}
@@ -135,17 +140,24 @@ export default function PostItems({
       ) : (
         <ul className="m-0 list-none border-t border-border p-0">
           {allPosts.map((post) => (
-            <li key={post.uuid} className="border-b border-border">
+            <li key={post.uuid} className={cn("border-b border-border", riseIn)}>
               <Link
                 href={postHref(post.uuid)}
-                className="flex items-baseline gap-3 px-3 py-2 text-inherit no-underline hover:ring-1 hover:ring-hover-border hover:ring-inset"
+                className="group/row flex items-baseline gap-3 px-3 py-2 text-inherit no-underline"
               >
                 {/* タイトルは記事ページと同じフォント(Zen Kaku Gothic New)にする */}
-                <span className={cn("min-w-0 flex-1 truncate font-article-title", emphasisText)}>
+                <span
+                  className={cn(
+                    "min-w-0 flex-1 truncate font-article-title text-sm",
+                    emphasisText,
+                    // マウスを乗せると、タイトルが少しだけ右へずれて濃くなる(どの記事を指しているか分かるように)
+                    "transition-[translate,color] duration-200 ease-out group-hover/row:translate-x-1 group-hover/row:text-foreground motion-reduce:transition-none motion-reduce:group-hover/row:translate-x-0",
+                  )}
+                >
                   {post.title}
                 </span>
-                <span className="shrink-0 text-sm text-muted-foreground">{post.authorName}</span>
-                <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                <span className="shrink-0 text-xs text-muted-foreground">{post.authorName}</span>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                   {isDayMode ? formatTime(post.createdAt) : formatDate(post.createdAt)}
                 </span>
               </Link>

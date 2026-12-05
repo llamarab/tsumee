@@ -16,6 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import LauncherTile from "@/components/LauncherTile";
+import { toolbarButtonClass } from "@/components/toolbarButton";
+import { cn } from "@/lib/utils";
 import { useConfirm } from "@/stores/confirmStore";
 import { leaveGroup } from "./actions";
 import MembersDialog from "./MembersDialog";
@@ -122,7 +124,8 @@ export default function GroupMenu({
             size="icon"
             aria-label="グループのメニュー"
             title="グループのメニュー"
-            className="shrink-0"
+            // 投稿一覧の上のボタンと同じ見た目(枠なし。開いている間は橙で目立たせる)
+            className={cn("shrink-0", toolbarButtonClass(isMenuOpen))}
           >
             <ToyBrickIcon />
           </Button>
@@ -208,7 +211,7 @@ export default function GroupMenu({
 
 // タイルの丸の中に出すアイコン(タイルは小さいサイズ(sm)なので、アイコンも小さめ)
 function TileIcon({ icon }: { icon: IconSvgElement }) {
-  return <HugeiconsIcon icon={icon} className="size-4" />;
+  return <HugeiconsIcon icon={icon} className="size-4.5" />;
 }
 
 // ランチャーのアイコン(おもちゃのブロック)。
