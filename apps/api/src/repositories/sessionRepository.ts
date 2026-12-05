@@ -1,0 +1,28 @@
+import { prisma } from "@noname/db";
+import type { Id } from "./db";
+
+// ログインのセッション(sessions)の DB とのやり取り
+
+/** セッションを作る(id がそのままトークンになる) */
+export async function createSession(token: string, userId: Id, expiresAt: Date): Promise<void> {
+  await prisma.session.create({ data: { id: token, userId, expiresAt } });
+}
+
+/** セッションを、持ち主のユーザーと一緒に探す(なければ null) */
+export function findSessionWithUser(token: string) {
+  return prisma.session.findUnique({ where: { id: token }, include: { user: true } });
+}
+
+/** セッションの持ち主のユーザーの id(なければ null) */
+export async function findSessionOwnerId(token: string): Promise<bigint | null> {
+  const session = await prisma.session.findUnique({
+    where: { id: token },
+    select: { userId: true },
+  });
+  return session?.userId ?? null;
+}
+
+/** セッションを消す(同時に消されていてもエラーにしない) */
+export async function deleteSession(token: string): Promise<void> {
+  await prisma.session.deleteMany({ where: { id: token } });
+}

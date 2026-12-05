@@ -1,6 +1,4 @@
-import crypto from "node:crypto";
 import { Hono } from "hono";
-import { prisma } from "@noname/db";
 import {
   createPostSchema,
   firstError,
@@ -13,16 +11,34 @@ import {
 } from "@noname/shared/validation";
 import { requireLogin, type AuthEnv } from "../auth";
 import { readJson } from "../http";
-import { canViewPost, getAdminGroupsForPost, isMemberOfAll } from "../permissions";
-import { escapeLikePattern } from "../like";
-import { listPosts } from "../postList";
+import {
+  createPost,
+  deletePost,
+  getPostDetail,
+  listMyPosts,
+  removePostFromGroups,
+  updatePost,
+  updateVisibility,
+  type RemoveFromGroupsError,
+} from "../services/postService";
 
-// 投稿の API(すべてログインが必要)
+// 投稿の API(Controller。すべてログインが必要)。
+// ここでは「入力のチェック → Service を呼ぶ → 結果を HTTP の形で返す」だけを行う。
+// 処理の中身は services/postService.ts
 export const posts = new Hono<AuthEnv>();
 posts.use("*", requireLogin);
 
+const NOT_FOUND = "見つかりません";
 const NOT_MEMBER_OF_SELECTED = "選択したグループの中に、参加していないグループが含まれています";
 const INVALID_OPERATION = "不正な操作です";
+
+// 他人の投稿をグループから外せなかった理由ごとの、ステータスコードとエラー文
+const removeFromGroupsErrors = {
+  not_found: { status: 404, message: NOT_FOUND },
+  own_post: { status: 400, message: "自分の投稿は「公開範囲を変更」から投稿先を変えてください" },
+  no_groups: { status: 400, message: "外すグループを選んでください" },
+  forbidden: { status: 403, message: "この投稿をグループから外す権限がありません" },
+} as const satisfies Record<RemoveFromGroupsError, { status: 400 | 403 | 404; message: string }>;
 
 // 自分の投稿の一覧(?author=me のみ対応。?date= / ?month= で期間を絞る)。
 // ?cursor= / ?limit= で、続きを少しずつ取る(ページ分け)。
@@ -31,9 +47,9 @@ posts.get("/", async (c) => {
   if (c.req.query("author") !== "me") {
     return c.json({ error: "author=me を指定してください" }, 400);
   }
-  const parsedQuery = postSearchQuerySchema.safeParse(c.req.query("q") ?? "");
-  if (!parsedQuery.success) {
-    return c.json({ error: firstError(parsedQuery.error) }, 400);
+  const keyword = postSearchQuerySchema.safeParse(c.req.query("q") ?? "");
+  if (!keyword.success) {
+    return c.json({ error: firstError(keyword.error) }, 400);
   }
   // ページ分け(?cursor= / ?limit=)
   const page = postPageSchema.safeParse({
@@ -43,19 +59,12 @@ posts.get("/", async (c) => {
   if (!page.success) {
     return c.json({ error: firstError(page.error) }, 400);
   }
-  // % や _ を、何にでも一致する記号ではなく、ただの文字として探す
-  const q = escapeLikePattern(parsedQuery.data);
+
   const user = c.get("user");
   return c.json(
-    await listPosts(
-      q
-        ? {
-            authorId: user.id,
-            // contains は LIKE '%q%' になる。大文字・小文字は DB の照合順序(utf8mb4 の _ci)で区別しない
-            OR: [{ title: { contains: q } }, { body: { contains: q } }],
-          }
-        : { authorId: user.id },
-      { date: c.req.query("date"), month: c.req.query("month") },
+    await listMyPosts(
+      user.id,
+      { keyword: keyword.data, date: c.req.query("date"), month: c.req.query("month") },
       page.data,
     ),
   );
@@ -66,35 +75,26 @@ posts.get("/:uuid", async (c) => {
   const user = c.get("user");
   const uuid = c.req.param("uuid");
   if (!postUuidParam.safeParse(uuid).success) {
-    return c.json({ error: "見つかりません" }, 404);
+    return c.json({ error: NOT_FOUND }, 404);
   }
 
-  const post = await prisma.post.findUnique({
-    where: { uuid },
-    include: { author: { select: { username: true } }, postGroups: { select: { groupId: true } } },
-  });
-  // 見る権限がない投稿は、存在しないのと同じ扱いにする(あるかどうかも教えない)
-  if (!post || !(await canViewPost(user.id, post))) {
-    return c.json({ error: "見つかりません" }, 404);
-  }
+  const result = await getPostDetail(uuid, user.id);
+  if (!result.ok) return c.json({ error: NOT_FOUND }, 404);
 
-  const isAuthor = post.authorId === user.id;
-  // 他人の投稿でも、自分が管理者のグループに載っていれば「グループから外す」ができる
-  const adminGroups = isAuthor ? [] : await getAdminGroupsForPost(user.id, post.id);
-
+  const { post } = result;
   return c.json({
     uuid: post.uuid,
     title: post.title,
     body: post.body,
-    authorName: post.author.username,
-    isAuthor,
+    authorName: post.authorName,
+    isAuthor: post.isAuthor,
     // どのグループにも載っていない(投稿者だけが見られる)投稿か
-    isPrivate: post.postGroups.length === 0,
+    isPrivate: post.groupIds.length === 0,
     // 今載っているグループの数(外したあと非公開になるかの判定に使う)
-    postGroupCount: post.postGroups.length,
-    adminGroups: adminGroups.map((g) => ({ id: Number(g.id), name: g.name })),
+    postGroupCount: post.groupIds.length,
+    adminGroups: post.adminGroups.map((g) => ({ id: Number(g.id), name: g.name })),
     // どのグループに載っているかは、投稿者にだけ返す(公開範囲の変更で使う)
-    linkedGroupIds: isAuthor ? post.postGroups.map((pg) => Number(pg.groupId)) : [],
+    linkedGroupIds: post.isAuthor ? post.groupIds.map(Number) : [],
   });
 });
 
@@ -110,26 +110,11 @@ posts.post("/", async (c) => {
   if (!parsed.success) {
     return c.json({ error: firstError(parsed.error) }, 400);
   }
-  const { title, body, groupIds } = parsed.data;
 
-  if (!(await isMemberOfAll(user.id, groupIds))) {
-    return c.json({ error: NOT_MEMBER_OF_SELECTED }, 400);
-  }
+  const result = await createPost(user.id, parsed.data);
+  if (!result.ok) return c.json({ error: NOT_MEMBER_OF_SELECTED }, 400);
 
-  const post = await prisma.$transaction(async (tx) => {
-    const created = await tx.post.create({
-      data: { uuid: crypto.randomUUID(), authorId: user.id, title, body },
-    });
-    // 投稿先が無い(非公開の投稿)ときは、グループとの紐付けを作らない
-    if (groupIds.length > 0) {
-      await tx.postGroup.createMany({
-        data: groupIds.map((groupId) => ({ postId: created.id, groupId })),
-      });
-    }
-    return created;
-  });
-
-  return c.json({ uuid: post.uuid }, 201);
+  return c.json({ uuid: result.uuid }, 201);
 });
 
 // 投稿の編集(投稿者だけ)
@@ -146,12 +131,9 @@ posts.patch("/:uuid", async (c) => {
   }
   const { uuid, title, body } = parsed.data;
 
-  const post = await prisma.post.findUnique({ where: { uuid } });
-  if (!post || post.authorId !== user.id) {
-    return c.json({ error: "この投稿を編集する権限がありません" }, 403);
-  }
+  const result = await updatePost(uuid, user.id, { title, body });
+  if (!result.ok) return c.json({ error: "この投稿を編集する権限がありません" }, 403);
 
-  await prisma.post.update({ where: { uuid }, data: { title, body } });
   return c.body(null, 204);
 });
 
@@ -169,26 +151,12 @@ posts.put("/:uuid/groups", async (c) => {
   }
   const { uuid, groupIds } = parsed.data;
 
-  const post = await prisma.post.findUnique({ where: { uuid }, include: { postGroups: true } });
-  if (!post || post.authorId !== user.id) {
-    return c.json({ error: "この投稿の公開範囲を変更する権限がありません" }, 403);
+  const result = await updateVisibility(uuid, user.id, groupIds);
+  if (!result.ok) {
+    return result.reason === "forbidden"
+      ? c.json({ error: "この投稿の公開範囲を変更する権限がありません" }, 403)
+      : c.json({ error: NOT_MEMBER_OF_SELECTED }, 400);
   }
-
-  if (!(await isMemberOfAll(user.id, groupIds))) {
-    return c.json({ error: NOT_MEMBER_OF_SELECTED }, 400);
-  }
-
-  // 今の紐付けと選択内容の差分だけを追加・解除する
-  const linkedGroupIds = post.postGroups.map((pg) => Number(pg.groupId));
-  const toAdd = groupIds.filter((id) => !linkedGroupIds.includes(id));
-  const toRemove = linkedGroupIds.filter((id) => !groupIds.includes(id));
-
-  await prisma.$transaction(async (tx) => {
-    await tx.postGroup.deleteMany({ where: { postId: post.id, groupId: { in: toRemove } } });
-    await tx.postGroup.createMany({
-      data: toAdd.map((groupId) => ({ postId: post.id, groupId })),
-    });
-  });
 
   return c.body(null, 204);
 });
@@ -201,18 +169,12 @@ posts.delete("/:uuid", async (c) => {
     return c.json({ error: INVALID_OPERATION }, 400);
   }
 
-  const post = await prisma.post.findUnique({ where: { uuid } });
-  if (!post) {
-    return c.json({ error: "見つかりません" }, 404);
+  const result = await deletePost(uuid, user.id);
+  if (!result.ok) {
+    return result.reason === "not_found"
+      ? c.json({ error: NOT_FOUND }, 404)
+      : c.json({ error: "投稿を削除できるのは投稿者だけです" }, 403);
   }
-  if (post.authorId !== user.id) {
-    return c.json({ error: "投稿を削除できるのは投稿者だけです" }, 403);
-  }
-
-  await prisma.$transaction(async (tx) => {
-    await tx.postGroup.deleteMany({ where: { postId: post.id } });
-    await tx.post.delete({ where: { uuid } });
-  });
 
   return c.body(null, 204);
 });
@@ -232,28 +194,12 @@ posts.delete("/:uuid/groups", async (c) => {
   }
   const { uuid, groupIds } = parsed.data;
 
-  const post = await prisma.post.findUnique({ where: { uuid } });
-  if (!post) {
-    return c.json({ error: "見つかりません" }, 404);
+  const result = await removePostFromGroups(uuid, user.id, groupIds);
+  if (!result.ok) {
+    const { status, message } = removeFromGroupsErrors[result.reason];
+    return c.json({ error: message }, status);
   }
-
-  // 自分の投稿は「公開範囲を変更」から外せるので、ここでは扱わない
-  if (post.authorId === user.id) {
-    return c.json({ error: "自分の投稿は「公開範囲を変更」から投稿先を変えてください" }, 400);
-  }
-  if (groupIds.length === 0) {
-    return c.json({ error: "外すグループを選んでください" }, 400);
-  }
-
-  // 選べるのは自分が管理者を務めるグループに限る
-  const adminGroups = await getAdminGroupsForPost(user.id, post.id);
-  const targetIds = adminGroups.map((g) => Number(g.id)).filter((id) => groupIds.includes(id));
-  if (targetIds.length !== groupIds.length) {
-    return c.json({ error: "この投稿をグループから外す権限がありません" }, 403);
-  }
-
-  await prisma.postGroup.deleteMany({ where: { postId: post.id, groupId: { in: targetIds } } });
 
   // 外したグループ(web はその1つ目のページへ戻る)
-  return c.json({ groupIds: targetIds });
+  return c.json({ groupIds: result.groupIds });
 });

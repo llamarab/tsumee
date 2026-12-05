@@ -1,0 +1,38 @@
+import { prisma } from "@noname/db";
+import type { Db, Id } from "./db";
+
+// グループ(groups)の DB とのやり取り
+
+/** グループを id で探す(なければ null) */
+export function findGroupById(groupId: Id) {
+  return prisma.groupTable.findUnique({ where: { id: groupId } });
+}
+
+/** グループを、招待コードと一緒に探す(なければ null) */
+export function findGroupWithInviteCode(groupId: Id) {
+  return prisma.groupTable.findUnique({
+    where: { id: groupId },
+    include: { inviteCode: { select: { code: true } } },
+  });
+}
+
+/** グループを作る */
+export function createGroup(
+  data: { name: string; description: string | null; createdBy: Id },
+  db: Db = prisma,
+) {
+  return db.groupTable.create({ data });
+}
+
+/** グループの名前・説明を変える */
+export async function updateGroup(
+  groupId: Id,
+  data: { name: string; description: string | null },
+): Promise<void> {
+  await prisma.groupTable.update({ where: { id: groupId }, data });
+}
+
+/** グループを消す(メンバー・招待コード・投稿との紐付けは、先に消しておく) */
+export async function deleteGroup(groupId: Id, db: Db = prisma): Promise<void> {
+  await db.groupTable.delete({ where: { id: groupId } });
+}
