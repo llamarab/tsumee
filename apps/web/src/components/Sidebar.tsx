@@ -10,12 +10,12 @@ import { Home01Icon, NoteIcon, UserGroupIcon } from "@hugeicons/core-free-icons"
 import { emphasisText } from "@/lib/textStyles";
 
 // サイドバーの文字の見た目は2種類にする。
-// カテゴリ(ホーム・投稿一覧・グループ)は、一回り大きい太字で字間を広げ、見出しらしくする
+// カテゴリ(記事を書く・投稿一覧・グループ)は、一回り大きい太字で字間を広げ、見出しらしくする
 const categoryText = cn("text-base", emphasisText);
 // グループ名などふつうの文字は、太字にせず字間も広げない(カテゴリとの差をはっきりさせ、読みやすくする)
 const sidebarText = "text-sm font-medium text-foreground/80";
 
-// サイドバーのカテゴリ(ホーム・投稿一覧・グループ)のリンクの見た目
+// サイドバーのカテゴリ(記事を書く・投稿一覧・グループ)のリンクの見た目
 const navLinkClass = cn(
   categoryText,
   "-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 no-underline transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring/50",
@@ -49,7 +49,7 @@ export default async function Sidebar() {
       </div>
 
       {/*
-        ホーム・投稿一覧へのリンク。下の「グループ」も同じ見た目にそろえる。
+        記事を書く・投稿一覧へのリンク。下の「グループ」も同じ見た目にそろえる。
         ホバーの背景が文字の左端より外に広がるよう、負の余白で文字の位置は見出しと合わせている
       */}
       <nav className="mb-0.5 flex flex-col gap-0.5">
@@ -61,7 +61,7 @@ export default async function Sidebar() {
               className="size-4.5"
               aria-hidden="true"
             />
-            ホーム
+            記事を書く
           </span>
         </Link>
         {/* 自分が書いた記事の一覧ページ */}
@@ -81,7 +81,7 @@ export default async function Sidebar() {
       {/*
         「グループ」は押せない見出し(h2)。下に参加中のグループが並ぶ。
         (押したら参加中のグループの詳細を出す予定だが、出す内容が決まるまでは見出しだけにしておく)
-        マウスを乗せると、ホーム・投稿一覧と同じように背景の色が変わり、右端に＋ボタン(作成・招待)が出る。
+        マウスを乗せると、記事を書く・投稿一覧と同じように背景の色が変わり、右端に＋ボタン(作成・招待)が出る。
         ＋ボタンは、キーボードで選んだときやメニューを開いている間も出したままにする
       */}
       <h2

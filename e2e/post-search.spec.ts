@@ -64,4 +64,44 @@ test.describe("投稿一覧の検索", () => {
 
     await expect(page.getByText("「%」に一致する投稿はありません")).toBeVisible();
   });
+
+  test("グループページでも、そのグループの投稿を検索できる(日付に関係なく探す)", async ({
+    page,
+  }) => {
+    await signupAndLogin(page);
+    await page.goto("/groups/new");
+    await page.getByLabel("グループ名").fill("検索するグループ");
+    await page.getByRole("button", { name: "作成する" }).click();
+    await expect(page).toHaveURL(/\/groups\/\d+$/);
+    const groupUrl = page.url();
+
+    // グループに投稿する(投稿先でグループを選ぶ)
+    for (const [title, body] of [
+      ["朝の日記", "ジョギングをした"],
+      ["夜のメモ", "読書をした"],
+    ]) {
+      await page.goto("/home");
+      await page.getByLabel("タイトル").fill(title);
+      await page.getByLabel("本文").fill(body);
+      await page.getByRole("button", { name: "投稿先" }).click();
+      await page.getByRole("button", { name: "検索するグループ" }).click();
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "投稿する" }).click();
+      await expect(page).toHaveURL(/\/posts\/[0-9a-f-]{36}/);
+    }
+
+    await page.goto(groupUrl);
+    const list = page.getByRole("main");
+    await page.getByRole("button", { name: "検索", exact: true }).click();
+    const searchBox = page.getByRole("searchbox", { name: "投稿を検索" });
+    await searchBox.fill("ジョギング");
+    await expect(page).toHaveURL(/\/groups\/\d+\?q=/);
+    await expect(list.getByText("朝の日記")).toBeVisible();
+    await expect(list.getByText("夜のメモ")).toBeHidden();
+
+    // 検索をやめると、ふだんのグループページ(今日の日付ごと)に戻る
+    await page.getByRole("button", { name: "検索をやめる" }).click();
+    await expect(page).toHaveURL(/\/groups\/\d+$/);
+    await expect(list.getByText("夜のメモ")).toBeVisible();
+  });
 });

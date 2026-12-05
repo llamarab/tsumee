@@ -15,8 +15,8 @@ import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
 const SEARCH_DELAY = 300;
 
 /**
- * 投稿の検索(投稿一覧ページ /posts で使う)。
- * ふだんは虫眼鏡のボタンだけを出し、押すとその左に検索欄が伸びて出てくる(幅を0から広げるアニメーション)。
+ * 投稿の検索(投稿一覧ページ /posts と、グループページで使う)。
+ * 一覧の上の左端に置く。ふだんは虫眼鏡のボタンだけを出し、押すとその右に検索欄が伸びて出てくる(幅を0から広げるアニメーション)。
  * もう一度押すと、検索をやめて縮んで閉じる。
  * 検索中(URL に ?q= がある)なら、最初から検索欄を出しておく。
  * 1文字ごとに検索せず、入力が止まってから(Debounce)URL を ?q=… に変える。
@@ -71,8 +71,20 @@ export default function PostSearchBox({ basePath, query }: { basePath: string; q
 
   return (
     <div className="flex items-center gap-1">
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        className={toolbarButtonClass(open)}
+        aria-pressed={open}
+        aria-label={open ? "検索をやめる" : "検索"}
+        title={open ? "検索をやめる" : "検索"}
+        onClick={() => (open ? close() : setOpen(true))}
+      >
+        <HugeiconsIcon icon={Search01Icon} />
+      </Button>
       {/*
-        閉じている間は幅0・透明・見えない(invisible)にしておき、開くと幅を広げて左へヌルッと出す。
+        閉じている間は幅0・透明・見えない(invisible)にしておき、開くと幅を広げて右へヌルッと出す。
         invisible の間は、Tab で移ったり読み上げられたりもしない
       */}
       <Input
@@ -101,18 +113,6 @@ export default function PostSearchBox({ basePath, query }: { basePath: string; q
             : "invisible w-0 border-0 px-0 opacity-0 transition-[width,opacity,padding,visibility]",
         )}
       />
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        className={toolbarButtonClass(open)}
-        aria-pressed={open}
-        aria-label={open ? "検索をやめる" : "検索"}
-        title={open ? "検索をやめる" : "検索"}
-        onClick={() => (open ? close() : setOpen(true))}
-      >
-        <HugeiconsIcon icon={Search01Icon} />
-      </Button>
     </div>
   );
 }

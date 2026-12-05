@@ -48,6 +48,8 @@ export default async function MyPostsPage({
         posts={result.posts}
         more={result.more}
         search={{ box: <PostSearchBox basePath="/posts" query={query} />, query }}
+        // 自分の記事しか出ないので、投稿者(アイコン+名前)は出さない
+        showAuthor={false}
       />
     </PageContainer>
   );

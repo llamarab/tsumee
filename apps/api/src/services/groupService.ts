@@ -186,16 +186,23 @@ export async function getInviteCode(
   return { ok: true, code: await inviteRepository.findOrCreateInviteCode(groupId, userId) };
 }
 
-/** グループの投稿一覧。メンバーだけが見られる */
+/** グループの投稿一覧。メンバーだけが見られる。keyword があれば、タイトルか本文にその言葉が含まれる投稿だけにする */
 export async function listGroupPosts(
   groupId: number,
   userId: bigint,
-  query: { date?: string; month?: string },
+  query: { keyword?: string; date?: string; month?: string },
   page: PostPage,
 ) {
   // メンバーでなければ、グループがあるかどうかも教えない
   if (!(await membershipRepository.isMember(groupId, userId))) {
     return { ok: false, reason: "not_found" } as const;
   }
-  return { ok: true, result: await listPosts({ groupId }, query, page) } as const;
+  return {
+    ok: true,
+    result: await listPosts(
+      { groupId, keyword: query.keyword },
+      { date: query.date, month: query.month },
+      page,
+    ),
+  } as const;
 }

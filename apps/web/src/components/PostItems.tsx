@@ -47,6 +47,7 @@ export default function PostItems({
   view,
   isDayMode,
   from,
+  showAuthor,
 }: {
   /** 最初の20件(サーバーで取ったもの) */
   posts: PostListItem[];
@@ -56,6 +57,8 @@ export default function PostItems({
   isDayMode: boolean;
   /** 今の一覧の URL。記事へのリンクに ?from= で付け、記事を削除したらここへ戻す */
   from: string;
+  /** 投稿者(アイコン+名前)を出すか */
+  showAuthor: boolean;
 }) {
   const postHref = (uuid: string) => `/posts/${uuid}?from=${encodeURIComponent(from)}`;
 
@@ -125,14 +128,16 @@ export default function PostItems({
                   {post.title}
                 </p>
                 {/* 投稿者はアイコン+名前で、カードの右下に出す */}
-                <div className="mt-3 flex items-center justify-end gap-2 text-xs text-muted-foreground">
-                  <Avatar size="sm">
-                    <AvatarFallback className="bg-avatar text-foreground">
-                      {Array.from(post.authorName)[0]}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="min-w-0 truncate">{post.authorName}</span>
-                </div>
+                {showAuthor && (
+                  <div className="mt-3 flex items-center justify-end gap-2 text-xs text-muted-foreground">
+                    <Avatar size="sm">
+                      <AvatarFallback className="bg-avatar text-foreground">
+                        {Array.from(post.authorName)[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="min-w-0 truncate">{post.authorName}</span>
+                  </div>
+                )}
               </Link>
             </li>
           ))}
@@ -143,7 +148,7 @@ export default function PostItems({
             <li key={post.uuid} className={cn("border-b border-border", riseIn)}>
               <Link
                 href={postHref(post.uuid)}
-                className="group/row flex items-baseline gap-3 px-3 py-2 text-inherit no-underline"
+                className="group/row flex items-center gap-3 px-3 py-2 text-inherit no-underline"
               >
                 {/* タイトルは記事ページと同じフォント(Zen Kaku Gothic New)にする */}
                 <span
@@ -156,7 +161,17 @@ export default function PostItems({
                 >
                   {post.title}
                 </span>
-                <span className="shrink-0 text-xs text-muted-foreground">{post.authorName}</span>
+                {/* 投稿者は、カード表示と同じくアイコン+名前で出す */}
+                {showAuthor && (
+                  <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                    <Avatar size="sm">
+                      <AvatarFallback className="bg-avatar text-foreground">
+                        {Array.from(post.authorName)[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    {post.authorName}
+                  </span>
+                )}
                 <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                   {isDayMode ? formatTime(post.createdAt) : formatDate(post.createdAt)}
                 </span>

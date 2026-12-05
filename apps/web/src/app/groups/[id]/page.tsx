@@ -3,7 +3,9 @@ import { getGroup } from "@/lib/groups";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, groupIdParam } from "@noname/shared/validation";
 import GroupMenu from "./GroupMenu";
+import { LIMITS } from "@noname/shared/limits";
 import PostList from "@/components/PostList";
+import PostSearchBox from "@/components/PostSearchBox";
 import PageContainer from "@/components/PageContainer";
 import { loadPostPeriod } from "@/lib/postDates";
 import { emphasisText } from "@/lib/textStyles";
@@ -36,12 +38,19 @@ export default async function GroupDetailPage({
 
   const isAdmin = group.myRole === "admin";
 
+  const urlParams = await searchParams;
+  // ?q= があれば、タイトルか本文にその言葉が含まれる投稿だけを、日付に関係なくすべての中から探す(投稿一覧ページと同じ)
+  const query =
+    typeof urlParams.q === "string" ? urlParams.q.trim().slice(0, LIMITS.searchQuery) : "";
+
   // 投稿は最初は日付ごと(今日)に表示する。?date=all ですべて、?month= で月ごとになる
   const postList = await loadPostPeriod({
-    apiPath: `/groups/${groupId}/posts`,
+    apiPath: query
+      ? `/groups/${groupId}/posts?q=${encodeURIComponent(query)}`
+      : `/groups/${groupId}/posts`,
     basePath: `/groups/${groupId}`,
-    searchParams: await searchParams,
-    defaultMode: "day",
+    searchParams: query ? {} : urlParams,
+    defaultMode: query ? "all" : "day",
   });
   if (!postList) {
     notFound();
@@ -55,11 +64,13 @@ export default async function GroupDetailPage({
     // 上の余白を広めにとって、全体を少し下げている
     <PageContainer size="list" className="mt-20">
       {/*
-        左にグループ名と説明をまとめ、右にランチャー(メンバー・招待・編集)を置く。
-        ランチャーのボタンの高さで、グループ名と説明の間が開かないようにするため
+        グループ名と説明は中央にまとめ、右にランチャー(メンバー・招待・編集)を置く。
+        左にもランチャーと同じ幅(36px)の空きを取って、名前と説明がページのちょうど真ん中に来るようにする。
+        ランチャーのボタンの高さで、グループ名と説明の間が開かないようにするため、まとめて1つの列に入れている
       */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+      <div className="grid grid-cols-[--spacing(9)_minmax(0,1fr)_--spacing(9)] items-start gap-2">
+        <div aria-hidden="true" />
+        <div className="min-w-0 text-center">
           {/* グループ名はほかの文字より少し大きくする(投稿一覧ページの見出しと同じ大きさ) */}
           <h1 className={cn("text-lg/snug break-words", emphasisText)}>{group.name}</h1>
           {/*
@@ -88,6 +99,10 @@ export default async function GroupDetailPage({
         period={postList.period}
         posts={postList.posts}
         more={postList.more}
+        search={{
+          box: <PostSearchBox basePath={`/groups/${groupId}`} query={query} />,
+          query,
+        }}
       />
     </PageContainer>
   );

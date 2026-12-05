@@ -4,6 +4,7 @@ import {
   deleteGroupSchema,
   firstError,
   postPageSchema,
+  postSearchQuerySchema,
   groupIdParam,
   memberActionSchema,
   parseParam,
@@ -195,11 +196,17 @@ groups.post("/:id/invite-code", async (c) => {
   return c.json({ code: result.code });
 });
 
-// グループの投稿一覧(?date= / ?month= で期間を絞る。?cursor= / ?limit= で続きを取る)。メンバーだけが見られる
+// グループの投稿一覧(?date= / ?month= で期間を絞る。?cursor= / ?limit= で続きを取る)。メンバーだけが見られる。
+// ?q= があれば、タイトルか本文にその言葉が含まれる投稿だけにする(自分の投稿一覧と同じ)
 groups.get("/:id/posts", async (c) => {
   const user = c.get("user");
   const groupId = parseParam(groupIdParam, c.req.param("id"));
   if (groupId === null) return c.json(NOT_FOUND, 404);
+
+  const keyword = postSearchQuerySchema.safeParse(c.req.query("q") ?? "");
+  if (!keyword.success) {
+    return c.json({ error: firstError(keyword.error) }, 400);
+  }
 
   const page = postPageSchema.safeParse({
     cursor: c.req.query("cursor"),
@@ -212,7 +219,7 @@ groups.get("/:id/posts", async (c) => {
   const result = await listGroupPosts(
     groupId,
     user.id,
-    { date: c.req.query("date"), month: c.req.query("month") },
+    { keyword: keyword.data, date: c.req.query("date"), month: c.req.query("month") },
     page.data,
   );
   // メンバーでなければ、グループがあるかどうかも教えない
