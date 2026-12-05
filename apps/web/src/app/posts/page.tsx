@@ -38,9 +38,10 @@ export default async function MyPostsPage({
   return (
     // グループページと同じく、上の余白を広めにとって全体を少し下げている
     <PageContainer size="list" className="mt-20" hoverFrames>
-      <h1 className={cn("text-lg/snug", emphasisText)}>投稿一覧</h1>
+      {/* 見出しと説明は、グループページと同じく中央にそろえる */}
+      <h1 className={cn("text-center text-lg/snug", emphasisText)}>投稿一覧</h1>
       {/* グループページの説明の行と高さをそろえ、下の一覧の位置を合わせる */}
-      <p className="h-[1lh] truncate text-xs text-muted-foreground">自分が書いた記事</p>
+      <p className="h-[1lh] truncate text-center text-xs text-muted-foreground">自分が書いた記事</p>
 
       <PostList
         view={user.postListView}

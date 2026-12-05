@@ -127,17 +127,27 @@ export default function PostItems({
                 >
                   {post.title}
                 </p>
-                {/* 投稿者はアイコン+名前で、カードの右下に出す */}
-                {showAuthor && (
-                  <div className="mt-3 flex items-center justify-end gap-2 text-xs text-muted-foreground">
-                    <Avatar size="sm">
-                      <AvatarFallback className="bg-avatar text-foreground">
-                        {Array.from(post.authorName)[0]}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="min-w-0 truncate">{post.authorName}</span>
-                  </div>
-                )}
+                {/*
+                  カードの右下には、投稿者(アイコン+名前)を出す。
+                  投稿者を出さないとき(自分の記事だけの投稿一覧ページ)は、代わりに作成日を出す
+                  (日付ごとの表示なら、日付は上に出ているので時刻にする。リスト表示と同じ)
+                */}
+                <div className="mt-3 flex items-center justify-end gap-2 text-xs text-muted-foreground">
+                  {showAuthor ? (
+                    <>
+                      <Avatar size="sm">
+                        <AvatarFallback className="bg-avatar text-foreground">
+                          {Array.from(post.authorName)[0]}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="min-w-0 truncate">{post.authorName}</span>
+                    </>
+                  ) : (
+                    <span className="tabular-nums">
+                      {isDayMode ? formatTime(post.createdAt) : formatDate(post.createdAt)}
+                    </span>
+                  )}
+                </div>
               </Link>
             </li>
           ))}
