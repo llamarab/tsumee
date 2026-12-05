@@ -114,7 +114,7 @@ export default function SignupForm({ next }: { next: string | null }) {
           </p>
         )}
         <Button type="submit" disabled={pending}>
-          {pending ? "登録中..." : "登録する"}
+          {pending ? "送信中..." : "次へ"}
         </Button>
       </form>
       <p>

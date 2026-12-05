@@ -2,8 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { api, apiError } from "@/lib/api";
-import { getSafeNextPath, withNext } from "@/lib/nextPath";
-import { setFlash } from "@/lib/flash";
+import { getSafeNextPath } from "@/lib/nextPath";
 
 export type SignupState = {
   message: string;
@@ -28,7 +27,14 @@ export async function registerUser(
     return { message: await apiError(res) };
   }
 
-  // 登録後はログイン画面へ。戻り先(next)もそのまま引き継ぐ
-  await setFlash("signed-up");
-  redirect(withNext("/login", next));
+  // 認証コードをメールで送ったので、コード入力の画面へ。戻り先(next)もそのまま引き継ぐ
+  const { token } = (await res.json()) as { token: string };
+  redirect(verifyPath(token, next));
+}
+
+// コード入力の画面の URL(/signup/verify?token=…&next=…)
+function verifyPath(token: string, next: string | null): string {
+  const params = new URLSearchParams({ token });
+  if (next) params.set("next", next);
+  return `/signup/verify?${params.toString()}`;
 }

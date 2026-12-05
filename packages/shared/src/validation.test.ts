@@ -10,6 +10,9 @@ import {
   groupIdSchema,
   inviteCodeParam,
   joinGroupSchema,
+  resendSignupCodeSchema,
+  signupCodeFormSchema,
+  verifySignupSchema,
   loginSchema,
   memberActionSchema,
   parseOrThrow,
@@ -128,6 +131,36 @@ describe("signupFormSchema(アカウント登録の画面。確認用のパス�
   it("signupSchema のルール(メールの形式など)もそのまま使う", () => {
     expect(errorOf(signupFormSchema, { ...valid, email: "abc" })).toBe(
       "メールアドレスの形式が正しくありません",
+    );
+  });
+});
+
+describe("認証コード(登録のメールアドレスの確認)", () => {
+  const token = "a".repeat(64);
+
+  it("6桁の数字なら通る。前後の空白と全角の数字は直す", () => {
+    expect(verifySignupSchema.parse({ token, code: "012345" }).code).toBe("012345");
+    expect(verifySignupSchema.parse({ token, code: " 123456 " }).code).toBe("123456");
+    expect(verifySignupSchema.parse({ token, code: "１２３４５６" }).code).toBe("123456");
+  });
+
+  it("空なら「入力してください」、形が違えば「6桁の数字で」", () => {
+    expect(errorOf(signupCodeFormSchema, { code: " " })).toBe("認証コードを入力してください");
+    expect(errorOf(signupCodeFormSchema, { code: "12345" })).toBe(
+      "認証コードは6桁の数字で入力してください",
+    );
+    expect(errorOf(signupCodeFormSchema, { code: "12345a" })).toBe(
+      "認証コードは6桁の数字で入力してください",
+    );
+  });
+
+  it("仮登録の目印は、64文字の16進数だけ", () => {
+    expect(errorOf(resendSignupCodeSchema, { token })).toBeUndefined();
+    expect(errorOf(resendSignupCodeSchema, { token: "x".repeat(64) })).toBe(
+      "入力内容が正しくありません",
+    );
+    expect(errorOf(verifySignupSchema, { token: "abc", code: "123456" })).toBe(
+      "入力内容が正しくありません",
     );
   });
 });

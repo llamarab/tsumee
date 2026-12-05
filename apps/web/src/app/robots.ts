@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/$", "/login", "/signup"],
+      // "/signup$" にして、登録の認証コード入力(/signup/verify)は載せない
+      allow: ["/$", "/login", "/signup$"],
       disallow: "/",
     },
   };

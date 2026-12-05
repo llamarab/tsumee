@@ -19,16 +19,16 @@ enum PostListView {
 
 // ユーザー
 model User {
-  id           BigInt   @id @default(autoincrement())
-  username     String   @db.VarChar(50)
-  email        String   @unique @db.VarChar(255)
-  passwordHash String   @map("password_hash") @db.VarChar(255)
-  createdAt    DateTime @default(now()) @map("created_at")
+  id                 BigInt       @id @default(autoincrement())
+  username           String       @db.VarChar(50)
+  email              String       @unique @db.VarChar(255)
+  passwordHash       String       @map("password_hash") @db.VarChar(255)
+  createdAt          DateTime     @default(now()) @map("created_at")
   // 投稿一覧の表示方法(ユーザーごとの設定。どのグループでも同じ表示になる)
-  postListView PostListView @default(list) @map("post_list_view")
+  postListView       PostListView @default(list) @map("post_list_view")
   // 投稿先を選ばずに投稿する(非公開になる)ときに確認ダイアログを出すか。
   // ダイアログの「次回から表示しない」で false になる
-  confirmPrivatePost Boolean @default(true) @map("confirm_private_post")
+  confirmPrivatePost Boolean      @default(true) @map("confirm_private_post")
 
   createdGroups  GroupTable[]      @relation("GroupCreatedBy")
   memberships    GroupMembership[]
@@ -63,11 +63,11 @@ enum MembershipRole {
 
 // ユーザー×グループの中間テーブル
 model GroupMembership {
-  id       BigInt   @id @default(autoincrement())
-  groupId  BigInt   @map("group_id")
-  userId   BigInt   @map("user_id")
+  id       BigInt         @id @default(autoincrement())
+  groupId  BigInt         @map("group_id")
+  userId   BigInt         @map("user_id")
   role     MembershipRole
-  joinedAt DateTime @default(now()) @map("joined_at")
+  joinedAt DateTime       @default(now()) @map("joined_at")
 
   group GroupTable @relation(fields: [groupId], references: [id])
   user  User       @relation(fields: [userId], references: [id])
@@ -123,6 +123,30 @@ model PostGroup {
   @@map("post_groups")
 }
 
+// 仮登録(メールアドレスの確認待ち)。認証コードが合ったら users に作って、ここからは消す。
+// users とはつながない(まだユーザーではないので)
+model PendingSignup {
+  id           BigInt   @id @default(autoincrement())
+  // コード入力のページで、どの仮登録かを見分ける目印(推測できないランダムな文字列)
+  token        String   @unique @db.VarChar(64)
+  username     String   @db.VarChar(50)
+  email        String   @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  // 認証コード(6桁)そのものではなく、SHA-256 のハッシュを入れる
+  codeHash     String   @map("code_hash") @db.VarChar(64)
+  // コードを間違えた回数(上限を超えたら、この仮登録は使えない)
+  attempts     Int      @default(0)
+  // コードの有効期限
+  expiresAt    DateTime @map("expires_at")
+  // 最後にコードを送った時刻(すぐに何度も送り直せないようにする)
+  lastSentAt   DateTime @map("last_sent_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // 同じメールアドレスで登録し直したとき、古い仮登録を探して消す
+  @@index([email])
+  @@map("pending_signups")
+}
+
 // ログインセッション
 model Session {
   id        String   @id // アプリ側で生成する暗号学的にランダムな文字列(推測不可能なトークン)
@@ -134,4 +158,3 @@ model Session {
 
   @@map("sessions")
 }
-

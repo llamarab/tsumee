@@ -33,6 +33,10 @@ function loadE2eEnv() {
     API_URL: `http://127.0.0.1:${E2E_API_PORT}`,
     // テスト用の web は、普段の開発の .next/dev とは別のフォルダにビルドする
     NEXT_DIST_DIR: ".next/e2e",
+    // 登録の認証コードのメールは、Mac の Mailpit に送る(テストは Mailpit の API でコードを読む)
+    SMTP_HOST: "127.0.0.1",
+    SMTP_PORT: "1025",
+    MAIL_FROM: "招待制グループブログ <noreply@noname.local>",
   };
 
   // 安全装置: ローカルの、テスト専用の DB でなければ止める(Pi の DB にテストのデータを書かないため)

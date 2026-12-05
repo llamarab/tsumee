@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 import { FLASH_COOKIE_NAME, flashCookieOptions } from "@/lib/flashMessages";
 
-// ログインしなくても開けるページ(LP・ログイン・新規登録と、検索エンジン向けの robots.txt)
-const PUBLIC_PATHS = ["/", "/login", "/signup", "/robots.txt"];
+// ログインしなくても開けるページ(LP・ログイン・新規登録・登録の認証コード入力と、検索エンジン向けの robots.txt)
+const PUBLIC_PATHS = ["/", "/login", "/signup", "/signup/verify", "/robots.txt"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

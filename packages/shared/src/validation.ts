@@ -76,6 +76,37 @@ export const signupFormSchema = signupSchema
     path: ["passwordConfirm"],
   });
 
+// ---- 登録の認証コード(メールアドレスの確認) ----
+
+// 仮登録の目印(crypto.randomBytes(32) を16進数にした64文字)
+export const signupTokenSchema = z.string(INVALID).regex(/^[0-9a-f]{64}$/, INVALID);
+
+// メールで届いた認証コード(6桁の数字)。全角の数字や前後の空白は、入力しやすさのために受け付ける
+export const signupCodeSchema = z
+  .string(INVALID)
+  .trim()
+  .transform((value) =>
+    value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)),
+  )
+  .pipe(
+    z
+      .string()
+      .min(1, "認証コードを入力してください")
+      .regex(/^[0-9]{6}$/, "認証コードは6桁の数字で入力してください"),
+  );
+
+// コードの確認(API で使う)
+export const verifySignupSchema = z.object({
+  token: signupTokenSchema,
+  code: signupCodeSchema,
+});
+
+// コードの再送(API で使う)
+export const resendSignupCodeSchema = z.object({ token: signupTokenSchema });
+
+// コード入力の画面用(ブラウザでのチェック。React Hook Form で使う)
+export const signupCodeFormSchema = z.object({ code: signupCodeSchema });
+
 // ログインでは形式や長さのルールを見せない(ルールを推測されないように、必須だけ確認する)
 const LOGIN_REQUIRED = "メールアドレスとパスワードを入力してください";
 export const loginSchema = z.object({
