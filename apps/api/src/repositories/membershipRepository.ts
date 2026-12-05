@@ -1,9 +1,10 @@
-import { prisma } from "@noname/db";
+import { prisma, type MembershipRole } from "@noname/db";
 import type { Db, Id, IdList } from "./db";
 
 // グループのメンバー(group_memberships)の DB とのやり取り
 
-export type Role = "admin" | "member";
+/** グループでの役割。DB の ENUM('admin', 'member') と同じ */
+export type Role = MembershipRole;
 
 /** ユーザーのそのグループでのメンバー情報(メンバーでなければ null) */
 export function findMembership(groupId: Id, userId: Id, db: Db = prisma) {

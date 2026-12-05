@@ -55,12 +55,18 @@ model GroupTable {
   @@map("group_table")
 }
 
+// グループでの役割
+enum MembershipRole {
+  admin // 管理者(グループの作成者も admin)
+  member // ふつうのメンバー
+}
+
 // ユーザー×グループの中間テーブル
 model GroupMembership {
   id       BigInt   @id @default(autoincrement())
   groupId  BigInt   @map("group_id")
   userId   BigInt   @map("user_id")
-  role     String   @db.VarChar(50)
+  role     MembershipRole
   joinedAt DateTime @default(now()) @map("joined_at")
 
   group GroupTable @relation(fields: [groupId], references: [id])
@@ -99,6 +105,8 @@ model Post {
   author     User        @relation(fields: [authorId], references: [id])
   postGroups PostGroup[]
 
+  // 自分の投稿一覧(作成者で絞って、新しい順に並べる)を速くする
+  @@index([authorId, createdAt])
   @@map("posts")
 }
 

@@ -1,4 +1,5 @@
 import * as membershipRepository from "../repositories/membershipRepository";
+import type { Role } from "../repositories/membershipRepository";
 
 // 「誰が何をできるか」のルールのうち、いくつかの Service で使うもの
 
@@ -26,6 +27,6 @@ export async function isMemberOfAll(userId: bigint, groupIds: number[]): Promise
 }
 
 /** メンバー情報から、管理者かどうか(作成者のメンバー情報の role も "admin") */
-export function isAdmin(membership: { role: string } | null): boolean {
+export function isAdmin(membership: { role: Role } | null): boolean {
   return membership?.role === "admin";
 }
