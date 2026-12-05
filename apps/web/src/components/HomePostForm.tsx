@@ -53,6 +53,10 @@ const emptyDraft: Draft = { title: "", body: "" };
 /** 下書きを保存するのは、入力が止まってからこの時間(ミリ秒)たったとき */
 const DRAFT_SAVE_DELAY = 500;
 
+// /home の書く欄は、マウスを乗せても枠(下線)の色を変えない(書くことに集中できるように)。
+// 入力欄の部品が持つ「ホバーでテラコッタの枠」を、ふだんの灰色で上書きする
+const noHoverBorder = "hover:border-neutral-300";
+
 export default function HomePostForm({
   userId,
   groups,
@@ -206,7 +210,7 @@ export default function HomePostForm({
             id="title"
             maxLength={LIMITS.postTitle}
             placeholder="タイトル"
-            className={cn(articleTitleField, articleTitleText)}
+            className={cn(articleTitleField, articleTitleText, noHoverBorder)}
             aria-invalid={!!errors.title}
             aria-describedby="title-error"
             {...register("title", { onChange: () => clearErrors("title") })}
@@ -222,7 +226,7 @@ export default function HomePostForm({
             id="body"
             maxLength={LIMITS.postBody}
             placeholder="本文"
-            className={cn(articleField, articleBodyText, "min-h-72")}
+            className={cn(articleField, articleBodyText, "min-h-72", noHoverBorder)}
             aria-invalid={!!errors.body}
             aria-describedby="body-error"
             {...register("body", { onChange: () => clearErrors("body") })}

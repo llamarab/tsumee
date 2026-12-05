@@ -34,6 +34,7 @@ export const FLASH_MESSAGES = {
   "signed-up": "登録しました。ログインしてください",
   "login-required": "ログインしてください",
   "logged-out": "ログアウトしました",
+  "account-deleted": "アカウントを削除しました",
 } as const;
 
 export type FlashKey = keyof typeof FLASH_MESSAGES;

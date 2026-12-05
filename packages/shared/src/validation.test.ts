@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { LIMITS } from "./limits";
 import {
+  changeEmailSchema,
+  changePasswordFormSchema,
   createGroupSchema,
+  deleteAccountSchema,
   createPostSchema,
   deleteGroupSchema,
   firstError,
@@ -12,6 +15,7 @@ import {
   joinGroupSchema,
   resendSignupCodeSchema,
   signupCodeFormSchema,
+  updateUsernameSchema,
   verifySignupSchema,
   loginSchema,
   memberActionSchema,
@@ -162,6 +166,49 @@ describe("認証コード(登録のメールアドレスの確認)", () => {
     expect(errorOf(verifySignupSchema, { token: "abc", code: "123456" })).toBe(
       "入力内容が正しくありません",
     );
+  });
+});
+
+describe("登録内容の変更・アカウントの削除", () => {
+  it("ユーザー名は登録と同じルール", () => {
+    expect(updateUsernameSchema.parse({ username: " 太郎 " }).username).toBe("太郎");
+    expect(errorOf(updateUsernameSchema, { username: " " })).toBe("ユーザー名を入力してください");
+  });
+
+  it("パスワードの変更は、今のパスワードが必要で、新しいほうは登録と同じルール。確認用と一致を見る", () => {
+    const ok = {
+      currentPassword: "old",
+      newPassword: "newpassword",
+      newPasswordConfirm: "newpassword",
+    };
+    expect(errorOf(changePasswordFormSchema, ok)).toBeUndefined();
+    expect(errorOf(changePasswordFormSchema, { ...ok, currentPassword: "" })).toBe(
+      "今のパスワードを入力してください",
+    );
+    expect(
+      errorOf(changePasswordFormSchema, {
+        ...ok,
+        newPassword: "short",
+        newPasswordConfirm: "short",
+      }),
+    ).toBe(`パスワードは${LIMITS.passwordMin}文字以上にしてください`);
+    expect(errorOf(changePasswordFormSchema, { ...ok, newPasswordConfirm: "other" })).toBe(
+      "パスワードが一致しません",
+    );
+  });
+
+  it("メールアドレスの変更は、形式と今のパスワードを見る", () => {
+    expect(errorOf(changeEmailSchema, { email: "a@example.com", password: "x" })).toBeUndefined();
+    expect(errorOf(changeEmailSchema, { email: "", password: "x" })).toBe(
+      "メールアドレスを入力してください",
+    );
+    expect(errorOf(changeEmailSchema, { email: "a", password: "x" })).toBe(
+      "メールアドレスの形式が正しくありません",
+    );
+  });
+
+  it("アカウントの削除は、パスワードが必要", () => {
+    expect(errorOf(deleteAccountSchema, { password: "" })).toBe("今のパスワードを入力してください");
   });
 });
 

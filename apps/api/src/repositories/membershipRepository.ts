@@ -100,3 +100,18 @@ export async function removeMember(groupId: Id, userId: Id, db: Db = prisma): Pr
 export async function removeAllMembers(groupId: Id, db: Db = prisma): Promise<void> {
   await db.groupMembership.deleteMany({ where: { groupId } });
 }
+
+/** そのグループの、指定したユーザー以外の管理者のうち、一番早く参加した人の id(いなければ null) */
+export async function findOtherAdminId(groupId: Id, excludeUserId: Id): Promise<bigint | null> {
+  const membership = await prisma.groupMembership.findFirst({
+    where: { groupId, role: "admin", userId: { not: excludeUserId } },
+    select: { userId: true },
+    orderBy: { id: "asc" },
+  });
+  return membership?.userId ?? null;
+}
+
+/** ユーザーを、参加しているすべてのグループから外す(アカウントを消すとき) */
+export async function removeAllMembershipsOfUser(userId: Id, db: Db = prisma): Promise<void> {
+  await db.groupMembership.deleteMany({ where: { userId } });
+}

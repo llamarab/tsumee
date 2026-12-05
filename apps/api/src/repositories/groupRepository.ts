@@ -36,3 +36,21 @@ export async function updateGroup(
 export async function deleteGroup(groupId: Id, db: Db = prisma): Promise<void> {
   await db.groupTable.delete({ where: { id: groupId } });
 }
+
+/** ユーザーが作成者のグループ(作った順) */
+export function listGroupsCreatedBy(userId: Id) {
+  return prisma.groupTable.findMany({
+    where: { createdBy: userId },
+    select: { id: true, name: true },
+    orderBy: { id: "asc" },
+  });
+}
+
+/** グループの作成者を変える(アカウントを消すとき、ほかの管理者に引き継ぐ) */
+export async function transferOwnership(
+  groupId: Id,
+  newOwnerId: Id,
+  db: Db = prisma,
+): Promise<void> {
+  await db.groupTable.update({ where: { id: groupId }, data: { createdBy: newOwnerId } });
+}

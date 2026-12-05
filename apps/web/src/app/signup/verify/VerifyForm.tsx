@@ -13,6 +13,8 @@ import FieldError from "@/components/FieldError";
 import PageContainer from "@/components/PageContainer";
 import { withNext } from "@/lib/nextPath";
 import { resendSignupCode, verifySignupCode, type ResendState, type VerifyState } from "./actions";
+import { emphasisText } from "@/lib/textStyles";
+import { cn } from "@/lib/utils";
 
 type FormInput = z.input<typeof signupCodeFormSchema>;
 type FormOutput = z.output<typeof signupCodeFormSchema>;
@@ -73,7 +75,7 @@ export default function VerifyForm({
     <PageContainer size="narrow">
       <h1>認証コードの入力</h1>
       <p className="mb-4 text-sm">
-        <span className="font-bold break-all">{email}</span>{" "}
+        <span className={cn("break-all", emphasisText)}>{email}</span>{" "}
         に6桁の認証コードを送りました。メールに書かれたコードを入力してください(有効期限は10分です)。
       </p>
       <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">

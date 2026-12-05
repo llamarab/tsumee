@@ -32,3 +32,11 @@ export async function findOrCreateInviteCode(groupId: Id, createdBy: Id): Promis
 export async function deleteInviteCodeOfGroup(groupId: Id, db: Db = prisma): Promise<void> {
   await db.inviteCode.deleteMany({ where: { groupId } });
 }
+
+/**
+ * ユーザーが作った招待コードを消す(アカウントを消すとき)。
+ * そのグループの招待コードは、次に誰かがコピーするときに作り直される
+ */
+export async function deleteInviteCodesCreatedBy(userId: Id, db: Db = prisma): Promise<void> {
+  await db.inviteCode.deleteMany({ where: { createdBy: userId } });
+}

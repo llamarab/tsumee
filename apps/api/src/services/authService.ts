@@ -1,6 +1,14 @@
 import crypto from "node:crypto";
 import type { User } from "@noname/db";
 import { sendMail } from "../mailer";
+import {
+  CODE_TTL_MS,
+  codeMatches,
+  generateCode,
+  hashCode,
+  MAX_CODE_ATTEMPTS,
+  RESEND_INTERVAL_MS,
+} from "./verificationCode";
 import { hashPassword, verifyPassword } from "../password";
 import { runInTransaction } from "../repositories/db";
 import * as pendingSignupRepository from "../repositories/pendingSignupRepository";
@@ -17,29 +25,10 @@ const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 30;
 // 2. verifySignup: コードが合っていたら users に作り、仮登録を消す
 // 3. resendSignupCode: コードを送り直す
 
-// コードの有効期限(10分)
-const CODE_TTL_MS = 1000 * 60 * 10;
-// コードを間違えられる回数(6桁を総当たりで当てられないように)
-export const MAX_CODE_ATTEMPTS = 5;
-// コードを送り直せるまでの時間(60秒。メールを大量に送らせないように)
-export const RESEND_INTERVAL_MS = 1000 * 60;
+// コードの作り方・期限・回数のルールは verificationCode.ts(メールアドレスの変更と同じ)
+export { MAX_CODE_ATTEMPTS, RESEND_INTERVAL_MS } from "./verificationCode";
 
-/** 6桁の認証コードを作る(000000〜999999。暗号用の乱数を使う) */
-function generateCode(): string {
-  return crypto.randomInt(0, 1_000_000).toString().padStart(6, "0");
-}
-
-/** コードのハッシュ。DB にはコードそのものではなく、これを入れる */
-function hashCode(code: string): string {
-  return crypto.createHash("sha256").update(code).digest("hex");
-}
-
-/** 入力されたコードが、DB のハッシュと合うか(かかる時間で中身を推測されないように比べる) */
-function codeMatches(code: string, codeHash: string): boolean {
-  return crypto.timingSafeEqual(Buffer.from(hashCode(code)), Buffer.from(codeHash));
-}
-
-/** 認証コードのメールを送る */
+/** 登録の認証コードのメールを送る */
 async function sendCodeMail(email: string, code: string): Promise<void> {
   await sendMail({
     to: email,

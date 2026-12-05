@@ -35,6 +35,12 @@ export async function deletePost(uuid: string, db: Db = prisma): Promise<void> {
   await db.post.delete({ where: { uuid } });
 }
 
+/** ユーザーの投稿を、グループとの紐付けごと全部消す(アカウントを消すとき) */
+export async function deletePostsOfAuthor(authorId: Id, db: Db = prisma): Promise<void> {
+  await db.postGroup.deleteMany({ where: { post: { authorId } } });
+  await db.post.deleteMany({ where: { authorId } });
+}
+
 // ---------- 投稿とグループの紐付け ----------
 
 /** 投稿をグループに載せる */

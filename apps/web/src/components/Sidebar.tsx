@@ -7,10 +7,11 @@ import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/compone
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Home01Icon, NoteIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { emphasisText } from "@/lib/textStyles";
 
 // サイドバーの文字の見た目は2種類にする。
 // カテゴリ(ホーム・投稿一覧・グループ)は、一回り大きい太字で字間を広げ、見出しらしくする
-const categoryText = "text-base font-bold tracking-wider text-foreground/75";
+const categoryText = cn("text-base", emphasisText);
 // グループ名などふつうの文字は、太字にせず字間も広げない(カテゴリとの差をはっきりさせ、読みやすくする)
 const sidebarText = "text-sm font-medium text-foreground/80";
 
@@ -39,11 +40,7 @@ export default async function Sidebar() {
         <Link href="/home" className={cn(sidebarText, "rounded-lg bg-card px-4 py-2 no-underline")}>
           サイトアイコン
         </Link>
-        <AccountDialog
-          username={user.username}
-          email={user.email}
-          postListView={user.postListView}
-        />
+        <AccountDialog username={user.username} email={user.email} />
       </div>
 
       {/*

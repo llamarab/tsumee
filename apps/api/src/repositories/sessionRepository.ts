@@ -1,5 +1,5 @@
 import { prisma } from "@noname/db";
-import type { Id } from "./db";
+import type { Db, Id } from "./db";
 
 // ログインのセッション(sessions)の DB とのやり取り
 
@@ -25,4 +25,14 @@ export async function findSessionOwnerId(token: string): Promise<bigint | null> 
 /** セッションを消す(同時に消されていてもエラーにしない) */
 export async function deleteSession(token: string): Promise<void> {
   await prisma.session.deleteMany({ where: { id: token } });
+}
+
+/** ユーザーのセッションのうち、指定したもの以外を消す(パスワードを変えたとき、ほかの端末をログアウトさせる) */
+export async function deleteOtherSessions(userId: Id, keepToken: string): Promise<void> {
+  await prisma.session.deleteMany({ where: { userId, id: { not: keepToken } } });
+}
+
+/** ユーザーのセッションを全部消す(アカウントを消すとき) */
+export async function deleteAllSessionsOfUser(userId: Id, db: Db = prisma): Promise<void> {
+  await db.session.deleteMany({ where: { userId } });
 }

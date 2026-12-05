@@ -30,11 +30,13 @@ model User {
   // ダイアログの「次回から表示しない」で false になる
   confirmPrivatePost Boolean      @default(true) @map("confirm_private_post")
 
-  createdGroups  GroupTable[]      @relation("GroupCreatedBy")
-  memberships    GroupMembership[]
-  createdInvites InviteCode[]      @relation("InviteCreatedBy")
-  posts          Post[]
-  sessions       Session[]
+  createdGroups      GroupTable[]        @relation("GroupCreatedBy")
+  memberships        GroupMembership[]
+  createdInvites     InviteCode[]        @relation("InviteCreatedBy")
+  posts              Post[]
+  sessions           Session[]
+  // メールアドレスの変更待ち(なければ null)
+  pendingEmailChange PendingEmailChange?
 
   @@map("users")
 }
@@ -145,6 +147,27 @@ model PendingSignup {
   // 同じメールアドレスで登録し直したとき、古い仮登録を探して消す
   @@index([email])
   @@map("pending_signups")
+}
+
+// メールアドレスの変更待ち(新しいアドレスの確認待ち)。認証コードが合ったら users の email を変えて、ここからは消す。
+// 1人1つまで(変更をやり直したら、前のものは上書きする)
+model PendingEmailChange {
+  id         BigInt   @id @default(autoincrement())
+  userId     BigInt   @unique @map("user_id")
+  // 変更後のメールアドレス(ここに認証コードを送る)
+  newEmail   String   @map("new_email") @db.VarChar(255)
+  // 認証コード(6桁)そのものではなく、SHA-256 のハッシュを入れる
+  codeHash   String   @map("code_hash") @db.VarChar(64)
+  // コードを間違えた回数(上限を超えたら、このコードは使えない)
+  attempts   Int      @default(0)
+  expiresAt  DateTime @map("expires_at")
+  // 最後にコードを送った時刻(すぐに何度も送り直せないようにする)
+  lastSentAt DateTime @map("last_sent_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("pending_email_changes")
 }
 
 // ログインセッション

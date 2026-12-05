@@ -52,17 +52,19 @@ const groupDescription = optionalText("グループの説明", LIMITS.groupDescr
 const postTitle = requiredText("タイトル", LIMITS.postTitle);
 const postBody = requiredText("本文", LIMITS.postBody);
 
-export const signupSchema = z.object({
-  username: requiredText("ユーザー名", LIMITS.username),
-  email: requiredText("メールアドレス", LIMITS.email).pipe(
-    z.email("メールアドレスの形式が正しくありません"),
-  ),
-  // パスワードは空白も含めてそのまま使う(trim しない)
-  password: z
-    .string(INVALID)
-    .min(LIMITS.passwordMin, `パスワードは${LIMITS.passwordMin}文字以上にしてください`)
-    .max(LIMITS.passwordMax, `パスワードは${LIMITS.passwordMax}文字以内にしてください`),
-});
+const username = requiredText("ユーザー名", LIMITS.username);
+const email = requiredText("メールアドレス", LIMITS.email).pipe(
+  z.email("メールアドレスの形式が正しくありません"),
+);
+// パスワードは空白も含めてそのまま使う(trim しない)
+const newPassword = z
+  .string(INVALID)
+  .min(LIMITS.passwordMin, `パスワードは${LIMITS.passwordMin}文字以上にしてください`)
+  .max(LIMITS.passwordMax, `パスワードは${LIMITS.passwordMax}文字以内にしてください`);
+// 本人の確認に入れてもらう、今のパスワード(ルールは見せず、空かどうかだけ確かめる)
+const currentPassword = z.string(INVALID).min(1, "今のパスワードを入力してください");
+
+export const signupSchema = z.object({ username, email, password: newPassword });
 
 // アカウント登録の画面用(ブラウザでのチェック。React Hook Form で使う)。
 // signupSchema に確認用のパスワードを足し、一致しているかを確かめる。
@@ -106,6 +108,32 @@ export const resendSignupCodeSchema = z.object({ token: signupTokenSchema });
 
 // コード入力の画面用(ブラウザでのチェック。React Hook Form で使う)
 export const signupCodeFormSchema = z.object({ code: signupCodeSchema });
+
+// ---- 登録内容の変更・アカウントの削除 ----
+
+export const updateUsernameSchema = z.object({ username });
+
+// パスワードの変更(API で使う)
+export const changePasswordSchema = z.object({ currentPassword, newPassword });
+
+// パスワードの変更の画面用。確認用のパスワードを足し、一致しているかを確かめる
+export const changePasswordFormSchema = changePasswordSchema
+  .extend({
+    newPasswordConfirm: z.string(INVALID).min(1, "確認用のパスワードを入力してください"),
+  })
+  .refine((data) => data.newPassword === data.newPasswordConfirm, {
+    message: "パスワードが一致しません",
+    path: ["newPasswordConfirm"],
+  });
+
+// メールアドレスの変更(新しいアドレスに認証コードを送る)
+export const changeEmailSchema = z.object({ email, password: currentPassword });
+
+// メールアドレスの変更の認証コード
+export const emailChangeCodeSchema = z.object({ code: signupCodeSchema });
+
+// アカウントの削除(本人の確認にパスワードを入れてもらう)
+export const deleteAccountSchema = z.object({ password: currentPassword });
 
 // ログインでは形式や長さのルールを見せない(ルールを推測されないように、必須だけ確認する)
 const LOGIN_REQUIRED = "メールアドレスとパスワードを入力してください";

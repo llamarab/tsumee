@@ -7,6 +7,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { apiGet } from "@/lib/apiClient";
 import type { ApiPostList, PostListItem, PostListMore } from "@/lib/postDates";
+import { emphasisText } from "@/lib/textStyles";
+import { cn } from "@/lib/utils";
 
 type View = "list" | "card";
 
@@ -106,7 +108,10 @@ export default function PostItems({
                   1行のタイトルでも2行分の高さを取る。フォントは記事ページのタイトルと同じにする
                 */}
                 <p
-                  className="m-0 line-clamp-2 h-[2lh] font-article-title font-bold break-words"
+                  className={cn(
+                    "m-0 line-clamp-2 h-[2lh] font-article-title break-words",
+                    emphasisText,
+                  )}
                   title={post.title}
                 >
                   {post.title}
@@ -133,7 +138,7 @@ export default function PostItems({
                 className="flex items-baseline gap-3 px-3 py-2 text-inherit no-underline hover:ring-1 hover:ring-hover-border hover:ring-inset"
               >
                 {/* タイトルは記事ページと同じフォント(Zen Kaku Gothic New)にする */}
-                <span className="min-w-0 flex-1 truncate font-article-title font-bold">
+                <span className={cn("min-w-0 flex-1 truncate font-article-title", emphasisText)}>
                   {post.title}
                 </span>
                 <span className="shrink-0 text-sm text-muted-foreground">{post.authorName}</span>
