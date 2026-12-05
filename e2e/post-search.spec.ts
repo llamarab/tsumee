@@ -21,20 +21,33 @@ test.describe("投稿一覧の検索", () => {
     await expect(list.getByText("朝の日記")).toBeVisible();
     await expect(list.getByText("夜のメモ")).toBeVisible();
 
-    // 本文の言葉でも探せる
+    // ふだんは検索欄を出さず、虫眼鏡を押すと出る
     const searchBox = page.getByRole("searchbox", { name: "投稿を検索" });
+    await expect(searchBox).toBeHidden();
+    await page.getByRole("button", { name: "検索", exact: true }).click();
+    await expect(searchBox).toBeFocused();
+
+    // 本文の言葉でも探せる
     await searchBox.fill("読書");
     await expect(page).toHaveURL(/\/posts\?q=%E8%AA%AD%E6%9B%B8/);
     await expect(list.getByText("夜のメモ")).toBeVisible();
     await expect(list.getByText("朝の日記")).toBeHidden();
 
-    // 再読み込みしても、検索した状態が残る
+    // 再読み込みしても、検索欄が開いたまま、検索した状態が残る
     await page.reload();
     await expect(searchBox).toHaveValue("読書");
     await expect(list.getByText("朝の日記")).toBeHidden();
 
     // 消すと、すべての投稿に戻る
     await searchBox.fill("");
+    await expect(page).toHaveURL(/\/posts$/);
+    await expect(list.getByText("朝の日記")).toBeVisible();
+
+    // 検索中に虫眼鏡をもう一度押すと、検索をやめて閉じる
+    await searchBox.fill("読書");
+    await expect(page).toHaveURL(/\?q=/);
+    await page.getByRole("button", { name: "検索をやめる" }).click();
+    await expect(searchBox).toBeHidden();
     await expect(page).toHaveURL(/\/posts$/);
     await expect(list.getByText("朝の日記")).toBeVisible();
   });
@@ -46,6 +59,7 @@ test.describe("投稿一覧の検索", () => {
     await writePost(page, "朝の日記", "ジョギングをした");
 
     await page.goto("/posts");
+    await page.getByRole("button", { name: "検索", exact: true }).click();
     await page.getByRole("searchbox", { name: "投稿を検索" }).fill("%");
 
     await expect(page.getByText("「%」に一致する投稿はありません")).toBeVisible();

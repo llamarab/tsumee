@@ -26,7 +26,7 @@ export default function PostList({
   view: View;
   /** 表示のしかたと、切り替えのリンク(loadPostPeriod で作る) */
   period: PostPeriod;
-  /** 検索欄と、検索中のキーワード(投稿一覧ページだけ。左端に検索欄を置く) */
+  /** 検索(虫眼鏡のボタンと検索欄)と、検索中のキーワード(投稿一覧ページだけ。📅の左に置く) */
   search?: { box: ReactNode; query: string };
 }) {
   const { mode, nav, hrefs } = period;
@@ -45,9 +45,10 @@ export default function PostList({
         左右の列を同じ幅にしている)。すべてのときは真ん中を空けておく
       */}
       <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <div>{search?.box}</div>
+        <div />
         <div>{nav && <PostPeriodNav {...nav} />}</div>
-        <div className="flex justify-end gap-1">
+        <div className="flex items-center justify-end gap-1">
+          {search?.box}
           {/*
             📅を押すたびに「すべて」と「日付ごと(月ごと)」が切り替わる。日付ごと・月ごとのときは押された見た目にする。
             日付ごとか月ごとかは、真ん中の日付を押して開くカレンダーの「月｜日」で選ぶ

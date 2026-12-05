@@ -99,9 +99,12 @@ export default function PostItems({
         <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
           {allPosts.map((post) => (
             <li key={post.uuid}>
+              {/*
+                マウスを乗せると、枠の色はそのままで少し浮く(上に動いて影が付く)
+              */}
               <Link
                 href={postHref(post.uuid)}
-                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline hover:border-hover-border"
+                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 {/*
                   カードの大きさをそろえるため、タイトルは2行まで(超えた分は「…」)にし、
