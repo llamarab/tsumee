@@ -17,7 +17,7 @@ const sidebarText = "text-sm font-medium text-foreground/80";
 // サイドバーのカテゴリ(ホーム・投稿一覧・グループ)のリンクの見た目
 const navLinkClass = cn(
   categoryText,
-  "-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 no-underline transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+  "-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 no-underline transition-colors outline-none hover:bg-sidebar-accent hover:ring-1 hover:ring-hover-border hover:ring-inset focus-visible:ring-2 focus-visible:ring-ring/50",
 );
 
 // グループの行に出す、参加している人のアイコンの最大数(これより多いと「+人数」にまとめる)
@@ -76,7 +76,7 @@ export default async function Sidebar() {
       <h2
         className={cn(
           categoryText,
-          "group/heading m-0 -mx-2 mb-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-sidebar-accent has-[[aria-expanded=true]]:bg-sidebar-accent",
+          "group/heading m-0 -mx-2 mb-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-sidebar-accent hover:ring-1 hover:ring-hover-border hover:ring-inset has-[[aria-expanded=true]]:bg-sidebar-accent",
         )}
       >
         <HugeiconsIcon
@@ -98,7 +98,7 @@ export default async function Sidebar() {
               key={g.id}
               href={`/groups/${g.id}`}
               // ふだんは白(サイドバーと同じ色)、ホバーしたらごく薄い橙に変える
-              className="flex items-center gap-2 rounded-lg bg-card px-2 py-1.5 text-inherit no-underline transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="flex items-center gap-2 rounded-lg bg-card px-2 py-1.5 text-inherit no-underline transition-colors outline-none hover:bg-sidebar-accent hover:ring-1 hover:ring-hover-border hover:ring-inset focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <Avatar size="sm">
                 <AvatarFallback className="bg-avatar text-xs text-foreground">

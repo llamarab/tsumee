@@ -8,9 +8,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
   --font-heading: var(--font-sans);
-  /* 記事のタイトルと本文用の明朝体(倫明朝)。className="font-article" で使う */
+  /* 記事の本文用のフォント。今はアプリ全体と同じ(Zen Kaku Gothic New)。className="font-article" で使う */
   --font-article: var(--font-sans);
   /* 記事のタイトル用のフォント。今はアプリ全体と同じ(Zen Kaku Gothic New)。className="font-article-title" で使う */
   --font-article-title: var(--font-sans);
@@ -29,6 +28,7 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-hover-border: var(--hover-border);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -81,6 +81,8 @@
   --border: oklch(0.91 0.04 65);
   --input: oklch(0.91 0.04 65);
   --ring: oklch(0.78 0.13 55);
+  /* マウスを乗せたときの枠の色(テラコッタ。primary のオレンジを暗くした色)。hover:border-hover-border などで使う */
+  --hover-border: oklch(0.55 0.15 42);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -121,6 +123,7 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.6 0.14 50);
+  --hover-border: oklch(0.65 0.14 45);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

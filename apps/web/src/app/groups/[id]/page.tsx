@@ -60,7 +60,7 @@ export default async function GroupDetailPage({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           {/* グループ名はほかの文字より少し大きくする */}
-          <h1 className="text-xl/snug break-words">{group.name}</h1>
+          <h1 className="text-xl/snug font-bold break-words">{group.name}</h1>
           {/*
             説明の長さや有無で下の投稿一覧の位置がずれないよう、常に1行分の高さにする。
             長い説明は「…」で省略し、マウスを乗せると全文が出る

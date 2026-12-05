@@ -12,7 +12,7 @@ import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 
 const itemClass =
-  "block w-full rounded-md px-2 py-1.5 text-left text-sm text-inherit no-underline transition-colors hover:bg-accent outline-none focus-visible:bg-accent";
+  "block w-full rounded-md px-2 py-1.5 text-left text-sm text-inherit no-underline transition-colors hover:bg-accent hover:ring-1 hover:ring-hover-border hover:ring-inset outline-none focus-visible:bg-accent";
 
 /**
  * サイドバーの「グループ」の右に出す＋ボタン。押すと「作成」「参加」を選べる。
@@ -39,7 +39,7 @@ export default function AddGroupMenu({ className }: { className?: string }) {
           size="icon-xs"
           aria-label="グループを追加"
           className={cn(
-            "rounded-md text-foreground/60 hover:bg-card hover:text-foreground aria-expanded:bg-card",
+            "rounded-md text-foreground/60 hover:bg-card hover:text-foreground hover:ring-1 hover:ring-hover-border hover:ring-inset aria-expanded:bg-card",
             className,
           )}
         >

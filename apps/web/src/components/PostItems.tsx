@@ -99,14 +99,14 @@ export default function PostItems({
             <li key={post.uuid}>
               <Link
                 href={postHref(post.uuid)}
-                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline hover:bg-accent"
+                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline hover:border-hover-border hover:bg-accent"
               >
                 {/*
                   カードの大きさをそろえるため、タイトルは2行まで(超えた分は「…」)にし、
                   1行のタイトルでも2行分の高さを取る。フォントは記事ページのタイトルと同じにする
                 */}
                 <p
-                  className="m-0 line-clamp-2 h-[2lh] font-article-title break-words"
+                  className="m-0 line-clamp-2 h-[2lh] font-article-title font-bold break-words"
                   title={post.title}
                 >
                   {post.title}
@@ -130,10 +130,12 @@ export default function PostItems({
             <li key={post.uuid} className="border-b border-border">
               <Link
                 href={postHref(post.uuid)}
-                className="flex items-baseline gap-3 px-3 py-2 text-inherit no-underline hover:bg-accent"
+                className="flex items-baseline gap-3 px-3 py-2 text-inherit no-underline hover:bg-accent hover:ring-1 hover:ring-hover-border hover:ring-inset"
               >
                 {/* タイトルは記事ページと同じフォント(Zen Kaku Gothic New)にする */}
-                <span className="min-w-0 flex-1 truncate font-article-title">{post.title}</span>
+                <span className="min-w-0 flex-1 truncate font-article-title font-bold">
+                  {post.title}
+                </span>
                 <span className="shrink-0 text-sm text-muted-foreground">{post.authorName}</span>
                 <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                   {isDayMode ? formatTime(post.createdAt) : formatDate(post.createdAt)}

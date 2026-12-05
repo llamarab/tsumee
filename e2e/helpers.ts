@@ -37,7 +37,7 @@ export async function fillSignupForm(page: Page, user: { username: string; email
   await page.getByLabel("メールアドレス").fill(user.email);
   await page.getByLabel("パスワード", { exact: true }).fill(PASSWORD);
   await page.getByLabel("パスワード(確認用)").fill(PASSWORD);
-  await page.getByRole("button", { name: "認証コードを送る" }).click();
+  await page.getByRole("button", { name: "次へ" }).click();
   await expect(page).toHaveURL(/\/signup\/verify/);
 }
 

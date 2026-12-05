@@ -11,7 +11,7 @@ test.describe("新規登録", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByText("ユーザー名を入力してください")).toBeHidden();
 
-    await page.getByRole("button", { name: "認証コードを送る" }).click();
+    await page.getByRole("button", { name: "次へ" }).click();
 
     await expect(page.getByText("ユーザー名を入力してください")).toBeVisible();
     await expect(page.getByText("メールアドレスを入力してください")).toBeVisible();
@@ -23,7 +23,7 @@ test.describe("新規登録", () => {
 
   test("エラーが出た欄に入力すると、その欄のエラーだけ消える", async ({ page }) => {
     await page.goto("/signup");
-    await page.getByRole("button", { name: "認証コードを送る" }).click();
+    await page.getByRole("button", { name: "次へ" }).click();
     await expect(page.getByText("ユーザー名を入力してください")).toBeVisible();
 
     await page.getByLabel("ユーザー名").fill("t");
@@ -39,7 +39,7 @@ test.describe("新規登録", () => {
     await page.getByLabel("メールアドレス").fill(user.email);
     await page.getByLabel("パスワード", { exact: true }).fill(PASSWORD);
     await page.getByLabel("パスワード(確認用)").fill(`${PASSWORD}x`);
-    await page.getByRole("button", { name: "認証コードを送る" }).click();
+    await page.getByRole("button", { name: "次へ" }).click();
 
     await expect(page.getByText("パスワードが一致しません")).toBeVisible();
     // パスワードの欄を直すと、確認用の「一致しません」も消える
@@ -57,7 +57,7 @@ test.describe("新規登録", () => {
     await page.getByLabel("メールアドレス").fill(user.email);
     await page.getByLabel("パスワード", { exact: true }).fill(PASSWORD);
     await page.getByLabel("パスワード(確認用)").fill(PASSWORD);
-    await page.getByRole("button", { name: "認証コードを送る" }).click();
+    await page.getByRole("button", { name: "次へ" }).click();
     await expect(page.getByText("このメールアドレスは既に登録されています")).toBeVisible();
   });
 

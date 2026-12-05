@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, JetBrains_Mono, Zen_Kaku_Gothic_New } from "next/font/google";
-import localFont from "next/font/local";
+import { Zen_Kaku_Gothic_New } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import QueryProvider from "@/components/QueryProvider";
@@ -9,34 +8,6 @@ import ConfirmDialogHost from "@/components/ConfirmDialogHost";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
-
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-// 記事のタイトルと本文に使う明朝体「倫明朝」(SIL OFL 1.1、ライセンスは fonts/rinmincho/OFL.txt)
-// 使うときは className に "font-article" を付ける
-const rinMincho = localFont({
-  src: [
-    { path: "./fonts/rinmincho/RinMincho-Regular.ttf", weight: "400", style: "normal" },
-    { path: "./fonts/rinmincho/RinMincho-Bold.ttf", weight: "700", style: "normal" },
-  ],
-  variable: "--font-rinmincho",
-  display: "swap",
-  // 1ファイル約6MBあるので先読みしない。記事を表示・入力する画面でだけ読み込まれる
-  preload: false,
-  // 読み込みが終わるまで(または失敗したとき)は、端末に入っている明朝体で表示する
-  fallback: ["Yu Mincho", "Hiragino Mincho ProN", "serif"],
-  adjustFontFallback: false,
-});
 
 // アプリ全体の文字に使う角ゴシック「Zen Kaku Gothic New」(Google Fonts、SIL OFL 1.1)。
 // --font-sans に入れるので、font-sans(ふだんの文字)も記事のタイトル・本文もこのフォントになる。
@@ -66,19 +37,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="ja"
-      className={cn(
-        "h-full",
-        "antialiased",
-        geistSans.variable,
-        geistMono.variable,
-        jetbrainsMono.variable,
-        rinMincho.variable,
-        zenKakuGothicNew.variable,
-        "font-sans",
-      )}
-    >
+    <html lang="ja" className={cn("h-full", "antialiased", zenKakuGothicNew.variable, "font-sans")}>
       <body className="flex min-h-full flex-col">
         <QueryProvider>
           <div className="flex flex-1">

@@ -149,7 +149,7 @@ function ModeSwitch({
             "h-8 rounded-md px-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             mode === o.value
               ? "bg-card text-primary shadow-sm"
-              : "text-foreground/60 hover:text-foreground/80",
+              : "text-foreground/60 hover:text-foreground/80 hover:ring-1 hover:ring-hover-border hover:ring-inset",
           )}
         >
           {o.label}
@@ -195,7 +195,7 @@ function DayGrid({
             aria-pressed={isSelected}
             aria-label={d.key}
             className={cn(
-              "relative mx-auto flex size-9 items-center justify-center rounded-md text-sm font-medium tabular-nums transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+              "relative mx-auto flex size-9 items-center justify-center rounded-md text-sm font-medium tabular-nums transition-colors outline-none hover:bg-accent hover:ring-1 hover:ring-hover-border hover:ring-inset focus-visible:ring-2 focus-visible:ring-ring/50",
               !d.inMonth
                 ? "text-muted-foreground/40"
                 : isSelected
@@ -236,7 +236,7 @@ function MonthGrid({
             onClick={() => onSelect(key)}
             aria-pressed={isSelected}
             className={cn(
-              "relative flex h-11 items-center justify-center rounded-md text-sm font-medium tabular-nums transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+              "relative flex h-11 items-center justify-center rounded-md text-sm font-medium tabular-nums transition-colors outline-none hover:bg-accent hover:ring-1 hover:ring-hover-border hover:ring-inset focus-visible:ring-2 focus-visible:ring-ring/50",
               isSelected ? "text-primary" : "text-foreground/70",
             )}
           >
@@ -271,7 +271,7 @@ function SelectBox({
         <button
           type="button"
           aria-label={label}
-          className="flex h-10 items-center gap-3 rounded-lg bg-muted/70 pr-3.5 pl-4 text-sm font-medium text-foreground/75 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="flex h-10 items-center gap-3 rounded-lg bg-muted/70 pr-3.5 pl-4 text-sm font-medium text-foreground/75 transition-colors outline-none hover:bg-muted hover:ring-1 hover:ring-hover-border hover:ring-inset focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {current?.label}
           {/* ▼ */}

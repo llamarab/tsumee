@@ -42,7 +42,7 @@ export default function LauncherTile({
   const isSmall = size === "sm";
   const isToggle = selected !== undefined;
   const className = cn(
-    "flex flex-col items-center rounded-lg px-1 text-inherit no-underline transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50",
+    "flex flex-col items-center rounded-lg px-1 text-inherit no-underline transition-colors outline-none hover:bg-muted hover:ring-1 hover:ring-hover-border hover:ring-inset focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50",
     isSmall ? "w-16 gap-1 py-1.5 text-[11px]" : "w-24 gap-1.5 py-2.5 text-xs",
     tone === "success" && "text-primary",
     tone === "error" && "text-destructive",
