@@ -2,7 +2,6 @@ import { getCurrentUser } from "@/lib/session";
 import { getGroup } from "@/lib/groups";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, groupIdParam } from "@noname/shared/validation";
-import LeaveGroupButton from "./LeaveGroupButton";
 import GroupMenu from "./GroupMenu";
 import PostList from "@/components/PostList";
 import PageContainer from "@/components/PageContainer";
@@ -74,6 +73,7 @@ export default async function GroupDetailPage({
         </div>
         <GroupMenu
           groupId={groupId}
+          groupName={group.name}
           inviteCode={group.inviteCode}
           isAdmin={isAdmin}
           memberCount={group.members.length}
@@ -87,11 +87,6 @@ export default async function GroupDetailPage({
         posts={postList.posts}
         more={postList.more}
       />
-
-      {/*
-        作成者はグループを抜けられない(グループの削除は、編集ページの保存ボタンの横にある)
-      */}
-      {!isOwner && <LeaveGroupButton groupId={groupId} groupName={group.name} />}
     </PageContainer>
   );
 }

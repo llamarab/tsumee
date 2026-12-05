@@ -7,6 +7,7 @@ import {
   ArrowLeft01Icon,
   Key01Icon,
   Link01Icon,
+  Logout03Icon,
   Settings02Icon,
   Tick02Icon,
   UserAdd01Icon,
@@ -15,22 +16,28 @@ import {
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import LauncherTile from "@/components/LauncherTile";
+import { useConfirm } from "@/stores/confirmStore";
+import { leaveGroup } from "./actions";
 import MembersDialog from "./MembersDialog";
 import { useInviteLink, type InviteCopyKind } from "./useInviteLink";
 
 /**
  * グループ名の右端に出すランチャー(ブロックのアイコンのボタン)。
- * 押すと「メンバー」「招待」「編集」のタイルが並んだパネルが開く。
+ * 押すと「メンバー」「招待」「編集」「脱退」のタイルが並んだパネルが開く。
+ * (「編集」は管理者だけ。「脱退」は作成者以外。作成者はグループを抜けられない)
  * 「招待」を押すと、パネルの中身が「リンク」「コード」(どちらをコピーするか)と「戻る」に切り替わる。
  */
 export default function GroupMenu({
   groupId,
+  groupName,
   inviteCode,
   isAdmin,
   isOwner,
   memberCount,
 }: {
   groupId: number;
+  /** 脱退の確認ダイアログに出す */
+  groupName: string;
   /** 既にある招待コード。無ければ null(最初にコピーするときに作る) */
   inviteCode: string | null;
   /** 管理者だけ「編集」を出す(メンバー一覧の除名ボタンも) */
@@ -44,6 +51,25 @@ export default function GroupMenu({
   // パネルに出すもの。menu: メンバー・招待・編集、invite: リンク・コード・戻る
   const [panel, setPanel] = useState<"menu" | "invite">("menu");
   const invite = useInviteLink(groupId, inviteCode);
+  const confirm = useConfirm();
+
+  // 脱退。パネルを閉じてから、確認ダイアログを出す(「抜ける」を押したら脱退する)
+  function confirmLeave() {
+    setIsMenuOpen(false);
+    confirm({
+      title: `「${groupName}」から抜けますか?`,
+      description: (
+        <>
+          あなたがこのグループに投稿した記事は、このグループから外れます。
+          他のグループにも公開している記事は、そちらでは引き続き公開されます。
+          どこにも公開されていない記事は、あなただけが見られる非公開の投稿になります。
+        </>
+      ),
+      confirmLabel: "抜ける",
+      action: leaveGroup,
+      children: <input type="hidden" name="groupId" value={groupId} />,
+    });
+  }
 
   // 「リンク」「コード」のタイルの見た目。コピーの結果は、押したほうのタイルにだけ出す
   function copyTile(kind: InviteCopyKind) {
@@ -129,6 +155,15 @@ export default function GroupMenu({
                   label="編集"
                   title="グループを編集"
                   href={`/groups/${groupId}/edit`}
+                />
+              )}
+              {!isOwner && (
+                <LauncherTile
+                  size="sm"
+                  visual={<TileIcon icon={Logout03Icon} />}
+                  label="脱退"
+                  title="このグループを抜ける"
+                  onClick={confirmLeave}
                 />
               )}
             </div>

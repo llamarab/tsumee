@@ -58,10 +58,11 @@
     このアプリの色
     - メイン(ボタンやリンクなど): 橙
     - 背景: 白 / 文字: 黒
-    - 補助(枠線・薄い背景・サイドバーなど): 橙を薄めた色
+    - 補助(薄い背景・サイドバーなど): 橙を薄めた色
+    - 枠線: 薄いグレー。マウスを乗せるとテラコッタ(--hover-border)になる
   */
-  /* 右側(各ページ)の背景: ごく薄い橙。カード・入力欄・ポップアップは白のままにして浮かせる */
-  --background: oklch(0.975 0.02 70);
+  /* 右側(各ページ)の背景: ごく薄い橙(白に近い)。カード・入力欄・ポップアップは白のままにして浮かせる */
+  --background: oklch(0.982 0.014 70);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -78,8 +79,8 @@
   --accent: oklch(0.95 0.04 65);
   --accent-foreground: oklch(0.145 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.04 65);
-  --input: oklch(0.91 0.04 65);
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.91 0 0);
   --ring: oklch(0.78 0.13 55);
   /* マウスを乗せたときの枠の色(テラコッタ。primary のオレンジを暗くした色)。hover:border-hover-border などで使う */
   --hover-border: oklch(0.55 0.15 42);

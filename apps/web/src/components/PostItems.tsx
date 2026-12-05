@@ -99,7 +99,7 @@ export default function PostItems({
             <li key={post.uuid}>
               <Link
                 href={postHref(post.uuid)}
-                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline hover:border-hover-border hover:bg-accent"
+                className="block h-full rounded-lg border border-border bg-card p-4 text-inherit no-underline hover:border-hover-border"
               >
                 {/*
                   カードの大きさをそろえるため、タイトルは2行まで(超えた分は「…」)にし、
@@ -130,7 +130,7 @@ export default function PostItems({
             <li key={post.uuid} className="border-b border-border">
               <Link
                 href={postHref(post.uuid)}
-                className="flex items-baseline gap-3 px-3 py-2 text-inherit no-underline hover:bg-accent hover:ring-1 hover:ring-hover-border hover:ring-inset"
+                className="flex items-baseline gap-3 px-3 py-2 text-inherit no-underline hover:ring-1 hover:ring-hover-border hover:ring-inset"
               >
                 {/* タイトルは記事ページと同じフォント(Zen Kaku Gothic New)にする */}
                 <span className="min-w-0 flex-1 truncate font-article-title font-bold">
