@@ -41,6 +41,19 @@
   }
 }
 
+/*
+  トーストの幅は、文字の長さに合わせる(短いお知らせで右側が大きく空かないように)。
+  sonner はトーストの幅を決まった値(--width)にしているので、それを上書きし、まん中に寄せる。
+  長い文は、これまでの幅(--width)で折り返す
+*/
+[data-sonner-toaster][data-x-position="center"] [data-sonner-toast] {
+  width: fit-content;
+  max-width: var(--width);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+}
+
 @custom-variant hover-frame {
   @media (hover: hover) {
     [data-hover-frames] &:hover {

@@ -65,7 +65,8 @@ export default function PostPeriodNav({
             variant="ghost"
             size="sm"
             title={`カレンダーから${kind === "day" ? "日付" : "月"}を選ぶ`}
-            className="tabular-nums"
+            // マウスを乗せても、テラコッタの枠は出さない(/posts の中でも)
+            className="tabular-nums hover-frame:border-transparent"
           >
             <span
               key={value}
@@ -108,6 +109,7 @@ function PeriodLink({
         type="button"
         variant="ghost"
         size="icon-sm"
+        className="hover-frame:border-transparent"
         disabled
         aria-label={label}
         title={label}
@@ -117,7 +119,7 @@ function PeriodLink({
     );
   }
   return (
-    <Button asChild variant="ghost" size="icon-sm">
+    <Button asChild variant="ghost" size="icon-sm" className="hover-frame:border-transparent">
       <Link href={href} aria-label={label} title={label}>
         <HugeiconsIcon icon={icon} />
       </Link>

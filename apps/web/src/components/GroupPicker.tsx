@@ -40,11 +40,12 @@ export default function GroupPicker({
           {/*
             ふだんは枠も背景も無く(ページと同じ)、アイコンと文字だけを出す。
             マウスを乗せたり開いたりしたときは、白い背景にして、押せることがわかるよう目立たせる
+            (テラコッタの枠は出さない)
           */}
           <Button
             type="button"
             variant="ghost"
-            className="h-8 max-w-full justify-start rounded-md bg-transparent px-2 font-normal hover:bg-card aria-expanded:bg-card"
+            className="h-8 max-w-full justify-start rounded-md bg-transparent px-2 font-normal hover:bg-card aria-expanded:bg-card hover-frame:border-transparent"
           >
             <GroupIcon />
             {selectedNames.length > 0 ? (

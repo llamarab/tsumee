@@ -11,7 +11,6 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type * as z from "zod";
-import { toast } from "sonner";
 import { postFieldsSchema } from "@noname/shared/validation";
 import { LIMITS } from "@noname/shared/limits";
 import { cn } from "cn";
@@ -30,7 +29,7 @@ import {
   articleBodyText,
   articleTitleField,
   articleTitleText,
-  articleField,
+  articleBodyField,
 } from "@/lib/articleStyles";
 import {
   AlertDialog,
@@ -91,7 +90,7 @@ export default function HomePostForm({
   });
 
   // 投稿先を選ばずに投稿しようとしたときの確認ダイアログ。
-  // 送る中身を取っておき(「非公開で投稿する」で送る)、中身があるあいだダイアログを開く
+  // 送る中身を取っておき(確認の「投稿する」で送る)、中身があるあいだダイアログを開く
   const [pendingFormData, setPendingFormData] = useState<FormData | null>(null);
   const [dontShowAgain, setDontShowAgain] = useState(false);
   // 「次回から表示しない」を選んだら、ページを読み直さなくてもすぐに出なくなるようにする
@@ -115,14 +114,13 @@ export default function HomePostForm({
   // 最初の HTML(サーバー)では localStorage を読めないので、ブラウザに来てから下書きを入れる
   const isClient = useIsClient();
 
-  // ブラウザに来たら1回だけ、保存してある下書きを入力欄に入れて、トーストで知らせる
+  // ブラウザに来たら1回だけ、保存してある下書きを入力欄に入れる(トーストでは知らせない)
   const restoredRef = useRef(false);
   useEffect(() => {
     if (!isClient || restoredRef.current) return;
     restoredRef.current = true;
     if (draft.title !== "" || draft.body !== "") {
       reset(draft);
-      toast.info("下書きを復元しました", { id: "post-draft-restored" });
     }
   }, [isClient, draft, reset]);
 
@@ -226,7 +224,7 @@ export default function HomePostForm({
             id="body"
             maxLength={LIMITS.postBody}
             placeholder="本文"
-            className={cn(articleField, articleBodyText, "min-h-72", noHoverBorder)}
+            className={cn(articleBodyField, articleBodyText, "min-h-72")}
             aria-invalid={!!errors.body}
             aria-describedby="body-error"
             {...register("body", { onChange: () => clearErrors("body") })}

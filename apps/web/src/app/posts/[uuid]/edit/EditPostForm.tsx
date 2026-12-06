@@ -15,7 +15,7 @@ import FieldError from "@/components/FieldError";
 import PageContainer from "@/components/PageContainer";
 import {
   articleBodyText,
-  articleField,
+  articleBodyField,
   articleTitleField,
   articleTitleText,
 } from "@/lib/articleStyles";
@@ -95,7 +95,7 @@ export default function EditPostForm({
             id="body"
             maxLength={LIMITS.postBody}
             placeholder="本文"
-            className={cn(articleField, articleBodyText, "min-h-72")}
+            className={cn(articleBodyField, articleBodyText, "min-h-72")}
             aria-invalid={!!errors.body}
             aria-describedby="body-error"
             {...register("body", { onChange: () => clearErrors("body") })}

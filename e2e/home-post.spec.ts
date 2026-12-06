@@ -34,7 +34,8 @@ test.describe("/home の投稿フォーム", () => {
 
     await page.reload();
 
-    await expect(page.getByText("下書きを復元しました")).toBeVisible();
+    // 戻したことはトーストでは知らせない(入力欄に戻るだけ)
+    await expect(page.getByText("下書きを復元しました")).toHaveCount(0);
     await expect(page.getByLabel("タイトル")).toHaveValue("下書きのタイトル");
     await expect(page.getByLabel("本文")).toHaveValue("下書きの本文");
   });
@@ -57,7 +58,7 @@ test.describe("/home の投稿フォーム", () => {
     await expect(page.getByLabel("本文")).toHaveValue("本文です");
   });
 
-  test("確認で「非公開で投稿する」を押すと投稿でき、記事のページに移る", async ({ page }) => {
+  test("確認で「投稿する」を押すと非公開で投稿でき、記事のページに移る", async ({ page }) => {
     await signupAndLogin(page);
     await createGroup(page, "E2E のグループ");
     await page.goto("/home");
@@ -65,7 +66,7 @@ test.describe("/home の投稿フォーム", () => {
     await page.getByLabel("タイトル").fill("非公開の記事");
     await page.getByLabel("本文").fill("本文です");
     await page.getByRole("button", { name: "投稿する" }).click();
-    await page.getByRole("button", { name: "非公開で投稿する" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "投稿する" }).click();
 
     await expect(page).toHaveURL(/\/posts\/[0-9a-f-]{36}/);
     await expect(page.getByText("投稿しました")).toBeVisible();

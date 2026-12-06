@@ -23,6 +23,13 @@ export const articleField =
   "h-auto min-h-0 rounded-md border-2 border-neutral-300 bg-card px-3 py-2 shadow-none focus-visible:border-neutral-400 dark:border-input dark:bg-muted/40";
 
 /**
+ * 記事の本文の入力欄(/home と記事の編集画面)。白い背景だけにして、枠は付けない。
+ * 白い背景で、薄い橙のページの上でどこまでが入力欄かはわかるようにしている
+ */
+export const articleBodyField =
+  "h-auto min-h-0 rounded-md border-0 bg-card px-3 py-2 shadow-none dark:bg-muted/40";
+
+/**
  * 記事以外の入力欄(グループ名・説明など)で、記事の入力欄と同じ見た目にするときの文字の指定。
  * articleField と組み合わせて使う(フォントは記事用ではなく、ふつうの文字)
  */
