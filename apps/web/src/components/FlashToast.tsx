@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import {
   FLASH_COOKIE_NAME,
+  FLASH_EMOJI,
   FLASH_ERROR_KEYS,
   FLASH_INFO_KEYS,
   FLASH_MESSAGES,
@@ -35,7 +36,16 @@ export default function FlashToast() {
     } else if (FLASH_ERROR_KEYS.includes(key)) {
       toast.error(message, { id: key });
     } else {
-      toast.success(message, { id: key });
+      // 絵文字を決めてあるお知らせ(投稿・削除)は、アイコンの代わりに絵文字をポンと弾ませて出す
+      const emoji = FLASH_EMOJI[key];
+      toast.success(message, {
+        id: key,
+        icon: emoji && (
+          <span aria-hidden="true" className="animate-pop-in text-base motion-reduce:animate-none">
+            {emoji}
+          </span>
+        ),
+      });
     }
   }, [pathname]);
 

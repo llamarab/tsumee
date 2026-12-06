@@ -7,10 +7,12 @@ import { cn } from "@/lib/utils";
  * - 選んでいる(押されている)ものは、白い板(影付き)と橙のアイコンで、ひと目でわかるようにする
  *   (カレンダーの「月｜日」の切り替えと同じ見た目)
  * - 選んでいないものは灰色のアイコンにし、ホバーで少し濃くする
+ * - 形は丸。押すと少し縮み、離すとポンと弾んで戻る(視差効果を減らす設定では、弾まない)
  */
 export function toolbarButtonClass(selected: boolean) {
   return cn(
-    "hover-frame:border-transparent [&_svg:not([class*='size-'])]:size-4.5",
+    "rounded-full hover-frame:border-transparent [&_svg:not([class*='size-'])]:size-4.5",
+    "transition-[scale,background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-85 active:duration-75 motion-reduce:transition-none motion-reduce:active:scale-100",
     selected
       ? // メニューを開いている間(aria-expanded)の ghost の灰色の背景も、白で上書きする
         "bg-card text-primary shadow-sm hover:bg-card hover:text-primary aria-expanded:bg-card aria-expanded:text-primary"

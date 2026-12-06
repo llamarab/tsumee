@@ -4,23 +4,15 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import PageContainer from "@/components/PageContainer";
 import { Button } from "@/components/ui/button";
-import {
-  articleBodyText,
-  articleField,
-  articleTitleField,
-  articleTitleText,
-} from "@/lib/articleStyles";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
-import { cn } from "@/lib/utils";
 
-// トップページ。ログインしていない人に見せる。
-// ログインしたあとの /home(記事を書く画面)と同じ形にし、書く欄の代わりにサービスの説明を出す。
-// (左のサイドバーも、ログインしていない人向けの形で出る。components/Sidebar.tsx)
+// トップページ。ログインしていない人に、どんなサイトかを伝えて、ログインへ案内する
+// (このサイトは、ログインしないと使えない。サイドバーも出さない)。
 // サーバーで HTML を作る(SSR)ので、検索エンジンも中身を読める。
 // ログイン中の人は、いつもの /home へ移す
 export const metadata: Metadata = {
   // layout の「〜 | サイト名」の形ではなく、サイト名だけにする
-  title: { absolute: `${SITE_NAME} - 招待した人だけで読み書きするブログ` },
+  title: { absolute: `${SITE_NAME} - 日常を気軽に記録するブログ` },
   description: SITE_DESCRIPTION,
 };
 
@@ -31,22 +23,27 @@ export default async function TopPage() {
   }
 
   return (
-    <PageContainer size="wide" className="flex-1">
-      {/*
-        /home のタイトルの欄・本文の欄・投稿ボタンと同じ位置と見た目にする(articleStyles)。
-        タイトルの欄の位置にサイト名、本文の欄の位置に説明、投稿ボタンの位置にログインのボタン
-      */}
-      <div className="grid gap-4">
-        <h1 className={cn(articleTitleField, articleTitleText)}>{SITE_NAME}</h1>
-        <p className={cn(articleField, articleBodyText, "m-0 min-h-72 text-foreground/75")}>
-          招待した人だけがグループに入れる、クローズドなブログです。
-          {"\n"}
-          記事ごとに公開するグループを選べ、自分だけの非公開の記事も書けます。
-        </p>
-        <Button asChild>
-          <Link href="/login">ログインして、書きはじめる</Link>
-        </Button>
-      </div>
+    // 画面のまん中に、サイト名・説明・ボタンを置く
+    <PageContainer
+      size="wide"
+      className="flex flex-1 flex-col items-center justify-center text-center"
+    >
+      {/* ロゴは丸文字の太字・橙(サイドバーと同じ) */}
+      <h1 className="font-logo text-5xl/tight text-primary">{SITE_NAME}</h1>
+      {/* キャッチコピーは大きめに、その下の説明は小さめにする */}
+      <p className="mt-6 text-xl/relaxed">
+        日常で起きたこと、思ったことを
+        <br />
+        気軽に記録しよう。
+      </p>
+      <p className="mt-4 text-sm/relaxed text-muted-foreground">
+        グループを作って招待した人とだけ共有したり、
+        <br />
+        自分だけの非公開の記事を書いたりできます。
+      </p>
+      <Button asChild size="lg" className="mt-8 w-full max-w-xs">
+        <Link href="/login">利用する</Link>
+      </Button>
     </PageContainer>
   );
 }

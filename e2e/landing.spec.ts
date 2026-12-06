@@ -1,23 +1,26 @@
 import { expect, test } from "@playwright/test";
 import { signupAndLogin } from "./helpers";
 
-test.describe("トップページ(LP)", () => {
-  test("ログインしていなければ LP が出て、ログインへ進める", async ({ page }) => {
+test.describe("トップページ", () => {
+  test("ログインしていなければ、サイトの案内が出て、「利用する」からログインへ進める", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(page).toHaveTitle(/招待制グループブログ/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("招待制グループブログ");
-    await expect(
-      page.getByText("招待した人だけがグループに入れる、クローズドなブログです。"),
-    ).toBeVisible();
+    await expect(page).toHaveTitle(/Tsumee/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tsumee");
+    await expect(page.getByText("気軽に記録しよう。")).toBeVisible();
+    // ログインしていなければ、サイドバーは出さない
+    await expect(page.getByRole("complementary")).toHaveCount(0);
 
-    await page.getByRole("link", { name: "ログインして、書きはじめる" }).click();
+    await page.getByRole("link", { name: "利用する" }).click();
     await expect(page).toHaveURL(/\/login$/);
-    await expect(page).toHaveTitle("ログイン | 招待制グループブログ");
+    await expect(page).toHaveTitle("ログイン | Tsumee");
+    await expect(page.getByRole("complementary")).toHaveCount(0);
   });
 
-  test("ログイン中なら、LP ではなく /home へ移る", async ({ page }) => {
+  test("ログイン中なら、/home へ移る", async ({ page }) => {
     await signupAndLogin(page);
     await page.goto("/");
     await expect(page).toHaveURL(/\/home$/);

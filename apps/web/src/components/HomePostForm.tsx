@@ -253,7 +253,9 @@ export default function HomePostForm({
           <AlertDialogHeader>
             <AlertDialogTitle>非公開で投稿しますか?</AlertDialogTitle>
             <AlertDialogDescription>
-              投稿先のグループが選ばれていません。このまま投稿すると、あなただけが見られる非公開の投稿になります。
+              投稿先が選ばれていません。
+              <br />
+              あなたのみ閲覧可能な投稿になります。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex items-center gap-2">
@@ -268,8 +270,16 @@ export default function HomePostForm({
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel>戻る</AlertDialogCancel>
-            <Button type="button" onClick={handleConfirm}>
-              非公開で投稿する
+            {/*
+              このボタンだけは、メインのボタンのカプセル形・厚み・弾む動きを付けず、
+              前の見た目(角の少し丸い四角で、押すと 1px 沈む)にしておく
+            */}
+            <Button
+              type="button"
+              onClick={handleConfirm}
+              className="rounded-md shadow-none transition-all duration-150 ease-out active:duration-150 active:not-aria-[haspopup]:translate-y-px"
+            >
+              投稿する
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -31,7 +31,7 @@ export async function updateUsername(userId: bigint, username: string): Promise<
 async function sendEmailChangeMail(email: string, code: string): Promise<void> {
   await sendMail({
     to: email,
-    subject: "【招待制グループブログ】メールアドレス変更の認証コード",
+    subject: "【Tsumee】メールアドレス変更の認証コード",
     text: [
       "メールアドレスの変更の画面に、次の認証コードを入力してください。",
       "",

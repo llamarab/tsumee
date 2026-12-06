@@ -8,7 +8,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover-frame:border-hover-border hover:bg-primary/80",
+        // オレンジのメインのボタン: カプセル形で、下に濃い橙の厚みを付ける。
+        // 押すと厚みの分だけ沈み、離すとポンと弾んで戻る(視差効果を減らす設定では、弾まない)
+        default:
+          "rounded-full bg-primary text-primary-foreground shadow-[0_3px_0_var(--primary-shadow)] transition-[translate,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover-frame:border-hover-border hover:bg-primary/85 active:not-aria-[haspopup]:translate-y-[3px] active:not-aria-[haspopup]:shadow-none active:duration-75 motion-reduce:transition-none",
         outline:
           "border-border hover-frame:border-hover-border hover:bg-input/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30",
         secondary:

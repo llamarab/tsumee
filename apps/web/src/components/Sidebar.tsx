@@ -4,11 +4,11 @@ import AccountDialog from "./AccountDialog";
 import AddGroupMenu from "./AddGroupMenu";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Home01Icon, NoteIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { emphasisText } from "@/lib/textStyles";
+import { SITE_NAME } from "@/lib/site";
 
 // サイドバーの文字の見た目は2種類にする。
 // カテゴリ(記事を書く・投稿一覧・グループ)は、一回り大きい太字で字間を広げ、見出しらしくする
@@ -33,21 +33,9 @@ const MAX_MEMBER_ICONS = 4;
 export default async function Sidebar() {
   const user = await getCurrentUser();
 
-  // ログインしていない人には、サイドバーの形(枠とサイトアイコン)と、ログインのボタンだけを出す
-  // (グループなどは、ログインした人の情報なので出さない)
+  // ログインしていない人には出さない(トップ画面・ログインの各画面は、サイドバーなしの1枚の画面にする)
   if (!user) {
-    return (
-      <aside className="box-border w-80 shrink-0 border-r border-sidebar-border bg-sidebar p-6 text-sidebar-foreground">
-        <div className="flex items-center justify-between">
-          <Link href="/" className={cn(sidebarText, "rounded-lg bg-card px-4 py-2 no-underline")}>
-            サイトアイコン
-          </Link>
-          <Button asChild size="sm">
-            <Link href="/login">ログイン</Link>
-          </Button>
-        </div>
-      </aside>
-    );
+    return null;
   }
 
   // 参加しているグループ(メンバーの名前つき)
@@ -56,8 +44,9 @@ export default async function Sidebar() {
   return (
     <aside className="box-border w-80 shrink-0 border-r border-sidebar-border bg-sidebar p-6 text-sidebar-foreground">
       <div className="mb-6 flex items-center justify-between">
-        <Link href="/home" className={cn(sidebarText, "rounded-lg bg-card px-4 py-2 no-underline")}>
-          サイトアイコン
+        <Link href="/home" className="px-2 py-1 font-logo text-2xl text-primary no-underline">
+          {/* ロゴは丸文字の太字・橙(layout の Zen Maru Gothic) */}
+          {SITE_NAME}
         </Link>
         <AccountDialog username={user.username} email={user.email} />
       </div>

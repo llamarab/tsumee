@@ -36,7 +36,7 @@ function loadE2eEnv() {
     // 登録の認証コードのメールは、Mac の Mailpit に送る(テストは Mailpit の API でコードを読む)
     SMTP_HOST: "127.0.0.1",
     SMTP_PORT: "1025",
-    MAIL_FROM: "招待制グループブログ <noreply@noname.local>",
+    MAIL_FROM: "Tsumee <noreply@noname.local>",
     // 本物の Google には問い合わせない(キーが無いときの動きだけを確かめる)
     GOOGLE_CLIENT_ID: "",
     GOOGLE_CLIENT_SECRET: "",

@@ -63,9 +63,9 @@ async function createSession(userId: bigint): Promise<Session> {
 async function sendLoginCodeMail(email: string, code: string): Promise<void> {
   await sendMail({
     to: email,
-    subject: "【招待制グループブログ】ログインの認証コード",
+    subject: "【Tsumee】ログインの認証コード",
     text: [
-      "招待制グループブログのログインの画面に、次の認証コードを入力してください。",
+      "Tsumee のログインの画面に、次の認証コードを入力してください。",
       "",
       `認証コード: ${code}`,
       "",

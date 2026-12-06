@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Zen_Kaku_Gothic_New } from "next/font/google";
+import { Zen_Kaku_Gothic_New, Zen_Maru_Gothic } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import QueryProvider from "@/components/QueryProvider";
@@ -23,6 +23,15 @@ const zenKakuGothicNew = Zen_Kaku_Gothic_New({
   fallback: ["Hiragino Sans", "Yu Gothic", "sans-serif"],
 });
 
+// ロゴ「Tsumee」だけに使う丸文字「Zen Maru Gothic」の極太(Google Fonts、SIL OFL 1.1)。
+// ロゴは英字だけなので、英字の分(latin)だけを読み込む。className="font-logo" で使う
+const zenMaruGothic = Zen_Maru_Gothic({
+  weight: "900",
+  subsets: ["latin"],
+  variable: "--font-zen-maru",
+  display: "swap",
+});
+
 // タブの文字と、検索結果に出る説明。各ページで title を決めると「ページ名 | サイト名」になる
 export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
@@ -37,7 +46,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ja" className={cn("h-full", "antialiased", zenKakuGothicNew.variable, "font-sans")}>
+    <html
+      lang="ja"
+      className={cn(
+        "h-full",
+        "antialiased",
+        zenKakuGothicNew.variable,
+        zenMaruGothic.variable,
+        "font-sans",
+      )}
+    >
       <body className="flex min-h-full flex-col">
         <QueryProvider>
           <div className="flex flex-1">

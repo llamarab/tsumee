@@ -17,7 +17,7 @@ test.describe("見つからないときのページ(404)", () => {
 
     expect(res?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("ページが見つかりません");
-    await expect(page).toHaveTitle("ページが見つかりません | 招待制グループブログ");
+    await expect(page).toHaveTitle("ページが見つかりません | Tsumee");
   });
 
   test("見る権限のない(存在しない)記事を開いても、同じ画面が出る", async ({ page }) => {

@@ -44,6 +44,12 @@ export const FLASH_MESSAGES = {
 
 export type FlashKey = keyof typeof FLASH_MESSAGES;
 
+/** アイコンの代わりに絵文字を出すお知らせ(ポンと弾んで出る。FlashToast) */
+export const FLASH_EMOJI: Partial<Record<FlashKey, string>> = {
+  "post-created": "🎉",
+  "post-deleted": "🗑️",
+};
+
 // 「ログインしてください」などはお知らせ(info)、Google のログインの失敗はエラー(error)、
 // ほかは成功(success)として出す
 export const FLASH_INFO_KEYS: readonly FlashKey[] = ["login-required", "google-cancelled"];
