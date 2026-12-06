@@ -93,7 +93,15 @@ export type PostFilter = {
 /** 期間。start 以上 end 未満 */
 export type DateRange = { start: Date; end: Date };
 
-export type PostListRow = { uuid: string; title: string; authorName: string; createdAt: Date };
+export type PostListRow = {
+  uuid: string;
+  title: string;
+  authorId: bigint;
+  authorName: string;
+  /** 書いた人のアイコンの写真の保存場所での名前(写真がなければ null) */
+  authorAvatarKey: string | null;
+  createdAt: Date;
+};
 
 // 絞り込みを、Prisma の where の形にする
 function toWhere(filter: PostFilter): Prisma.PostWhereInput {
@@ -143,12 +151,14 @@ export async function findPostsPage(
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
-    include: { author: { select: { username: true } } },
+    include: { author: { select: { username: true, avatarKey: true } } },
   });
   return rows.map((post) => ({
     uuid: post.uuid,
     title: post.title,
+    authorId: post.authorId,
     authorName: post.author.username,
+    authorAvatarKey: post.author.avatarKey,
     createdAt: post.createdAt,
   }));
 }

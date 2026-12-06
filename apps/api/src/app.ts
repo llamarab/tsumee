@@ -7,6 +7,7 @@ import { groups } from "./routes/groups";
 import { invites } from "./routes/invites";
 import { me } from "./routes/me";
 import { posts } from "./routes/posts";
+import { users } from "./routes/users";
 
 // API の本体(ルートの定義)。サーバーの起動は index.ts で行う。
 // テストでは、サーバーを起動せずに app.request() で直接呼び出せる
@@ -31,6 +32,9 @@ app.route("/posts", posts);
 
 // グループ(/groups、/groups/:id、/groups/:id/members など)
 app.route("/groups", groups);
+
+// ほかのユーザー(/users/:id/avatar)
+app.route("/users", users);
 
 // 招待コード(/invites/:code、/invites/:code/join)
 app.route("/invites", invites);

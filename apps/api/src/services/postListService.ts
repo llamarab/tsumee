@@ -8,6 +8,7 @@ import {
 } from "@noname/shared/postDates";
 import * as postRepository from "../repositories/postRepository";
 import type { PostFilter } from "../repositories/postRepository";
+import { avatarVersion } from "./avatarService";
 
 // 投稿一覧(自分の投稿・グループの投稿)の取り出し方をまとめる。
 // ?month=2026-11 なら月ごと、?date=2026-11-28 なら日付ごと、どちらも無ければすべて。
@@ -16,7 +17,10 @@ import type { PostFilter } from "../repositories/postRepository";
 export type PostListItem = {
   uuid: string;
   title: string;
+  authorId: string;
   authorName: string;
+  /** 書いた人のアイコンの写真の版(写真がなければ null) */
+  authorAvatar: string | null;
   createdAt: string;
 };
 
@@ -88,7 +92,12 @@ async function findPosts(
   const posts = rows.slice(0, limit);
 
   return {
-    posts: posts.map((post) => ({ ...post, createdAt: post.createdAt.toISOString() })),
+    posts: posts.map(({ authorId, authorAvatarKey, createdAt, ...post }) => ({
+      ...post,
+      authorId: authorId.toString(),
+      authorAvatar: avatarVersion(authorAvatarKey),
+      createdAt: createdAt.toISOString(),
+    })),
     nextCursor: hasMore ? posts[posts.length - 1].uuid : null,
   };
 }

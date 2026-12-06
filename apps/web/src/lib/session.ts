@@ -10,6 +10,8 @@ export type CurrentUser = {
   email: string;
   postListView: "list" | "card";
   confirmPrivatePost: boolean;
+  /** アイコンの写真の版(写真がなければ null) */
+  avatar: string | null;
 };
 
 // 現在のリクエストの Cookie から、ログイン中のユーザーを取得する(API の GET /me)。

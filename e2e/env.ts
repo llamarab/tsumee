@@ -3,6 +3,8 @@
 // Mac のローカル MySQL の「テスト専用の DB」と、別のポート(3100/4100)を使う。
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 export const E2E_WEB_PORT = 3100;
 export const E2E_API_PORT = 4100;
@@ -37,6 +39,9 @@ function loadE2eEnv() {
     SMTP_HOST: "127.0.0.1",
     SMTP_PORT: "1025",
     MAIL_FROM: "Tsumee <noreply@noname.local>",
+    // アイコンの写真は S3 ではなく、テスト用のフォルダに置く
+    S3_BUCKET: "",
+    LOCAL_STORAGE_DIR: path.join(tmpdir(), "noname-e2e-storage"),
     // 本物の Google には問い合わせない(キーが無いときの動きだけを確かめる)
     GOOGLE_CLIENT_ID: "",
     GOOGLE_CLIENT_SECRET: "",

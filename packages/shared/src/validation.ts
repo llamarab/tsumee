@@ -219,6 +219,7 @@ export const updateSettingsSchema = z
 // ---- URL に含まれる値(/groups/[id] など) ----
 
 export const groupIdParam = id;
+export const userIdParam = userId;
 export const postUuidParam = postUuid;
 export const inviteCodeParam = inviteCode;
 

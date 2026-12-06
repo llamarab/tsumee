@@ -11,6 +11,8 @@ type ApiOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   // 本文(JSON にして送る)
   body?: unknown;
+  // 本文をそのまま送る(画像など)。body とは一緒に使わない
+  raw?: { data: ArrayBuffer; contentType: string };
 };
 
 // ブラウザから来たセッションの Cookie を API に転送して呼び出す。
@@ -25,12 +27,14 @@ export async function api(path: string, options: ApiOptions = {}): Promise<Respo
   }
   if (options.body !== undefined) {
     headers["content-type"] = "application/json";
+  } else if (options.raw) {
+    headers["content-type"] = options.raw.contentType;
   }
 
   return fetch(`${API_URL}${path}`, {
     method: options.method ?? "GET",
     headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    body: options.body !== undefined ? JSON.stringify(options.body) : options.raw?.data,
     // ログイン中のユーザーなど、人ごとに違うデータなので、キャッシュしない
     cache: "no-store",
   });

@@ -6,8 +6,8 @@ import { api } from "@/lib/api";
 export type MyGroup = {
   id: number;
   name: string;
-  /** メンバーの名前(参加した順。サイドバーのアイコンに使う) */
-  memberNames: string[];
+  /** メンバー(参加した順。サイドバーのアイコンに使う)。avatar は写真の版(写真がなければ null) */
+  members: { id: string; name: string; avatar: string | null }[];
 };
 
 /** グループの詳細(GET /groups/:id。見る人に合わせた情報も入っている) */

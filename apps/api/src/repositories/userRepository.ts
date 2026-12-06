@@ -44,6 +44,17 @@ export async function updateEmail(userId: Id, email: string, db: Db = prisma): P
   await db.user.update({ where: { id: userId }, data: { email } });
 }
 
+/** アイコンの写真の保存場所での名前を変える(null で外す) */
+export async function updateAvatarKey(userId: Id, avatarKey: string | null): Promise<void> {
+  await prisma.user.update({ where: { id: userId }, data: { avatarKey } });
+}
+
+/** ユーザーのアイコンの写真の保存場所での名前(ユーザーがいない・写真がなければ null) */
+export async function findAvatarKey(userId: Id): Promise<string | null> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { avatarKey: true } });
+  return user?.avatarKey ?? null;
+}
+
 /** ユーザーを消す(投稿・メンバー情報・セッションなどは、先に消しておく) */
 export async function deleteUser(userId: Id, db: Db = prisma): Promise<void> {
   await db.user.delete({ where: { id: userId } });

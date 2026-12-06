@@ -1,18 +1,23 @@
 import * as membershipRepository from "../repositories/membershipRepository";
 import * as userRepository from "../repositories/userRepository";
+import { avatarVersion } from "./avatarService";
 
 // ログイン中のユーザー自身の処理の中身(Service)
 
 /**
  * 参加しているグループ(参加した順)。投稿先を選ぶとき・サイドバーで使う。
- * サイドバーのアイコン用に、メンバーの名前(参加した順)も返す
+ * サイドバーのアイコン用に、メンバー(参加した順)の id・名前・アイコンの写真の版も返す
  */
 export async function listMyGroups(userId: bigint) {
   const memberships = await membershipRepository.listGroupsOfUser(userId);
   return memberships.map((m) => ({
     id: m.group.id,
     name: m.group.name,
-    memberNames: m.group.memberships.map((mem) => mem.user.username),
+    members: m.group.memberships.map(({ user }) => ({
+      id: user.id.toString(),
+      name: user.username,
+      avatar: avatarVersion(user.avatarKey),
+    })),
   }));
 }
 

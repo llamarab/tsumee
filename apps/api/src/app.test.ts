@@ -101,6 +101,9 @@ describe("ログインが必要な API", () => {
     ["DELETE", "/groups/1/members/2"],
     ["PATCH", "/groups/1/members/2"],
     ["POST", "/groups/1/invite-code"],
+    ["PUT", "/me/avatar"],
+    ["DELETE", "/me/avatar"],
+    ["GET", "/users/1/avatar"],
     ["GET", "/invites/0123456789abcdef"],
     ["POST", "/invites/0123456789abcdef/join"],
   ])("%s %s はログインしていなければ 401", async (method, path) => {

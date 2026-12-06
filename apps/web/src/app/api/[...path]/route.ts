@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
  *   ブラウザ → GET /api/groups/3 → (ここ) → GET /groups/3 → API
  *
  * 受け付けるのは読み取り(GET)だけ。データを変える操作は今までどおりサーバーアクションで行う。
+ * アイコンの画像(/api/users/:id/avatar)もここを通して読む。
  */
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/[...path]">) {
   const { path } = await ctx.params;
@@ -18,9 +19,14 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/[...path
 
   const res = await api(apiPath);
 
-  // API の答え(状態コードと JSON)をそのままブラウザに返す
-  return new Response(res.body, {
-    status: res.status,
-    headers: { "content-type": res.headers.get("content-type") ?? "application/json" },
+  // API の答え(状態コードと本文)をそのままブラウザに返す。
+  // アイコンの画像では、ブラウザに覚えさせる設定(cache-control)なども一緒に渡す
+  const headers = new Headers({
+    "content-type": res.headers.get("content-type") ?? "application/json",
   });
+  for (const name of ["cache-control", "x-content-type-options"]) {
+    const value = res.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  return new Response(res.body, { status: res.status, headers });
 }

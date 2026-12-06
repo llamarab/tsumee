@@ -36,13 +36,16 @@ export type PostPeriod = {
 export type PostListItem = {
   uuid: string;
   title: string;
+  authorId: string;
   authorName: string;
+  /** 書いた人のアイコンの写真の版(写真がなければ null) */
+  authorAvatar: string | null;
   createdAt: Date;
 };
 
 /** API が返す投稿一覧(1ページ分)。ブラウザで続きを読むとき(PostItems)にも使う */
 export type ApiPostList = {
-  posts: { uuid: string; title: string; authorName: string; createdAt: string }[];
+  posts: (Omit<PostListItem, "createdAt"> & { createdAt: string })[];
   prev: string | null;
   next: string | null;
   /** 続きがあれば、次に ?cursor= に渡す値。続きが無ければ null */

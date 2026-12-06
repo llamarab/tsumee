@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { getMyGroups } from "@/lib/groups";
 import AccountDialog from "./AccountDialog";
+import UserAvatar from "./UserAvatar";
 import AddGroupMenu from "./AddGroupMenu";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
@@ -48,7 +49,12 @@ export default async function Sidebar() {
           {/* ロゴは丸文字の太字・橙(layout の Zen Maru Gothic) */}
           {SITE_NAME}
         </Link>
-        <AccountDialog username={user.username} email={user.email} />
+        <AccountDialog
+          userId={user.id.toString()}
+          username={user.username}
+          email={user.email}
+          avatar={user.avatar}
+        />
       </div>
 
       {/*
@@ -128,16 +134,20 @@ export default async function Sidebar() {
                 多いときは先頭の数人だけ出し、残りは「+人数」にまとめる
               */}
               <AvatarGroup className="shrink-0 -space-x-1.5 *:data-[slot=avatar]:ring-card">
-                {g.memberNames.slice(0, MAX_MEMBER_ICONS).map((name, i) => (
-                  <Avatar key={i} title={name} className="size-5">
-                    <AvatarFallback className="text-[10px] text-foreground">
-                      {name.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
+                {g.members.slice(0, MAX_MEMBER_ICONS).map((m) => (
+                  <UserAvatar
+                    key={m.id}
+                    title={m.name}
+                    className="size-5"
+                    userId={m.id}
+                    name={m.name}
+                    avatar={m.avatar}
+                    fallbackClassName="bg-muted text-[10px]"
+                  />
                 ))}
-                {g.memberNames.length > MAX_MEMBER_ICONS && (
+                {g.members.length > MAX_MEMBER_ICONS && (
                   <AvatarGroupCount className="size-5 text-[9px] ring-card">
-                    +{g.memberNames.length - MAX_MEMBER_ICONS}
+                    +{g.members.length - MAX_MEMBER_ICONS}
                   </AvatarGroupCount>
                 )}
               </AvatarGroup>

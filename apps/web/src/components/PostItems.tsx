@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import UserAvatar from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { usePostListView } from "@/components/PostListView";
 import { apiGet } from "@/lib/apiClient";
@@ -134,11 +134,12 @@ export default function PostItems({
                 <div className="mt-3 flex items-center justify-end gap-2 text-xs text-muted-foreground">
                   {showAuthor ? (
                     <>
-                      <Avatar size="sm">
-                        <AvatarFallback className="bg-avatar text-foreground">
-                          {Array.from(post.authorName)[0]}
-                        </AvatarFallback>
-                      </Avatar>
+                      <UserAvatar
+                        size="sm"
+                        userId={post.authorId}
+                        name={post.authorName}
+                        avatar={post.authorAvatar}
+                      />
                       <span className="min-w-0 truncate">{post.authorName}</span>
                     </>
                   ) : (
@@ -173,11 +174,12 @@ export default function PostItems({
                 {/* 投稿者は、カード表示と同じくアイコン+名前で出す */}
                 {showAuthor && (
                   <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-                    <Avatar size="sm">
-                      <AvatarFallback className="bg-avatar text-foreground">
-                        {Array.from(post.authorName)[0]}
-                      </AvatarFallback>
-                    </Avatar>
+                    <UserAvatar
+                      size="sm"
+                      userId={post.authorId}
+                      name={post.authorName}
+                      avatar={post.authorAvatar}
+                    />
                     {post.authorName}
                   </span>
                 )}

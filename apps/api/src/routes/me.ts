@@ -1,4 +1,6 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { LIMITS } from "@noname/shared/limits";
 import {
   changeEmailSchema,
   deleteAccountSchema,
@@ -21,6 +23,13 @@ import {
   type RequestEmailChangeError,
   type VerifyEmailChangeError,
 } from "../services/accountService";
+import {
+  avatarVersion,
+  deleteAvatarFile,
+  removeUserAvatar,
+  setUserAvatar,
+  type AvatarImageError,
+} from "../services/avatarService";
 import { listMyGroups, updateSettings } from "../services/meService";
 
 // ログイン中のユーザー自身の API(Controller。すべてログインが必要)。
@@ -39,11 +48,13 @@ me.get("/", (c) => {
     email: user.email,
     postListView: user.postListView,
     confirmPrivatePost: user.confirmPrivatePost,
+    // アイコンの写真の版(写真がなければ null)。画像は GET /users/:id/avatar で読む
+    avatar: avatarVersion(user.avatarKey),
   });
 });
 
 // 参加しているグループ(参加した順)。
-// 投稿先を選ぶとき・サイドバーで使う。サイドバーのアイコン用に、メンバーの名前(参加した順)も返す
+// 投稿先を選ぶとき・サイドバーで使う。サイドバーのアイコン用に、メンバー(参加した順)も返す
 me.get("/groups", async (c) => {
   const user = c.get("user");
   const groups = await listMyGroups(user.id);
@@ -177,6 +188,35 @@ me.post("/email-change/resend", async (c) => {
   return c.body(null, 204);
 });
 
+// アイコンの写真のエラー
+const AVATAR_ERRORS: Record<AvatarImageError, string> = {
+  empty: "画像を選んでください",
+  too_large: "画像が大きすぎます",
+  not_image: "この画像は使えません。JPEG・PNG・WebP の画像を選んでください",
+};
+
+// 自分のアイコンを写真にする。本文は画像そのもの(ブラウザで丸く切り取ったもの)
+me.put(
+  "/avatar",
+  // 大きすぎる本文は、読み終わる前に断る
+  bodyLimit({
+    maxSize: LIMITS.avatarUploadBytes,
+    onError: (c) => c.json({ error: AVATAR_ERRORS.too_large }, 413),
+  }),
+  async (c) => {
+    const user = c.get("user");
+    const result = await setUserAvatar(user, Buffer.from(await c.req.arrayBuffer()));
+    if (!result.ok) return c.json({ error: AVATAR_ERRORS[result.reason] }, 400);
+    return c.json({ avatar: result.avatar });
+  },
+);
+
+// 自分のアイコンの写真を外す(頭文字に戻す)
+me.delete("/avatar", async (c) => {
+  await removeUserAvatar(c.get("user"));
+  return c.body(null, 204);
+});
+
 // メールアドレスの変更をやめる
 me.delete("/email-change", async (c) => {
   await cancelEmailChange(c.get("user").id);
@@ -203,6 +243,8 @@ me.delete("/", async (c) => {
       409,
     );
   }
+  // アイコンの写真も消す(DB から消したあとに消す。失敗してもアカウントの削除は済んでいる)
+  await deleteAvatarFile(user.avatarKey);
   logger.info("account deleted", { userId: String(user.id), requestId: c.get("requestId") });
   return c.body(null, 204);
 });

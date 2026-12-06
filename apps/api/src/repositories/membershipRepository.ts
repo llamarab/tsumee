@@ -53,7 +53,7 @@ export function listGroupsOfUser(userId: Id) {
           id: true,
           name: true,
           memberships: {
-            select: { user: { select: { username: true } } },
+            select: { user: { select: { id: true, username: true, avatarKey: true } } },
             orderBy: { id: "asc" },
           },
         },
@@ -61,6 +61,15 @@ export function listGroupsOfUser(userId: Id) {
     },
     orderBy: { id: "asc" },
   });
+}
+
+/** 2人が同じグループに入っているか */
+export async function sharesGroup(userId: Id, otherUserId: Id): Promise<boolean> {
+  const membership = await prisma.groupMembership.findFirst({
+    where: { userId: otherUserId, group: { memberships: { some: { userId } } } },
+    select: { id: true },
+  });
+  return membership !== null;
 }
 
 /** その投稿が載っているグループのうち、ユーザーが管理者を務めているグループ(id の小さい順) */

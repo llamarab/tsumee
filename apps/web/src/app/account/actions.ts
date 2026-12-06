@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { api, apiError } from "@/lib/api";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 import { setFlash } from "@/lib/flash";
+import { LIMITS } from "@noname/shared/limits";
 
 // 登録内容の変更(ユーザー名・メールアドレス)と、アカウントの削除のサーバーアクション。
 // 入力のチェック、確認のユーザー名・認証コードの確認は API が行う
@@ -30,6 +31,34 @@ async function call(
   // サイドバー(名前・メールアドレス)とこのページを新しい内容で表示し直す
   revalidatePath("/", "layout");
   return { ok: true, message: success };
+}
+
+/**
+ * アイコンを写真にする。formData の avatar は、ブラウザで丸く切り取った画像。
+ * 大きさと中身(画像か)は API でも確かめる
+ */
+export async function updateAvatar(formData: FormData): Promise<AccountFormState> {
+  const file = formData.get("avatar");
+  if (!(file instanceof Blob) || file.size === 0) {
+    return { ok: false, message: "画像を選んでください" };
+  }
+  if (file.size > LIMITS.avatarUploadBytes) {
+    return { ok: false, message: "画像が大きすぎます" };
+  }
+  const res = await api("/me/avatar", {
+    method: "PUT",
+    raw: { data: await file.arrayBuffer(), contentType: file.type || "application/octet-stream" },
+  });
+  if (!res.ok) {
+    return { ok: false, message: await apiError(res) };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, message: "アイコンを変更しました" };
+}
+
+/** アイコンの写真を外す(頭文字に戻す) */
+export async function removeAvatar(): Promise<AccountFormState> {
+  return call("/me/avatar", "DELETE", undefined, "アイコンの写真を外しました");
 }
 
 export async function updateUsername(

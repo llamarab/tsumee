@@ -15,4 +15,8 @@ export const LIMITS = {
   // 投稿一覧で一度に返す件数(「もっと見る」1回分)と、?limit= で指定できる最大の件数
   postPageSize: 20,
   postPageMax: 50,
+  // アイコンの写真。選べる元の写真の大きさと、ブラウザで切り取ってから送る画像の大きさ(バイト)。
+  // 送る画像は、サーバーアクションの本文の上限(1MB)に収まるようにする
+  avatarSourceBytes: 10 * 1024 * 1024,
+  avatarUploadBytes: 900 * 1024,
 } as const;

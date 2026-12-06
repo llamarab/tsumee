@@ -30,6 +30,8 @@ model User {
   // 投稿先を選ばずに投稿する(非公開になる)ときに確認ダイアログを出すか。
   // ダイアログの「次回から表示しない」で false になる
   confirmPrivatePost Boolean      @default(true) @map("confirm_private_post")
+  // アイコンの写真の、保存場所(S3)での名前。写真がなければ null(頭文字を出す)
+  avatarKey          String?      @map("avatar_key") @db.VarChar(255)
 
   createdGroups      GroupTable[]        @relation("GroupCreatedBy")
   memberships        GroupMembership[]

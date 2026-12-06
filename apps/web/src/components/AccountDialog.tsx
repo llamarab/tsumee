@@ -1,15 +1,22 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { Camera01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 import { updateUsernameSchema, firstError } from "@noname/shared/validation";
 import { LIMITS } from "@noname/shared/limits";
-import { deleteAccount, updateUsername, type AccountFormState } from "@/app/account/actions";
+import {
+  deleteAccount,
+  removeAvatar,
+  updateAvatar,
+  updateUsername,
+  type AccountFormState,
+} from "@/app/account/actions";
 import { logoutAction } from "@/app/logout/actions";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import AvatarCropDialog from "@/components/AvatarCropDialog";
+import UserAvatar from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,10 +33,22 @@ import {
 
 // サイドバーのアイコンを押すと開くポップアップ。
 // 上にアカウント情報(名前・メールアドレス)、下に「文言 + 小さなボタン」の行を並べる
+// - アイコン: 押すと写真を選べる。選んだら、丸い枠で使う部分を決める(AvatarCropDialog)
 // - ユーザー名の変更: このポップアップの中で、名前が入力欄に変わる
 // - メールアドレスの変更: メイン画面の変更ページへ
 // - ログアウト、アカウントの削除(確認ダイアログで、自分のユーザー名を入れる)
-export default function AccountDialog({ username, email }: { username: string; email: string }) {
+export default function AccountDialog({
+  userId,
+  username,
+  email,
+  avatar,
+}: {
+  userId: string;
+  username: string;
+  email: string;
+  /** アイコンの写真の版(写真がなければ null) */
+  avatar: string | null;
+}) {
   // 別のページへ移るときや、削除の確認を出すときに閉じるので、開閉をここで持つ
   const [open, setOpen] = useState(false);
   // ユーザー名を入力欄にしているか
@@ -71,11 +90,13 @@ export default function AccountDialog({ username, email }: { username: string; e
     >
       <DialogTrigger asChild>
         <button aria-label="アカウントと設定" className="cursor-pointer rounded-full">
-          <Avatar className="size-9">
-            <AvatarFallback className="bg-avatar text-base text-foreground">
-              {username.charAt(0)}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar
+            className="size-9"
+            userId={userId}
+            name={username}
+            avatar={avatar}
+            fallbackClassName="text-base"
+          />
         </button>
       </DialogTrigger>
 
@@ -89,11 +110,7 @@ export default function AccountDialog({ username, email }: { username: string; e
         </DialogHeader>
 
         <section className="flex items-center gap-3">
-          <Avatar className="size-12">
-            <AvatarFallback className="bg-avatar text-lg text-foreground">
-              {username.charAt(0)}
-            </AvatarFallback>
-          </Avatar>
+          <AvatarPicker userId={userId} username={username} avatar={avatar} />
           <div className="min-w-0 flex-1">
             {editingName ? (
               <UsernameEditor username={username} onDone={() => setEditingName(false)} />
@@ -105,6 +122,11 @@ export default function AccountDialog({ username, email }: { username: string; e
         </section>
 
         <section className="grid gap-2.5 border-t border-border pt-4">
+          {avatar && (
+            <MenuRow label="アイコンの写真を外す">
+              <RemoveAvatarButton />
+            </MenuRow>
+          )}
           <MenuRow label="ユーザー名を変更">
             <Button
               type="button"
@@ -152,6 +174,120 @@ export default function AccountDialog({ username, email }: { username: string; e
         </section>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * ポップアップの中の大きなアイコン。押すと写真を選べて、選んだら切り取りの画面を開く
+ * (右下のカメラの印で、押せることが分かるようにする)
+ */
+function AvatarPicker({
+  userId,
+  username,
+  avatar,
+}: {
+  userId: string;
+  username: string;
+  avatar: string | null;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  // 切り取りの画面に出す写真(ブラウザの中だけの URL)。null なら閉じている
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    if (file.size > LIMITS.avatarSourceBytes) {
+      toast.error("写真が大きすぎます(10MB まで)");
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    // ブラウザが読めない画像(パソコンの HEIC など)は、切り取りの画面を開く前に知らせる
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+    } catch {
+      URL.revokeObjectURL(url);
+      toast.error("この画像は読み込めませんでした。JPEG・PNG・WebP の画像を選んでください");
+      return;
+    }
+    setImageUrl(url);
+  }
+
+  function close() {
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    setImageUrl(null);
+  }
+
+  async function save(image: Blob) {
+    const formData = new FormData();
+    formData.set("avatar", image);
+    const result = await updateAvatar(formData);
+    if (!result.ok) {
+      toast.error(result.message);
+      return false;
+    }
+    toast.success(result.message);
+    return true;
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="アイコンの写真を選ぶ"
+        title="アイコンの写真を選ぶ"
+        className="group/pick relative shrink-0 cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        onClick={() => inputRef.current?.click()}
+      >
+        <UserAvatar
+          className="size-12"
+          userId={userId}
+          name={username}
+          avatar={avatar}
+          fallbackClassName="text-lg"
+        />
+        <span className="absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors group-hover/pick:text-foreground">
+          <HugeiconsIcon icon={Camera01Icon} className="size-3" />
+        </span>
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        data-testid="avatar-file"
+        onChange={(e) => {
+          void pick(e.target.files?.[0]);
+          // 同じ写真をもう一度選んでも、選び直したことになるように空に戻す
+          e.target.value = "";
+        }}
+      />
+      <AvatarCropDialog imageUrl={imageUrl} onClose={close} onSave={save} />
+    </>
+  );
+}
+
+/** アイコンの写真を外す小さなボタン */
+function RemoveAvatarButton() {
+  const [pending, startTransition] = useTransition();
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="xs"
+      aria-label="アイコンの写真を外す"
+      disabled={pending}
+      onClick={() =>
+        startTransition(async () => {
+          const result = await removeAvatar();
+          if (result.ok) toast.success(result.message);
+          else toast.error(result.message);
+        })
+      }
+    >
+      外す
+    </Button>
   );
 }
 
