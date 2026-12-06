@@ -1,12 +1,11 @@
 import type { User } from "@noname/db";
 import { sendMail } from "../mailer";
-import { hashPassword, verifyPassword } from "../password";
 import { runInTransaction } from "../repositories/db";
 import * as groupRepository from "../repositories/groupRepository";
 import * as inviteRepository from "../repositories/inviteRepository";
 import * as membershipRepository from "../repositories/membershipRepository";
 import * as pendingEmailChangeRepository from "../repositories/pendingEmailChangeRepository";
-import * as pendingSignupRepository from "../repositories/pendingSignupRepository";
+import * as pendingLoginRepository from "../repositories/pendingLoginRepository";
 import * as postRepository from "../repositories/postRepository";
 import * as sessionRepository from "../repositories/sessionRepository";
 import * as userRepository from "../repositories/userRepository";
@@ -19,28 +18,11 @@ import {
   RESEND_INTERVAL_MS,
 } from "./verificationCode";
 
-// 登録内容の変更(ユーザー名・パスワード・メールアドレス)と、アカウントの削除の処理の中身(Service)
+// 登録内容の変更(ユーザー名・メールアドレス)と、アカウントの削除の処理の中身(Service)
 
 /** ユーザー名を変える */
 export async function updateUsername(userId: bigint, username: string): Promise<void> {
   await userRepository.updateUsername(userId, username);
-}
-
-/**
- * パスワードを変える。今のパスワードが違えば invalid_password。
- * 変えたら、今使っている端末(currentToken)以外のログインは切る
- */
-export async function changePassword(
-  user: Pick<User, "id" | "passwordHash">,
-  input: { currentPassword: string; newPassword: string },
-  currentToken: string,
-): Promise<{ ok: true } | { ok: false; reason: "invalid_password" }> {
-  if (!(await verifyPassword(user.passwordHash, input.currentPassword))) {
-    return { ok: false, reason: "invalid_password" };
-  }
-  await userRepository.updatePasswordHash(user.id, await hashPassword(input.newPassword));
-  await sessionRepository.deleteOtherSessions(user.id, currentToken);
-  return { ok: true };
 }
 
 // ---- メールアドレスの変更(新しいアドレスに認証コードを送り、合っていたら変える) ----
@@ -63,7 +45,6 @@ async function sendEmailChangeMail(email: string, code: string): Promise<void> {
 
 /** メールアドレスの変更を頼めなかった理由 */
 export type RequestEmailChangeError =
-  | "invalid_password" // 今のパスワードが違う
   | "same_email" // 今と同じアドレス
   | "email_taken"; // ほかの人が使っている
 
@@ -72,17 +53,14 @@ export type RequestEmailChangeError =
  * 前の変更待ちがあれば上書きする(別のアドレスにし直せる)
  */
 export async function requestEmailChange(
-  user: Pick<User, "id" | "email" | "passwordHash">,
-  input: { email: string; password: string },
+  user: Pick<User, "id" | "email">,
+  input: { email: string },
 ): Promise<
   | { ok: true }
   | { ok: false; reason: RequestEmailChangeError }
   | { ok: false; reason: "too_soon"; retryAfterSeconds: number }
   | { ok: false; reason: "mail_failed"; error: unknown }
 > {
-  if (!(await verifyPassword(user.passwordHash, input.password))) {
-    return { ok: false, reason: "invalid_password" };
-  }
   if (input.email === user.email) return { ok: false, reason: "same_email" };
   if (await userRepository.findUserByEmail(input.email))
     return { ok: false, reason: "email_taken" };
@@ -195,22 +173,21 @@ export async function cancelEmailChange(userId: bigint): Promise<void> {
 
 /**
  * アカウントを消す。
- * - 今のパスワードが違えば invalid_password
+ * - 確認に入れてもらったユーザー名が、本人のユーザー名と違えば username_mismatch
  * - 作成者のグループは、ほかの管理者(一番早く参加した人)に引き継ぐ。
  *   管理者がほかにいないグループがあれば groups_without_admin(そのグループ名を返す)で、何も消さない
  * - 本人の投稿・メンバー情報・作った招待コード・セッション・メールアドレスの変更待ちも一緒に消す
  */
 export async function deleteAccount(
-  user: Pick<User, "id" | "email" | "passwordHash">,
-  password: string,
+  user: Pick<User, "id" | "email" | "username">,
+  confirmUsername: string,
 ): Promise<
   | { ok: true }
-  | { ok: false; reason: "invalid_password" }
+  | { ok: false; reason: "username_mismatch" }
   | { ok: false; reason: "groups_without_admin"; groupNames: string[] }
 > {
-  if (!(await verifyPassword(user.passwordHash, password))) {
-    return { ok: false, reason: "invalid_password" };
-  }
+  // 間違えて消さないように、自分のユーザー名を入れてもらって確かめる
+  if (confirmUsername !== user.username) return { ok: false, reason: "username_mismatch" };
 
   // 作成者のグループを、誰に引き継ぐか決める
   const ownedGroups = await groupRepository.listGroupsCreatedBy(user.id);
@@ -236,7 +213,7 @@ export async function deleteAccount(
     await pendingEmailChangeRepository.deletePendingEmailChange(user.id, tx);
     await userRepository.deleteUser(user.id, tx);
   });
-  // 同じメールアドレスの仮登録が残っていれば、それも消しておく(トランザクションの外で消す。authService の理由と同じ)
-  await pendingSignupRepository.deletePendingSignupsByEmail(user.email);
+  // 同じメールアドレスのログインの手続きが残っていれば、それも消しておく(トランザクションの外で消す。authService の理由と同じ)
+  await pendingLoginRepository.deletePendingLoginsByEmail(user.email);
   return { ok: true };
 }

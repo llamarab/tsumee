@@ -1,9 +1,6 @@
 import { Hono } from "hono";
-import { getCookie } from "hono/cookie";
-import { SESSION_COOKIE_NAME } from "@noname/shared/session";
 import {
   changeEmailSchema,
-  changePasswordSchema,
   deleteAccountSchema,
   emailChangeCodeSchema,
   firstError,
@@ -15,7 +12,6 @@ import { readJson } from "../http";
 import { logger } from "../logger";
 import {
   cancelEmailChange,
-  changePassword,
   deleteAccount,
   findPendingEmail,
   requestEmailChange,
@@ -68,7 +64,6 @@ me.patch("/settings", async (c) => {
 
 // ---- 登録内容の変更・アカウントの削除(処理の中身は services/accountService.ts) ----
 
-const INVALID_PASSWORD = "パスワードが間違っています";
 const MAIL_FAILED = "メールを送れませんでした。時間をおいて、もう一度お試しください";
 
 // メールを送れなかったときのログ(送り先のアドレスは出さない)
@@ -87,34 +82,12 @@ me.patch("/username", async (c) => {
   return c.body(null, 204);
 });
 
-// パスワードの変更。今使っている端末以外のログインは切る
-me.put("/password", async (c) => {
-  const parsed = changePasswordSchema.safeParse(await readJson(c));
-  if (!parsed.success) {
-    return c.json({ error: firstError(parsed.error) }, 400);
-  }
-  const user = c.get("user");
-  // ログインのチェックを通っているので、Cookie のセッションは必ずある
-  const token = getCookie(c, SESSION_COOKIE_NAME) ?? "";
-  const result = await changePassword(user, parsed.data, token);
-  if (!result.ok) {
-    logger.warn("password change failed", {
-      userId: String(user.id),
-      requestId: c.get("requestId"),
-    });
-    return c.json({ error: "今のパスワードが間違っています" }, 400);
-  }
-  logger.info("password changed", { userId: String(user.id), requestId: c.get("requestId") });
-  return c.body(null, 204);
-});
-
 // メールアドレスの変更待ち(新しいアドレス。なければ null)
 me.get("/email-change", async (c) => {
   return c.json({ newEmail: await findPendingEmail(c.get("user").id) });
 });
 
 const REQUEST_EMAIL_ERRORS = {
-  invalid_password: { status: 400, message: INVALID_PASSWORD },
   same_email: { status: 400, message: "今と同じメールアドレスです" },
   email_taken: { status: 409, message: "このメールアドレスは既に登録されています" },
 } as const satisfies Record<RequestEmailChangeError, { status: number; message: string }>;
@@ -217,10 +190,10 @@ me.delete("/", async (c) => {
     return c.json({ error: firstError(parsed.error) }, 400);
   }
   const user = c.get("user");
-  const result = await deleteAccount(user, parsed.data.password);
+  const result = await deleteAccount(user, parsed.data.username);
   if (!result.ok) {
-    if (result.reason === "invalid_password") {
-      return c.json({ error: INVALID_PASSWORD }, 400);
+    if (result.reason === "username_mismatch") {
+      return c.json({ error: "ユーザー名が違います" }, 400);
     }
     const names = result.groupNames.map((name) => `「${name}」`).join("");
     return c.json(

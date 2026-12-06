@@ -27,8 +27,8 @@ import {
 // サイドバーのアイコンを押すと開くポップアップ。
 // 上にアカウント情報(名前・メールアドレス)、下に「文言 + 小さなボタン」の行を並べる
 // - ユーザー名の変更: このポップアップの中で、名前が入力欄に変わる
-// - メールアドレス・パスワードの変更: メイン画面の変更ページへ
-// - ログアウト、アカウントの削除(確認ダイアログでパスワードを入れる)
+// - メールアドレスの変更: メイン画面の変更ページへ
+// - ログアウト、アカウントの削除(確認ダイアログで、自分のユーザー名を入れる)
 export default function AccountDialog({ username, email }: { username: string; email: string }) {
   // 別のページへ移るときや、削除の確認を出すときに閉じるので、開閉をここで持つ
   const [open, setOpen] = useState(false);
@@ -51,13 +51,10 @@ export default function AccountDialog({ username, email }: { username: string; e
       action: deleteAccount,
       children: (
         <div className="grid gap-1.5">
-          <Label htmlFor="deletePassword">確認のため、パスワードを入力してください</Label>
-          <Input
-            type="password"
-            id="deletePassword"
-            name="password"
-            autoComplete="current-password"
-          />
+          <Label htmlFor="deleteUsername">
+            確認のため、ユーザー名「{username}」を入力してください
+          </Label>
+          <Input type="text" id="deleteUsername" name="username" autoComplete="off" />
         </div>
       ),
     });
@@ -125,17 +122,6 @@ export default function AccountDialog({ username, email }: { username: string; e
               <Link
                 href="/account/email"
                 aria-label="メールアドレスを変更"
-                onClick={() => setOpen(false)}
-              >
-                変更
-              </Link>
-            </Button>
-          </MenuRow>
-          <MenuRow label="パスワードを変更">
-            <Button asChild variant="outline" size="xs">
-              <Link
-                href="/account/password"
-                aria-label="パスワードを変更"
                 onClick={() => setOpen(false)}
               >
                 変更

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import {
   FLASH_COOKIE_NAME,
+  FLASH_ERROR_KEYS,
   FLASH_INFO_KEYS,
   FLASH_MESSAGES,
   isFlashKey,
@@ -31,6 +32,8 @@ export default function FlashToast() {
     // id を付けておくと、同じトーストが重ねて出ない
     if (FLASH_INFO_KEYS.includes(key)) {
       toast.info(message, { id: key });
+    } else if (FLASH_ERROR_KEYS.includes(key)) {
+      toast.error(message, { id: key });
     } else {
       toast.success(message, { id: key });
     }

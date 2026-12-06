@@ -8,12 +8,22 @@ export function findUserByEmail(email: string, db: Db = prisma) {
   return db.user.findUnique({ where: { email } });
 }
 
-/** ユーザーを作る(パスワードはハッシュにしてから渡す) */
+/** Google のアカウントの番号(sub)でユーザーを探す(なければ null) */
+export function findUserByGoogleSub(googleSub: string) {
+  return prisma.user.findUnique({ where: { googleSub } });
+}
+
+/** ユーザーを作る(Google でログインした人なら googleSub も入れる) */
 export function createUser(
-  data: { username: string; email: string; passwordHash: string },
+  data: { username: string; email: string; googleSub?: string | null },
   db: Db = prisma,
 ) {
   return db.user.create({ data });
+}
+
+/** Google のアカウントの番号(sub)を結び付ける(同じメールアドレスの人が、初めて Google でログインしたとき) */
+export async function linkGoogleSub(userId: Id, googleSub: string): Promise<void> {
+  await prisma.user.update({ where: { id: userId }, data: { googleSub } });
 }
 
 /** ユーザーの設定(投稿一覧の表示方法など)を変える */
@@ -27,11 +37,6 @@ export async function updateUserSettings(
 /** ユーザー名を変える */
 export async function updateUsername(userId: Id, username: string): Promise<void> {
   await prisma.user.update({ where: { id: userId }, data: { username } });
-}
-
-/** パスワードを変える(ハッシュにしてから渡す) */
-export async function updatePasswordHash(userId: Id, passwordHash: string): Promise<void> {
-  await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
 }
 
 /** メールアドレスを変える */

@@ -9,7 +9,6 @@
 // --clean では、このテスト用ユーザーに関わるもの(投稿・グループ・ユーザー)だけを消す
 import crypto from "node:crypto";
 import { prisma } from "@noname/db";
-import { hashPassword } from "../apps/api/src/password.ts";
 
 const SEED_EMAIL = "seed-posts@example.com";
 const SEED_USERNAME = "テスト投稿者";
@@ -87,14 +86,8 @@ async function seed() {
     return;
   }
 
-  // ログインして確かめられるよう、パスワードは毎回ランダムに作って表示する
-  const password = crypto.randomBytes(9).toString("base64url");
   const user = await prisma.user.create({
-    data: {
-      username: SEED_USERNAME,
-      email: SEED_EMAIL,
-      passwordHash: await hashPassword(password),
-    },
+    data: { username: SEED_USERNAME, email: SEED_EMAIL },
   });
 
   const groups = [];
@@ -129,9 +122,9 @@ async function seed() {
 
   console.log(`投稿を ${POST_COUNT} 件作りました(うち非公開 ${privateCount} 件)`);
   console.log(`グループ: ${groups.map((g) => `${g.name}(/groups/${g.id})`).join("、")}`);
-  console.log("このユーザーでログインして確かめてください");
+  // ログインは認証コードで行う。開発中のメールは Mailpit(http://localhost:8025)に届く
+  console.log("このユーザーでログインして確かめてください(認証コードは Mailpit に届きます)");
   console.log(`  メールアドレス: ${SEED_EMAIL}`);
-  console.log(`  パスワード:     ${password}`);
 }
 
 try {

@@ -31,16 +31,28 @@ export const FLASH_MESSAGES = {
   "group-deleted": "グループを削除しました",
   "group-joined": "グループに参加しました",
   "group-left": "グループを抜けました",
-  "signed-up": "登録しました。ログインしてください",
   "login-required": "ログインしてください",
-  "logged-out": "ログアウトしました",
   "account-deleted": "アカウントを削除しました",
+  "logged-out": "ログアウトしました",
+  // Google でのログインがうまくいかなかったとき(ログイン画面に戻して出す)
+  "google-unavailable": "Google でのログインは、まだ使えません",
+  "google-cancelled": "Google でのログインをやめました",
+  "google-failed": "Google でログインできませんでした。もう一度お試しください",
+  "google-unverified": "Google でメールアドレスの確認が済んでいないため、ログインできません",
+  "google-mismatch": "このメールアドレスは、別の Google アカウントで登録されています",
 } as const;
 
 export type FlashKey = keyof typeof FLASH_MESSAGES;
 
-// 「ログインしてください」だけはお知らせ(info)、ほかは成功(success)として出す
-export const FLASH_INFO_KEYS: readonly FlashKey[] = ["login-required"];
+// 「ログインしてください」などはお知らせ(info)、Google のログインの失敗はエラー(error)、
+// ほかは成功(success)として出す
+export const FLASH_INFO_KEYS: readonly FlashKey[] = ["login-required", "google-cancelled"];
+export const FLASH_ERROR_KEYS: readonly FlashKey[] = [
+  "google-unavailable",
+  "google-failed",
+  "google-unverified",
+  "google-mismatch",
+];
 
 export function isFlashKey(value: string): value is FlashKey {
   return Object.hasOwn(FLASH_MESSAGES, value);

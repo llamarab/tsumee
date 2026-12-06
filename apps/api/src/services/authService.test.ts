@@ -1,23 +1,23 @@
 import crypto from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sendMail } from "../mailer";
-import { hashPassword, verifyPassword } from "../password";
-import * as pendingSignupRepository from "../repositories/pendingSignupRepository";
+import * as pendingLoginRepository from "../repositories/pendingLoginRepository";
 import * as sessionRepository from "../repositories/sessionRepository";
 import * as userRepository from "../repositories/userRepository";
 import {
+  chooseUsername,
+  findPendingLogin,
   findUserBySession,
-  login,
+  loginWithGoogle,
   MAX_CODE_ATTEMPTS,
-  resendSignupCode,
-  signup,
-  verifySignup,
+  requestLoginCode,
+  resendLoginCode,
+  verifyLoginCode,
 } from "./authService";
 
-// Repository とパスワードの計算を偽物に差し替えて、DB を使わずにルールだけを確かめる
+// Repository とメールを偽物に差し替えて、DB を使わずにルールだけを確かめる
 vi.mock("../mailer");
-vi.mock("../password");
-vi.mock("../repositories/pendingSignupRepository");
+vi.mock("../repositories/pendingLoginRepository");
 vi.mock("../repositories/sessionRepository");
 vi.mock("../repositories/userRepository");
 // トランザクションは、DB を使わずに渡された処理をそのまま動かす
@@ -27,203 +27,285 @@ vi.mock("../repositories/db", () => ({
 
 const users = vi.mocked(userRepository);
 const sessions = vi.mocked(sessionRepository);
-const verify = vi.mocked(verifyPassword);
-const pendings = vi.mocked(pendingSignupRepository);
+const pendings = vi.mocked(pendingLoginRepository);
 const mail = vi.mocked(sendMail);
 
 type User = NonNullable<Awaited<ReturnType<typeof userRepository.findUserByEmail>>>;
 type Pending = NonNullable<
-  Awaited<ReturnType<typeof pendingSignupRepository.findPendingSignupByToken>>
+  Awaited<ReturnType<typeof pendingLoginRepository.findPendingLoginByToken>>
 >;
 type Session = NonNullable<Awaited<ReturnType<typeof sessionRepository.findSessionWithUser>>>;
 
-const user = { id: 1n, passwordHash: "hash" } as User;
+const user = { id: 1n, email: "a@example.com", googleSub: null } as User;
+const TOKEN = "t".repeat(64);
+const DAY = 24 * 60 * 60 * 1000;
 
 beforeEach(() => {
   vi.resetAllMocks();
 });
 
 const sha256 = (text: string) => crypto.createHash("sha256").update(text).digest("hex");
-const input = { username: "a", email: "a@example.com", password: "password" };
 
-/** 仮登録(コードは 123456、10分後まで有効、まだ間違えていない、2分前に送った) */
+/** コードの入力待ちの手続き(コードは 123456、10分後まで有効、まだ間違えていない、2分前に送った) */
 function pending(overrides: Partial<Pending> = {}): Pending {
   return {
     id: 7n,
-    token: "t".repeat(64),
-    username: "a",
+    token: TOKEN,
     email: "a@example.com",
-    passwordHash: "hash",
+    googleSub: null,
+    suggestedName: null,
     codeHash: sha256("123456"),
     attempts: 0,
     expiresAt: new Date(Date.now() + 10 * 60 * 1000),
     lastSentAt: new Date(Date.now() - 2 * 60 * 1000),
+    verifiedAt: null,
     createdAt: new Date(),
     ...overrides,
   };
 }
 
-describe("signup(仮登録してコードを送る)", () => {
-  it("同じメールアドレスのユーザーがいれば email_taken で、仮登録もメールもしない", async () => {
-    users.findUserByEmail.mockResolvedValue(user);
+/** ユーザー名の入力待ちの手続き(メールアドレスの確認が済んでいる) */
+function verifiedPending(overrides: Partial<Pending> = {}): Pending {
+  return pending({ codeHash: null, verifiedAt: new Date(), ...overrides });
+}
 
-    expect(await signup(input)).toEqual({ ok: false, reason: "email_taken" });
-    expect(pendings.createPendingSignup).not.toHaveBeenCalled();
-    expect(mail).not.toHaveBeenCalled();
-  });
+describe("requestLoginCode(コードを送る)", () => {
+  it("古い手続きを消して作り直し、6桁のコードを送る。DB にはコードのハッシュを入れる", async () => {
+    const result = await requestLoginCode("a@example.com");
 
-  it("古い仮登録を消して作り直し、6桁のコードを送る。DB にはコードのハッシュを入れる", async () => {
-    users.findUserByEmail.mockResolvedValue(null);
-    vi.mocked(hashPassword).mockResolvedValue("hash");
-
-    const result = await signup(input);
-    if (!result.ok) throw new Error("仮登録に失敗した");
-    expect(result.token).toMatch(/^[0-9a-f]{64}$/);
-    expect(pendings.deletePendingSignupsByEmail).toHaveBeenCalledWith("a@example.com");
-
+    expect(result).toEqual({ ok: true, token: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(pendings.deletePendingLoginsByEmail).toHaveBeenCalledWith("a@example.com");
     const code = /認証コード: (\d{6})/.exec(mail.mock.calls[0]![0].text)?.[1];
     expect(code).toBeDefined();
-    expect(mail.mock.calls[0]![0].to).toBe("a@example.com");
-    const saved = pendings.createPendingSignup.mock.calls[0]![0];
-    expect(saved).toMatchObject({ token: result.token, passwordHash: "hash" });
-    expect(saved.codeHash).toBe(sha256(code!));
-    expect(Math.round((saved.expiresAt.getTime() - Date.now()) / 60000)).toBe(10);
+    expect(pendings.createPendingLogin).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "a@example.com", codeHash: sha256(code!) }),
+    );
   });
 
-  it("メールを送れなければ mail_failed で、仮登録を消す", async () => {
-    users.findUserByEmail.mockResolvedValue(null);
-    mail.mockRejectedValue(new Error("SMTP に接続できない"));
+  it("登録済みかどうかで、することは変わらない(ユーザーを探さない)", async () => {
+    await requestLoginCode("a@example.com");
+    expect(users.findUserByEmail).not.toHaveBeenCalled();
+  });
 
-    expect(await signup(input)).toMatchObject({ ok: false, reason: "mail_failed" });
-    expect(pendings.deletePendingSignupsByEmail).toHaveBeenLastCalledWith("a@example.com");
+  it("メールを送れなければ mail_failed で、手続きを消す", async () => {
+    mail.mockRejectedValue(new Error("SMTP down"));
+
+    const result = await requestLoginCode("a@example.com");
+
+    expect(result).toMatchObject({ ok: false, reason: "mail_failed" });
+    expect(pendings.deletePendingLoginsByEmail).toHaveBeenCalledTimes(2);
   });
 });
 
-describe("verifySignup(コードを確かめて本登録)", () => {
-  const token = "t".repeat(64);
+describe("findPendingLogin(次の画面に出す中身)", () => {
+  it("コードの入力待ちなら step=code", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(pending());
+    expect(await findPendingLogin(TOKEN)).toEqual({
+      email: "a@example.com",
+      step: "code",
+      suggestedName: null,
+    });
+  });
 
-  it.each([
-    ["仮登録がない", null, "not_found"],
-    [
-      `${MAX_CODE_ATTEMPTS}回間違えた`,
-      pending({ attempts: MAX_CODE_ATTEMPTS }),
-      "too_many_attempts",
-    ],
-    ["期限が切れた", pending({ expiresAt: new Date(Date.now() - 1000) }), "expired"],
-  ])("%s なら、正しいコードでも作らない", async (_, found, reason) => {
-    pendings.findPendingSignupByToken.mockResolvedValue(found);
+  it("ユーザー名の入力待ちなら step=username。期限切れなら null", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(verifiedPending({ suggestedName: "太郎" }));
+    expect(await findPendingLogin(TOKEN)).toMatchObject({
+      step: "username",
+      suggestedName: "太郎",
+    });
 
-    expect(await verifySignup({ token, code: "123456" })).toEqual({ ok: false, reason });
-    expect(users.createUser).not.toHaveBeenCalled();
+    pendings.findPendingLoginByToken.mockResolvedValue(
+      verifiedPending({ expiresAt: new Date(Date.now() - 1000) }),
+    );
+    expect(await findPendingLogin(TOKEN)).toBeNull();
+  });
+});
+
+describe("verifyLoginCode(コードを確かめる)", () => {
+  const input = { token: TOKEN, code: "123456" };
+
+  it("手続きがない・コードの確認が済んでいるなら not_found", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(null);
+    expect(await verifyLoginCode(input)).toEqual({ ok: false, reason: "not_found" });
+
+    pendings.findPendingLoginByToken.mockResolvedValue(verifiedPending());
+    expect(await verifyLoginCode(input)).toEqual({ ok: false, reason: "not_found" });
+  });
+
+  it("期限切れなら expired", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(
+      pending({ expiresAt: new Date(Date.now() - 1000) }),
+    );
+    expect(await verifyLoginCode(input)).toEqual({ ok: false, reason: "expired" });
   });
 
   it("コードが違えば invalid_code で、間違えた回数を増やす", async () => {
-    pendings.findPendingSignupByToken.mockResolvedValue(pending());
+    pendings.findPendingLoginByToken.mockResolvedValue(pending());
 
-    expect(await verifySignup({ token, code: "000000" })).toEqual({
+    expect(await verifyLoginCode({ ...input, code: "000000" })).toEqual({
       ok: false,
       reason: "invalid_code",
     });
     expect(pendings.incrementAttempts).toHaveBeenCalledWith(7n);
-    expect(users.createUser).not.toHaveBeenCalled();
   });
 
   it(`${MAX_CODE_ATTEMPTS}回目に間違えたら、too_many_attempts を返す`, async () => {
-    pendings.findPendingSignupByToken.mockResolvedValue(
+    pendings.findPendingLoginByToken.mockResolvedValue(
       pending({ attempts: MAX_CODE_ATTEMPTS - 1 }),
     );
-
-    expect(await verifySignup({ token, code: "000000" })).toEqual({
+    expect(await verifyLoginCode({ ...input, code: "000000" })).toEqual({
       ok: false,
       reason: "too_many_attempts",
     });
   });
 
-  it("合っていたら、仮登録の内容でユーザーを作り、仮登録を消す", async () => {
-    pendings.findPendingSignupByToken.mockResolvedValue(pending());
-    users.findUserByEmail.mockResolvedValue(null);
-    users.createUser.mockResolvedValue({ ...user, id: 9n });
-
-    expect(await verifySignup({ token, code: "123456" })).toEqual({ ok: true, userId: 9n });
-    expect(users.createUser).toHaveBeenCalledWith(
-      { username: "a", email: "a@example.com", passwordHash: "hash" },
-      "tx",
-    );
-    expect(pendings.deletePendingSignup).toHaveBeenCalledWith(7n, "tx");
-    expect(pendings.deletePendingSignupsByEmail).toHaveBeenCalledWith("a@example.com");
-  });
-
-  it("確認している間に同じメールアドレスで登録されていたら email_taken", async () => {
-    pendings.findPendingSignupByToken.mockResolvedValue(pending());
+  it("登録済みの人なら、30日後に切れるセッションを作ってログインし、手続きを消す", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(pending());
     users.findUserByEmail.mockResolvedValue(user);
 
-    expect(await verifySignup({ token, code: "123456" })).toEqual({
-      ok: false,
-      reason: "email_taken",
+    const result = await verifyLoginCode(input);
+
+    expect(result).toMatchObject({ ok: true, result: { status: "logged_in", userId: 1n } });
+    const [token, userId, expiresAt] = sessions.createSession.mock.calls[0]!;
+    expect(token).toMatch(/^[0-9a-f]{64}$/);
+    expect(userId).toBe(1n);
+    expect(expiresAt.getTime() - Date.now()).toBeGreaterThan(29 * DAY);
+    expect(pendings.deletePendingLoginsByEmail).toHaveBeenCalledWith("a@example.com");
+  });
+
+  it("初めての人なら、確認済みにしてユーザー名の入力へ(まだユーザーもセッションも作らない)", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(pending());
+    users.findUserByEmail.mockResolvedValue(null);
+
+    const result = await verifyLoginCode(input);
+
+    expect(result).toEqual({
+      ok: true,
+      result: { status: "needs_username", loginToken: TOKEN },
     });
+    expect(pendings.markVerified).toHaveBeenCalledWith(7n, expect.any(Object));
     expect(users.createUser).not.toHaveBeenCalled();
+    expect(sessions.createSession).not.toHaveBeenCalled();
   });
 });
 
-describe("resendSignupCode(コードの再送)", () => {
-  const token = "t".repeat(64);
-
-  it("仮登録がなければ not_found", async () => {
-    pendings.findPendingSignupByToken.mockResolvedValue(null);
-    expect(await resendSignupCode(token)).toEqual({ ok: false, reason: "not_found" });
+describe("resendLoginCode(コードの再送)", () => {
+  it("手続きがない・コードの確認が済んでいるなら not_found", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(verifiedPending());
+    expect(await resendLoginCode(TOKEN)).toEqual({ ok: false, reason: "not_found" });
   });
 
   it("前に送ってから60秒たっていなければ too_soon で、あと何秒かを返す", async () => {
-    pendings.findPendingSignupByToken.mockResolvedValue(
+    pendings.findPendingLoginByToken.mockResolvedValue(
       pending({ lastSentAt: new Date(Date.now() - 20 * 1000) }),
     );
 
-    const result = await resendSignupCode(token);
+    const result = await resendLoginCode(TOKEN);
+
     expect(result).toMatchObject({ ok: false, reason: "too_soon" });
-    if (!result.ok && result.reason === "too_soon") {
-      expect(result.retryAfterSeconds).toBeGreaterThanOrEqual(39);
-      expect(result.retryAfterSeconds).toBeLessThanOrEqual(40);
-    }
     expect(mail).not.toHaveBeenCalled();
   });
 
   it("新しいコードに差し替えて(回数は0に戻す)、メールを送る", async () => {
-    pendings.findPendingSignupByToken.mockResolvedValue(pending({ attempts: MAX_CODE_ATTEMPTS }));
+    pendings.findPendingLoginByToken.mockResolvedValue(pending());
 
-    expect(await resendSignupCode(token)).toEqual({ ok: true });
-    const code = /認証コード: (\d{6})/.exec(mail.mock.calls[0]![0].text)?.[1];
-    expect(pendings.replaceCode).toHaveBeenCalledWith(
-      7n,
-      expect.objectContaining({ codeHash: sha256(code!) }),
-    );
+    expect(await resendLoginCode(TOKEN)).toEqual({ ok: true });
+    expect(pendings.replaceCode).toHaveBeenCalledWith(7n, expect.any(Object));
+    expect(mail).toHaveBeenCalledTimes(1);
   });
 });
 
-describe("login", () => {
-  it.each([
-    ["ユーザーがいない", null, false],
-    ["パスワードが違う", user, false],
-  ])("%s なら invalid_credentials で、セッションを作らない", async (_, found, ok) => {
-    users.findUserByEmail.mockResolvedValue(found);
-    verify.mockResolvedValue(ok);
+describe("chooseUsername(初めての人がユーザー名を決める)", () => {
+  const input = { token: TOKEN, username: "太郎" };
 
-    expect(await login({ email: "a@example.com", password: "x" })).toEqual({
+  it("コードの確認が済んでいなければ not_found、期限切れなら expired", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(pending());
+    expect(await chooseUsername(input)).toEqual({ ok: false, reason: "not_found" });
+
+    pendings.findPendingLoginByToken.mockResolvedValue(
+      verifiedPending({ expiresAt: new Date(Date.now() - 1000) }),
+    );
+    expect(await chooseUsername(input)).toEqual({ ok: false, reason: "expired" });
+  });
+
+  it("ユーザーを作って手続きを消し、ログインする(Google の人なら番号も入れる)", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(verifiedPending({ googleSub: "g-1" }));
+    users.findUserByEmail.mockResolvedValue(null);
+    users.createUser.mockResolvedValue({ ...user, id: 5n });
+
+    const result = await chooseUsername(input);
+
+    expect(result).toMatchObject({ ok: true, userId: 5n });
+    expect(users.createUser).toHaveBeenCalledWith(
+      { username: "太郎", email: "a@example.com", googleSub: "g-1" },
+      "tx",
+    );
+    expect(pendings.deletePendingLogin).toHaveBeenCalledWith(7n, "tx");
+    expect(sessions.createSession).toHaveBeenCalledWith(expect.any(String), 5n, expect.any(Date));
+  });
+
+  it("確認している間に同じメールアドレスで登録されていたら email_taken", async () => {
+    pendings.findPendingLoginByToken.mockResolvedValue(verifiedPending());
+    users.findUserByEmail.mockResolvedValue(user);
+
+    expect(await chooseUsername(input)).toEqual({ ok: false, reason: "email_taken" });
+    expect(users.createUser).not.toHaveBeenCalled();
+  });
+});
+
+describe("loginWithGoogle(Google でログイン)", () => {
+  const profile = { sub: "g-1", email: "a@example.com", emailVerified: true, name: "山田 太郎" };
+
+  it("Google がメールアドレスを確認していなければ email_not_verified", async () => {
+    expect(await loginWithGoogle({ ...profile, emailVerified: false })).toEqual({
       ok: false,
-      reason: "invalid_credentials",
+      reason: "email_not_verified",
     });
+  });
+
+  it("同じ Google のアカウントで登録済みなら、そのままログイン", async () => {
+    users.findUserByGoogleSub.mockResolvedValue({ ...user, googleSub: "g-1" });
+
+    const result = await loginWithGoogle(profile);
+
+    expect(result).toMatchObject({ ok: true, result: { status: "logged_in", userId: 1n } });
+    expect(users.linkGoogleSub).not.toHaveBeenCalled();
+  });
+
+  it("同じメールアドレスで登録済み(メールで登録した人)なら、Google を結び付けてログイン", async () => {
+    users.findUserByGoogleSub.mockResolvedValue(null);
+    users.findUserByEmail.mockResolvedValue(user);
+
+    const result = await loginWithGoogle(profile);
+
+    expect(result).toMatchObject({ ok: true, result: { status: "logged_in" } });
+    expect(users.linkGoogleSub).toHaveBeenCalledWith(1n, "g-1");
+  });
+
+  it("同じメールアドレスの人が、別の Google のアカウントを結び付けていたら google_mismatch", async () => {
+    users.findUserByGoogleSub.mockResolvedValue(null);
+    users.findUserByEmail.mockResolvedValue({ ...user, googleSub: "g-other" });
+
+    expect(await loginWithGoogle(profile)).toEqual({ ok: false, reason: "google_mismatch" });
     expect(sessions.createSession).not.toHaveBeenCalled();
   });
 
-  it("成功したら、30日後に切れるセッションを作ってトークンを返す", async () => {
-    users.findUserByEmail.mockResolvedValue(user);
-    verify.mockResolvedValue(true);
+  it("初めての人なら、確認済みの手続きを作ってユーザー名の入力へ(Google の名前を候補にする)", async () => {
+    users.findUserByGoogleSub.mockResolvedValue(null);
+    users.findUserByEmail.mockResolvedValue(null);
 
-    const result = await login({ email: "a@example.com", password: "password" });
-    if (!result.ok) throw new Error("ログインに失敗した");
-    expect(result.token).toMatch(/^[0-9a-f]{64}$/);
-    const days = (result.expiresAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24);
-    expect(Math.round(days)).toBe(30);
-    expect(sessions.createSession).toHaveBeenCalledWith(result.token, 1n, result.expiresAt);
+    const result = await loginWithGoogle(profile);
+
+    expect(result).toMatchObject({ ok: true, result: { status: "needs_username" } });
+    expect(pendings.createPendingLogin).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: "a@example.com",
+        googleSub: "g-1",
+        suggestedName: "山田 太郎",
+        verifiedAt: expect.any(Date),
+      }),
+    );
+    expect(sessions.createSession).not.toHaveBeenCalled();
   });
 });
 

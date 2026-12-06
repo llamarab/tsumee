@@ -5,19 +5,19 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type * as z from "zod";
-import { signupCodeFormSchema } from "@noname/shared/validation";
+import { loginCodeFormSchema } from "@noname/shared/validation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import FieldError from "@/components/FieldError";
 import PageContainer from "@/components/PageContainer";
 import { withNext } from "@/lib/nextPath";
-import { resendSignupCode, verifySignupCode, type ResendState, type VerifyState } from "./actions";
+import { resendLoginCode, verifyLoginCode, type ResendState, type VerifyState } from "./actions";
 import { emphasisText } from "@/lib/textStyles";
 import { cn } from "@/lib/utils";
 
-type FormInput = z.input<typeof signupCodeFormSchema>;
-type FormOutput = z.output<typeof signupCodeFormSchema>;
+type FormInput = z.input<typeof loginCodeFormSchema>;
+type FormOutput = z.output<typeof loginCodeFormSchema>;
 
 export default function VerifyForm({
   token,
@@ -29,8 +29,8 @@ export default function VerifyForm({
   next: string | null;
 }) {
   // サーバーアクションの結果。コードが違う・期限切れなど、サーバーでしか分からないエラーが入る
-  const [state, verifyAction] = useActionState(verifySignupCode, { message: "" } as VerifyState);
-  const [resendState, resendAction, resending] = useActionState(resendSignupCode, {
+  const [state, verifyAction] = useActionState(verifyLoginCode, { message: "" } as VerifyState);
+  const [resendState, resendAction, resending] = useActionState(resendLoginCode, {
     ok: false,
     message: "",
   } as ResendState);
@@ -46,7 +46,7 @@ export default function VerifyForm({
     clearErrors,
     formState: { errors },
   } = useForm<FormInput, unknown, FormOutput>({
-    resolver: zodResolver(signupCodeFormSchema),
+    resolver: zodResolver(loginCodeFormSchema),
     mode: "onSubmit",
     reValidateMode: "onSubmit",
   });
@@ -99,7 +99,7 @@ export default function VerifyForm({
           <FieldError id="code-error" message={codeError} />
         </div>
         <Button type="submit" disabled={pending}>
-          {pending ? "確認中..." : "登録する"}
+          {pending ? "確認中..." : "ログイン"}
         </Button>
       </form>
 
@@ -119,7 +119,7 @@ export default function VerifyForm({
           </p>
         )}
         <p className="mt-2">
-          メールアドレスを間違えたときは <Link href={withNext("/signup", next)}>登録し直す</Link>
+          メールアドレスを間違えたときは <Link href={withNext("/login", next)}>やり直す</Link>
         </p>
       </div>
     </PageContainer>

@@ -20,7 +20,7 @@ app.use(requestLog);
 // 動いているかの確認用
 app.get("/health", (c) => c.json({ ok: true }));
 
-// 登録・ログイン・ログアウト(/auth/signup など)
+// ログイン・ログアウト(/auth/login など)
 app.route("/auth", auth);
 
 // ログイン中のユーザー(/me、/me/groups、/me/settings)

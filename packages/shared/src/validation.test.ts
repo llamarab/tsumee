@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { LIMITS } from "./limits";
 import {
   changeEmailSchema,
-  changePasswordFormSchema,
   createGroupSchema,
   deleteAccountSchema,
   createPostSchema,
@@ -13,11 +12,13 @@ import {
   groupIdSchema,
   inviteCodeParam,
   joinGroupSchema,
-  resendSignupCodeSchema,
-  signupCodeFormSchema,
+  chooseUsernameSchema,
+  googleLoginSchema,
+  loginCodeFormSchema,
+  loginEmailSchema,
+  resendLoginCodeSchema,
   updateUsernameSchema,
-  verifySignupSchema,
-  loginSchema,
+  verifyLoginCodeSchema,
   memberActionSchema,
   parseOrThrow,
   parseParam,
@@ -30,8 +31,6 @@ import {
   removePostFromGroupsSchema,
   updateSettingsSchema,
   setAdminRoleSchema,
-  signupFormSchema,
-  signupSchema,
   updateGroupSchema,
   updatePostSchema,
   updateVisibilitySchema,
@@ -48,122 +47,89 @@ function errorOf(schema: z.ZodType, input: unknown): string | undefined {
 
 // ---- 手で入力するフォーム(第1段階) ----
 
-describe("signupSchema(アカウント登録)", () => {
-  const valid = { username: "taro", email: "taro@example.com", password: "password123" };
+describe("ログイン(メールアドレスと、初めての人のユーザー名)", () => {
+  const token = "a".repeat(64);
 
-  it("正しい入力は通り、ユーザー名とメールの前後の空白を除く", () => {
-    const result = signupSchema.parse({
-      ...valid,
-      username: "  taro  ",
-      email: " taro@example.com ",
-    });
-    expect(result).toEqual(valid);
+  it("メールアドレスは前後の空白を除き、形式が違えばエラー", () => {
+    expect(loginEmailSchema.parse({ email: " taro@example.com " }).email).toBe("taro@example.com");
+    expect(errorOf(loginEmailSchema, { email: "" })).toBe("メールアドレスを入力してください");
+    expect(errorOf(loginEmailSchema, { email: "taro" })).toBe(
+      "メールアドレスの形式が正しくありません",
+    );
   });
 
-  it("パスワードは trim しない(空白もパスワードの一部)", () => {
-    expect(signupSchema.parse({ ...valid, password: " pass word " }).password).toBe(" pass word ");
-  });
-
-  it("ユーザー名が空(空白だけ)ならエラー", () => {
-    expect(errorOf(signupSchema, { ...valid, username: "   " })).toBe(
+  it("ユーザー名は前後の空白を除く。空(空白だけ)ならエラー", () => {
+    expect(chooseUsernameSchema.parse({ token, username: "  taro  " }).username).toBe("taro");
+    expect(errorOf(chooseUsernameSchema, { token, username: "   " })).toBe(
       "ユーザー名を入力してください",
     );
   });
 
-  it(`ユーザー名は${LIMITS.username}文字まで`, () => {
+  it(`ユーザー名は${LIMITS.username}文字まで。絵文字は1文字と数える`, () => {
     expect(
-      errorOf(signupSchema, { ...valid, username: "a".repeat(LIMITS.username) }),
+      errorOf(chooseUsernameSchema, { token, username: "a".repeat(LIMITS.username) }),
     ).toBeUndefined();
-    expect(errorOf(signupSchema, { ...valid, username: "a".repeat(LIMITS.username + 1) })).toBe(
-      `ユーザー名は${LIMITS.username}文字以内で入力してください`,
-    );
-  });
-
-  it("絵文字は1文字と数える", () => {
     expect(
-      errorOf(signupSchema, { ...valid, username: "😀".repeat(LIMITS.username) }),
+      errorOf(chooseUsernameSchema, { token, username: "a".repeat(LIMITS.username + 1) }),
+    ).toBe(`ユーザー名は${LIMITS.username}文字以内で入力してください`);
+    expect(
+      errorOf(chooseUsernameSchema, { token, username: "😀".repeat(LIMITS.username) }),
     ).toBeUndefined();
-  });
-
-  it("メールアドレスの形式が違えばエラー", () => {
-    expect(errorOf(signupSchema, { ...valid, email: "taro" })).toBe(
-      "メールアドレスの形式が正しくありません",
-    );
-  });
-
-  it(`パスワードは${LIMITS.passwordMin}〜${LIMITS.passwordMax}文字`, () => {
-    expect(errorOf(signupSchema, { ...valid, password: "a".repeat(LIMITS.passwordMin - 1) })).toBe(
-      `パスワードは${LIMITS.passwordMin}文字以上にしてください`,
-    );
-    expect(errorOf(signupSchema, { ...valid, password: "a".repeat(LIMITS.passwordMax + 1) })).toBe(
-      `パスワードは${LIMITS.passwordMax}文字以内にしてください`,
-    );
   });
 
   it("項目が送られてこない(null)ならエラー", () => {
-    expect(errorOf(signupSchema, { ...valid, username: null })).toBe("入力内容が正しくありません");
-  });
-});
-
-describe("signupFormSchema(アカウント登録の画面。確認用のパスワード付き)", () => {
-  const valid = {
-    username: "taro",
-    email: "taro@example.com",
-    password: "password123",
-    passwordConfirm: "password123",
-  };
-
-  it("パスワードと確認用が同じなら通る", () => {
-    expect(errorOf(signupFormSchema, valid)).toBeUndefined();
-  });
-
-  it("確認用が違うと、確認用の欄にエラーが付く", () => {
-    const result = signupFormSchema.safeParse({ ...valid, passwordConfirm: "password124" });
-    expect(result.success).toBe(false);
-    expect(result.error?.issues[0]).toMatchObject({
-      message: "パスワードが一致しません",
-      path: ["passwordConfirm"],
-    });
-  });
-
-  it("確認用が空ならエラー", () => {
-    expect(errorOf(signupFormSchema, { ...valid, passwordConfirm: "" })).toBe(
-      "確認用のパスワードを入力してください",
-    );
-  });
-
-  it("signupSchema のルール(メールの形式など)もそのまま使う", () => {
-    expect(errorOf(signupFormSchema, { ...valid, email: "abc" })).toBe(
-      "メールアドレスの形式が正しくありません",
+    expect(errorOf(chooseUsernameSchema, { token, username: null })).toBe(
+      "入力内容が正しくありません",
     );
   });
 });
 
-describe("認証コード(登録のメールアドレスの確認)", () => {
+describe("認証コード(ログインのメールアドレスの確認)", () => {
   const token = "a".repeat(64);
 
   it("6桁の数字なら通る。前後の空白と全角の数字は直す", () => {
-    expect(verifySignupSchema.parse({ token, code: "012345" }).code).toBe("012345");
-    expect(verifySignupSchema.parse({ token, code: " 123456 " }).code).toBe("123456");
-    expect(verifySignupSchema.parse({ token, code: "１２３４５６" }).code).toBe("123456");
+    expect(verifyLoginCodeSchema.parse({ token, code: "012345" }).code).toBe("012345");
+    expect(verifyLoginCodeSchema.parse({ token, code: " 123456 " }).code).toBe("123456");
+    expect(verifyLoginCodeSchema.parse({ token, code: "１２３４５６" }).code).toBe("123456");
   });
 
   it("空なら「入力してください」、形が違えば「6桁の数字で」", () => {
-    expect(errorOf(signupCodeFormSchema, { code: " " })).toBe("認証コードを入力してください");
-    expect(errorOf(signupCodeFormSchema, { code: "12345" })).toBe(
+    expect(errorOf(loginCodeFormSchema, { code: " " })).toBe("認証コードを入力してください");
+    expect(errorOf(loginCodeFormSchema, { code: "12345" })).toBe(
       "認証コードは6桁の数字で入力してください",
     );
-    expect(errorOf(signupCodeFormSchema, { code: "12345a" })).toBe(
+    expect(errorOf(loginCodeFormSchema, { code: "12345a" })).toBe(
       "認証コードは6桁の数字で入力してください",
     );
   });
 
-  it("仮登録の目印は、64文字の16進数だけ", () => {
-    expect(errorOf(resendSignupCodeSchema, { token })).toBeUndefined();
-    expect(errorOf(resendSignupCodeSchema, { token: "x".repeat(64) })).toBe(
+  it("手続きの目印は、64文字の16進数だけ", () => {
+    expect(errorOf(resendLoginCodeSchema, { token })).toBeUndefined();
+    expect(errorOf(resendLoginCodeSchema, { token: "x".repeat(64) })).toBe(
       "入力内容が正しくありません",
     );
-    expect(errorOf(verifySignupSchema, { token: "abc", code: "123456" })).toBe(
+    expect(errorOf(verifyLoginCodeSchema, { token: "abc", code: "123456" })).toBe(
+      "入力内容が正しくありません",
+    );
+  });
+});
+
+describe("Google でのログイン", () => {
+  const valid = {
+    code: "4/0Ab-google-code",
+    codeVerifier: "v".repeat(43),
+    redirectUri: "http://localhost:3000/auth/google/callback",
+  };
+
+  it("Google のコード・PKCE の文字列・戻り先の URL があれば通る", () => {
+    expect(errorOf(googleLoginSchema, valid)).toBeUndefined();
+  });
+
+  it("PKCE の文字列は43〜128文字の決まった文字だけ", () => {
+    expect(errorOf(googleLoginSchema, { ...valid, codeVerifier: "v".repeat(42) })).toBe(
+      "入力内容が正しくありません",
+    );
+    expect(errorOf(googleLoginSchema, { ...valid, codeVerifier: `${"v".repeat(43)}!` })).toBe(
       "入力内容が正しくありません",
     );
   });
@@ -175,52 +141,17 @@ describe("登録内容の変更・アカウントの削除", () => {
     expect(errorOf(updateUsernameSchema, { username: " " })).toBe("ユーザー名を入力してください");
   });
 
-  it("パスワードの変更は、今のパスワードが必要で、新しいほうは登録と同じルール。確認用と一致を見る", () => {
-    const ok = {
-      currentPassword: "old",
-      newPassword: "newpassword",
-      newPasswordConfirm: "newpassword",
-    };
-    expect(errorOf(changePasswordFormSchema, ok)).toBeUndefined();
-    expect(errorOf(changePasswordFormSchema, { ...ok, currentPassword: "" })).toBe(
-      "今のパスワードを入力してください",
-    );
-    expect(
-      errorOf(changePasswordFormSchema, {
-        ...ok,
-        newPassword: "short",
-        newPasswordConfirm: "short",
-      }),
-    ).toBe(`パスワードは${LIMITS.passwordMin}文字以上にしてください`);
-    expect(errorOf(changePasswordFormSchema, { ...ok, newPasswordConfirm: "other" })).toBe(
-      "パスワードが一致しません",
-    );
-  });
-
-  it("メールアドレスの変更は、形式と今のパスワードを見る", () => {
-    expect(errorOf(changeEmailSchema, { email: "a@example.com", password: "x" })).toBeUndefined();
-    expect(errorOf(changeEmailSchema, { email: "", password: "x" })).toBe(
-      "メールアドレスを入力してください",
-    );
-    expect(errorOf(changeEmailSchema, { email: "a", password: "x" })).toBe(
+  it("メールアドレスの変更は、形式を見る", () => {
+    expect(errorOf(changeEmailSchema, { email: "a@example.com" })).toBeUndefined();
+    expect(errorOf(changeEmailSchema, { email: "" })).toBe("メールアドレスを入力してください");
+    expect(errorOf(changeEmailSchema, { email: "a" })).toBe(
       "メールアドレスの形式が正しくありません",
     );
   });
 
-  it("アカウントの削除は、パスワードが必要", () => {
-    expect(errorOf(deleteAccountSchema, { password: "" })).toBe("今のパスワードを入力してください");
-  });
-});
-
-describe("loginSchema(ログイン)", () => {
-  it("形式や長さは見せず、空かどうかだけ確認する", () => {
-    expect(errorOf(loginSchema, { email: "taro", password: "a" })).toBeUndefined();
-    expect(errorOf(loginSchema, { email: " ", password: "a" })).toBe(
-      "メールアドレスとパスワードを入力してください",
-    );
-    expect(errorOf(loginSchema, { email: "taro@example.com", password: "" })).toBe(
-      "メールアドレスとパスワードを入力してください",
-    );
+  it("アカウントの削除は、確認のユーザー名が必要", () => {
+    expect(errorOf(deleteAccountSchema, { username: " " })).toBe("ユーザー名を入力してください");
+    expect(deleteAccountSchema.parse({ username: " 太郎 " }).username).toBe("太郎");
   });
 });
 

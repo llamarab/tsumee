@@ -56,35 +56,16 @@ const username = requiredText("ユーザー名", LIMITS.username);
 const email = requiredText("メールアドレス", LIMITS.email).pipe(
   z.email("メールアドレスの形式が正しくありません"),
 );
-// パスワードは空白も含めてそのまま使う(trim しない)
-const newPassword = z
-  .string(INVALID)
-  .min(LIMITS.passwordMin, `パスワードは${LIMITS.passwordMin}文字以上にしてください`)
-  .max(LIMITS.passwordMax, `パスワードは${LIMITS.passwordMax}文字以内にしてください`);
-// 本人の確認に入れてもらう、今のパスワード(ルールは見せず、空かどうかだけ確かめる)
-const currentPassword = z.string(INVALID).min(1, "今のパスワードを入力してください");
+// ---- ログイン(メールアドレスに届く認証コード・Google)。パスワードは使わない ----
 
-export const signupSchema = z.object({ username, email, password: newPassword });
+// ログインの1つ目の画面。認証コードを送るメールアドレス
+export const loginEmailSchema = z.object({ email });
 
-// アカウント登録の画面用(ブラウザでのチェック。React Hook Form で使う)。
-// signupSchema に確認用のパスワードを足し、一致しているかを確かめる。
-// 確認用のパスワードはサーバーには送らないので、API は signupSchema を使う
-export const signupFormSchema = signupSchema
-  .extend({
-    passwordConfirm: z.string(INVALID).min(1, "確認用のパスワードを入力してください"),
-  })
-  .refine((data) => data.password === data.passwordConfirm, {
-    message: "パスワードが一致しません",
-    path: ["passwordConfirm"],
-  });
-
-// ---- 登録の認証コード(メールアドレスの確認) ----
-
-// 仮登録の目印(crypto.randomBytes(32) を16進数にした64文字)
-export const signupTokenSchema = z.string(INVALID).regex(/^[0-9a-f]{64}$/, INVALID);
+// ログインの途中の手続きの目印(crypto.randomBytes(32) を16進数にした64文字)
+export const loginTokenSchema = z.string(INVALID).regex(/^[0-9a-f]{64}$/, INVALID);
 
 // メールで届いた認証コード(6桁の数字)。全角の数字や前後の空白は、入力しやすさのために受け付ける
-export const signupCodeSchema = z
+export const verificationCodeSchema = z
   .string(INVALID)
   .trim()
   .transform((value) =>
@@ -98,48 +79,43 @@ export const signupCodeSchema = z
   );
 
 // コードの確認(API で使う)
-export const verifySignupSchema = z.object({
-  token: signupTokenSchema,
-  code: signupCodeSchema,
+export const verifyLoginCodeSchema = z.object({
+  token: loginTokenSchema,
+  code: verificationCodeSchema,
 });
 
 // コードの再送(API で使う)
-export const resendSignupCodeSchema = z.object({ token: signupTokenSchema });
+export const resendLoginCodeSchema = z.object({ token: loginTokenSchema });
 
 // コード入力の画面用(ブラウザでのチェック。React Hook Form で使う)
-export const signupCodeFormSchema = z.object({ code: signupCodeSchema });
+export const loginCodeFormSchema = z.object({ code: verificationCodeSchema });
+
+// 初めての人が、ユーザー名を決める(API で使う)
+export const chooseUsernameSchema = z.object({ token: loginTokenSchema, username });
+
+// ユーザー名を決める画面用(ブラウザでのチェック)
+export const usernameFormSchema = z.object({ username });
+
+// Google から戻ってきたときに、web から API へ渡すもの(Google のコードと、PKCE の確かめ用の文字列)
+export const googleLoginSchema = z.object({
+  code: z.string(INVALID).min(1, INVALID).max(2048, INVALID),
+  codeVerifier: z.string(INVALID).regex(/^[A-Za-z0-9._~-]{43,128}$/, INVALID),
+  redirectUri: z.url(INVALID),
+});
 
 // ---- 登録内容の変更・アカウントの削除 ----
 
 export const updateUsernameSchema = z.object({ username });
 
-// パスワードの変更(API で使う)
-export const changePasswordSchema = z.object({ currentPassword, newPassword });
-
-// パスワードの変更の画面用。確認用のパスワードを足し、一致しているかを確かめる
-export const changePasswordFormSchema = changePasswordSchema
-  .extend({
-    newPasswordConfirm: z.string(INVALID).min(1, "確認用のパスワードを入力してください"),
-  })
-  .refine((data) => data.newPassword === data.newPasswordConfirm, {
-    message: "パスワードが一致しません",
-    path: ["newPasswordConfirm"],
-  });
-
 // メールアドレスの変更(新しいアドレスに認証コードを送る)
-export const changeEmailSchema = z.object({ email, password: currentPassword });
+export const changeEmailSchema = z.object({ email });
 
 // メールアドレスの変更の認証コード
-export const emailChangeCodeSchema = z.object({ code: signupCodeSchema });
+export const emailChangeCodeSchema = z.object({ code: verificationCodeSchema });
 
-// アカウントの削除(本人の確認にパスワードを入れてもらう)
-export const deleteAccountSchema = z.object({ password: currentPassword });
-
-// ログインでは形式や長さのルールを見せない(ルールを推測されないように、必須だけ確認する)
-const LOGIN_REQUIRED = "メールアドレスとパスワードを入力してください";
-export const loginSchema = z.object({
-  email: z.string(INVALID).trim().min(1, LOGIN_REQUIRED),
-  password: z.string(INVALID).min(1, LOGIN_REQUIRED),
+// アカウントの削除(本人の確認に、自分のユーザー名を入れてもらう。合っているかは API が確かめる)
+export const deleteAccountSchema = z.object({
+  username: z.string(INVALID).trim().min(1, "ユーザー名を入力してください"),
 });
 
 export const createGroupSchema = z.object({

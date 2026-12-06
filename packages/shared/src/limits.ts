@@ -5,8 +5,6 @@
 export const LIMITS = {
   username: 20, // DB は VarChar(50)
   email: 255, // DB は VarChar(255)
-  passwordMin: 8,
-  passwordMax: 128,
   groupName: 50, // DB は VarChar(50)
   groupDescription: 1000, // DB は Text
   postTitle: 255, // DB は VarChar(255)

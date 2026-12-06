@@ -37,6 +37,9 @@ function loadE2eEnv() {
     SMTP_HOST: "127.0.0.1",
     SMTP_PORT: "1025",
     MAIL_FROM: "招待制グループブログ <noreply@noname.local>",
+    // 本物の Google には問い合わせない(キーが無いときの動きだけを確かめる)
+    GOOGLE_CLIENT_ID: "",
+    GOOGLE_CLIENT_SECRET: "",
   };
 
   // 安全装置: ローカルの、テスト専用の DB でなければ止める(Pi の DB にテストのデータを書かないため)

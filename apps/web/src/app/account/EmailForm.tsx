@@ -23,8 +23,8 @@ import { cn } from "@/lib/utils";
 
 const initialState: AccountFormState = { ok: false, message: "" };
 
-// メールアドレスの変更。新しいアドレスと今のパスワードを入れると、新しいアドレスに認証コードが届く。
-// コードを入れたら変わる(登録のときと同じ仕組み)
+// メールアドレスの変更。新しいアドレスを入れると、そのアドレスに認証コードが届く。
+// コードを入れたら変わる(ログインのときと同じ仕組み)
 export default function EmailForm({
   email,
   pendingEmail,
@@ -57,7 +57,7 @@ export default function EmailForm({
 type RequestInput = z.input<typeof changeEmailSchema>;
 type RequestOutput = z.output<typeof changeEmailSchema>;
 
-// 1. 新しいアドレスと今のパスワードを入れて、認証コードを送る
+// 1. 新しいアドレスを入れて、認証コードを送る
 function RequestStep({
   state,
   formAction,
@@ -81,7 +81,6 @@ function RequestStep({
   function onValid(values: RequestOutput) {
     const formData = new FormData();
     formData.set("email", values.email);
-    formData.set("password", values.password);
     startTransition(() => formAction(formData));
   }
 
@@ -99,19 +98,6 @@ function RequestStep({
           {...register("email", { onChange: () => clearErrors("email") })}
         />
         <FieldError id="newEmail-error" message={errors.email?.message} />
-      </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="emailPassword">今のパスワード</Label>
-        <Input
-          type="password"
-          id="emailPassword"
-          maxLength={LIMITS.passwordMax}
-          autoComplete="current-password"
-          aria-invalid={!!errors.password}
-          aria-describedby="emailPassword-error"
-          {...register("password", { onChange: () => clearErrors("password") })}
-        />
-        <FieldError id="emailPassword-error" message={errors.password?.message} />
       </div>
       {!state.ok && state.message && (
         <p className="text-sm text-destructive" aria-live="polite">

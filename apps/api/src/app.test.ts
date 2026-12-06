@@ -34,33 +34,43 @@ function post(path: string, body: unknown) {
   });
 }
 
-describe("POST /auth/signup", () => {
-  const valid = { username: "taro", email: "taro@example.com", password: "password123" };
-
-  it("パスワードが短ければ 400 と zod のエラー文", async () => {
-    const res = await post("/auth/signup", { ...valid, password: "abc" });
-    expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: "パスワードは8文字以上にしてください" });
-  });
-
+describe("POST /auth/login/code", () => {
   it("メールの形式が違えば 400", async () => {
-    const res = await post("/auth/signup", { ...valid, email: "taro" });
+    const res = await post("/auth/login/code", { email: "taro" });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "メールアドレスの形式が正しくありません" });
   });
 
   it("本文が JSON でなければ 400", async () => {
-    const res = await post("/auth/signup", "not json");
+    const res = await post("/auth/login/code", "not json");
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "入力内容が正しくありません" });
   });
 });
 
-describe("POST /auth/login", () => {
-  it("空なら 400(形式や長さのルールは見せない)", async () => {
-    const res = await post("/auth/login", { email: "", password: "" });
+describe("POST /auth/login/verify・/auth/login/username", () => {
+  it("目印の形がおかしければ 400(DB には問い合わせない)", async () => {
+    expect((await post("/auth/login/verify", { token: "abc", code: "123456" })).status).toBe(400);
+    expect((await post("/auth/login/username", { token: "abc", username: "taro" })).status).toBe(
+      400,
+    );
+  });
+
+  it("ユーザー名が空なら 400", async () => {
+    const res = await post("/auth/login/username", { token: "a".repeat(64), username: " " });
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: "メールアドレスとパスワードを入力してください" });
+    expect(await res.json()).toEqual({ error: "ユーザー名を入力してください" });
+  });
+});
+
+describe("POST /auth/google", () => {
+  it("Google のコードがなければ 400(Google には問い合わせない)", async () => {
+    const res = await post("/auth/google", {
+      code: "",
+      codeVerifier: "v".repeat(43),
+      redirectUri: "http://localhost:3000/auth/google/callback",
+    });
+    expect(res.status).toBe(400);
   });
 });
 

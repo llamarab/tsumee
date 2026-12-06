@@ -4,6 +4,7 @@ import AccountDialog from "./AccountDialog";
 import AddGroupMenu from "./AddGroupMenu";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Home01Icon, NoteIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
@@ -32,8 +33,21 @@ const MAX_MEMBER_ICONS = 4;
 export default async function Sidebar() {
   const user = await getCurrentUser();
 
+  // ログインしていない人には、サイドバーの形(枠とサイトアイコン)と、ログインのボタンだけを出す
+  // (グループなどは、ログインした人の情報なので出さない)
   if (!user) {
-    return null;
+    return (
+      <aside className="box-border w-80 shrink-0 border-r border-sidebar-border bg-sidebar p-6 text-sidebar-foreground">
+        <div className="flex items-center justify-between">
+          <Link href="/" className={cn(sidebarText, "rounded-lg bg-card px-4 py-2 no-underline")}>
+            サイトアイコン
+          </Link>
+          <Button asChild size="sm">
+            <Link href="/login">ログイン</Link>
+          </Button>
+        </div>
+      </aside>
+    );
   }
 
   // 参加しているグループ(メンバーの名前つき)

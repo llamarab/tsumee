@@ -1,16 +1,24 @@
 import { expect, test, type Page } from "@playwright/test";
-import { latestSignupCode, newUser, PASSWORD, signupAndLogin } from "./helpers";
+import {
+  clearMail,
+  enterCode,
+  latestCode,
+  login,
+  newUser,
+  requestCode,
+  signupAndLogin,
+} from "./helpers";
 
 /** アカウントのポップアップを開く */
 async function openAccountDialog(page: Page) {
   await page.getByRole("button", { name: "アカウントと設定" }).click();
 }
 
-/** ポップアップから、メールアドレス・パスワードの変更のページへ */
-async function openChangePage(page: Page, name: "メールアドレスを変更" | "パスワードを変更") {
+/** ポップアップから、メールアドレスの変更のページへ */
+async function openEmailPage(page: Page) {
   await openAccountDialog(page);
-  await page.getByRole("link", { name }).click();
-  await expect(page).toHaveURL(/\/account\/(email|password)$/);
+  await page.getByRole("link", { name: "メールアドレスを変更" }).click();
+  await expect(page).toHaveURL(/\/account\/email$/);
 }
 
 /** ポップアップからログアウトする */
@@ -18,14 +26,7 @@ async function logout(page: Page) {
   await openAccountDialog(page);
   await page.getByRole("button", { name: "ログアウト" }).click();
   await expect(page).toHaveURL(/\/login/);
-}
-
-/** ログイン画面から、メールアドレスとパスワードを指定してログインを試す */
-async function tryLogin(page: Page, email: string, password: string) {
-  await page.goto("/login");
-  await page.getByLabel("メールアドレス").fill(email);
-  await page.getByLabel("パスワード").fill(password);
-  await page.getByRole("button", { name: "ログイン" }).click();
+  await expect(page.getByText("ログアウトしました")).toBeVisible();
 }
 
 test.describe("登録内容の変更", () => {
@@ -48,39 +49,12 @@ test.describe("登録内容の変更", () => {
     await expect(dialog.getByText("新しい名前")).toBeVisible();
   });
 
-  test("パスワードは、今のパスワードが合っていれば変えられ、新しいパスワードでログインできる", async ({
-    page,
-  }) => {
-    const user = await signupAndLogin(page);
-    await openChangePage(page, "パスワードを変更");
-    const newPassword = "newpassword5678";
-
-    await page.locator("#currentPassword").fill("wrongpassword");
-    await page.getByLabel("新しいパスワード", { exact: true }).fill(newPassword);
-    await page.getByLabel("新しいパスワード(確認用)").fill(newPassword);
-    await page.getByRole("button", { name: "パスワードを変更" }).click();
-    await expect(page.getByText("今のパスワードが間違っています")).toBeVisible();
-
-    await page.locator("#currentPassword").fill(PASSWORD);
-    await page.getByLabel("新しいパスワード", { exact: true }).fill(newPassword);
-    await page.getByLabel("新しいパスワード(確認用)").fill(newPassword);
-    await page.getByRole("button", { name: "パスワードを変更" }).click();
-    await expect(page.getByText("パスワードを変更しました")).toBeVisible();
-
-    await logout(page);
-    await tryLogin(page, user.email, PASSWORD);
-    await expect(page.getByText("メールアドレスまたはパスワードが間違っています")).toBeVisible();
-    await tryLogin(page, user.email, newPassword);
-    await expect(page).toHaveURL(/\/home$/);
-  });
-
   test("メールアドレスは、新しいアドレスに届いた認証コードを入れると変わる", async ({ page }) => {
     await signupAndLogin(page);
-    await openChangePage(page, "メールアドレスを変更");
+    await openEmailPage(page);
     const { email: newEmail } = newUser();
 
     await page.getByLabel("新しいメールアドレス").fill(newEmail);
-    await page.locator("#emailPassword").fill(PASSWORD);
     await page.getByRole("button", { name: "認証コードを送る" }).click();
     await expect(page.getByText("認証コードを送りました", { exact: true })).toBeVisible();
     await expect(page.getByText(newEmail)).toBeVisible();
@@ -88,7 +62,7 @@ test.describe("登録内容の変更", () => {
     // 空・違うコードではエラー
     await page.getByRole("button", { name: "メールアドレスを変更" }).click();
     await expect(page.getByText("認証コードを入力してください")).toBeVisible();
-    const code = await latestSignupCode(newEmail);
+    const code = await latestCode(newEmail);
     await page.getByLabel("認証コード").fill(code === "000000" ? "111111" : "000000");
     await page.getByRole("button", { name: "メールアドレスを変更" }).click();
     await expect(page.getByText("認証コードが違います")).toBeVisible();
@@ -98,34 +72,39 @@ test.describe("登録内容の変更", () => {
     await expect(page.getByText("メールアドレスを変更しました")).toBeVisible();
     await expect(page.getByText(`今のメールアドレス:${newEmail}`)).toBeVisible();
 
-    // 新しいアドレスでログインできる
+    // 新しいアドレスでログインできる(登録済みなので、ユーザー名は聞かれない)
     await logout(page);
-    await tryLogin(page, newEmail, PASSWORD);
-    await expect(page).toHaveURL(/\/home$/);
+    await clearMail(newEmail);
+    await login(page, newEmail);
   });
 });
 
 test.describe("アカウントの削除", () => {
-  test("パスワードを入れて削除でき、もうログインできない", async ({ page }) => {
+  test("ユーザー名を入れて削除でき、同じメールアドレスでは初めての人として扱われる", async ({
+    page,
+  }) => {
     const user = await signupAndLogin(page);
     await openAccountDialog(page);
     await page.getByRole("button", { name: "アカウントを削除" }).click();
 
     const dialog = page.getByRole("alertdialog");
-    await dialog.getByLabel("確認のため、パスワードを入力してください").fill("wrongpassword");
+    const confirmField = dialog.getByLabel(/確認のため、ユーザー名「.+」を入力してください/);
+    await confirmField.fill("ちがう名前");
     await dialog.getByRole("button", { name: "削除する" }).click();
-    await expect(dialog.getByText("パスワードが間違っています")).toBeVisible();
+    await expect(dialog.getByText("ユーザー名が違います")).toBeVisible();
 
-    await dialog.getByLabel("確認のため、パスワードを入力してください").fill(PASSWORD);
+    await confirmField.fill(user.username);
     await dialog.getByRole("button", { name: "削除する" }).click();
     await expect(page.getByText("アカウントを削除しました")).toBeVisible();
 
-    await tryLogin(page, user.email, PASSWORD);
-    await expect(page.getByText("メールアドレスまたはパスワードが間違っています")).toBeVisible();
+    // 同じメールアドレスでログインすると、ユーザー名を決める画面になる(アカウントはもう無い)
+    await requestCode(page, user.email);
+    await enterCode(page, user.email);
+    await expect(page).toHaveURL(/\/login\/username\?token=/);
   });
 
   test("ほかに管理者がいない作成者のグループがあると、削除できない", async ({ page }) => {
-    await signupAndLogin(page);
+    const user = await signupAndLogin(page);
     await page.goto("/groups/new");
     await page.getByLabel("グループ名").fill("引き継ぎ先のないグループ");
     await page.getByRole("button", { name: "作成する" }).click();
@@ -134,7 +113,7 @@ test.describe("アカウントの削除", () => {
     await openAccountDialog(page);
     await page.getByRole("button", { name: "アカウントを削除" }).click();
     const dialog = page.getByRole("alertdialog");
-    await dialog.getByLabel("確認のため、パスワードを入力してください").fill(PASSWORD);
+    await dialog.getByLabel(/確認のため、ユーザー名「.+」を入力してください/).fill(user.username);
     await dialog.getByRole("button", { name: "削除する" }).click();
     await expect(
       dialog.getByText(/「引き継ぎ先のないグループ」には、あなたのほかに管理者がいません/),

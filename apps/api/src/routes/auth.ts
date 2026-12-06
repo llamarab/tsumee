@@ -1,69 +1,89 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import type { RequestIdVariables } from "hono/request-id";
 import { getCookie } from "hono/cookie";
-import {
-  firstError,
-  loginSchema,
-  resendSignupCodeSchema,
-  signupSchema,
-  signupTokenSchema,
-  verifySignupSchema,
-} from "@noname/shared/validation";
 import { SESSION_COOKIE_NAME, sessionTokenSchema } from "@noname/shared/session";
+import {
+  chooseUsernameSchema,
+  firstError,
+  googleLoginSchema,
+  loginEmailSchema,
+  loginTokenSchema,
+  resendLoginCodeSchema,
+  verifyLoginCodeSchema,
+} from "@noname/shared/validation";
+import { exchangeGoogleCode } from "../google";
 import { readJson } from "../http";
 import { logger } from "../logger";
 import {
-  findPendingSignupEmail,
-  login,
+  chooseUsername,
+  findPendingLogin,
+  loginWithGoogle,
   logout,
-  resendSignupCode,
-  signup,
-  verifySignup,
-  type VerifySignupError,
+  requestLoginCode,
+  resendLoginCode,
+  verifyLoginCode,
+  type ChooseUsernameError,
+  type LoginResult,
+  type VerifyLoginCodeError,
 } from "../services/authService";
 
-// 登録・ログイン・ログアウトの API(Controller)。
-// 処理の中身は services/authService.ts。ログはリクエスト ID と一緒に、ここで出す
+// ログイン・ログアウトの API(Controller)。パスワードは使わず、メールの認証コードか Google でログインする。
+// 処理の中身は services/authService.ts。ログはリクエスト ID と一緒に、ここで出す。
+// セッションのトークンを返したら、ブラウザに Cookie を保存するのは web の役目(ブラウザが話す相手は web だけなので)
 export const auth = new Hono<{ Variables: RequestIdVariables }>();
 
-// メールを送れなかったときのログ(送り先のアドレスは出さない)
-function logMailError(error: unknown, requestId: string) {
+// エラーを出したときのログ(メールアドレスなどの個人の情報は出さない)
+function logError(message: string, error: unknown, requestId: string) {
   const err = error instanceof Error ? error : new Error(String(error));
-  logger.error(`signup mail failed: ${err.message}`, { stack: err.stack, requestId });
+  logger.error(`${message}: ${err.message}`, { stack: err.stack, requestId });
 }
 
 const MAIL_FAILED = "メールを送れませんでした。時間をおいて、もう一度お試しください";
-const PENDING_NOT_FOUND = "登録の手続きが見つかりません。最初から登録し直してください";
+const PENDING_NOT_FOUND = "ログインの手続きが見つかりません。最初からやり直してください";
 
-// アカウント登録(1/2)。仮登録して、認証コードをメールで送る。
-// コード入力の画面で使う目印(token)を返す
-auth.post("/signup", async (c) => {
-  const parsed = signupSchema.safeParse(await readJson(c));
+/**
+ * ログインの手続きの結果を、レスポンスの形にする。
+ * - ログインできた: { status: "logged_in", token, expiresAt }(セッションのトークン)
+ * - 初めての人: { status: "needs_username", loginToken }(ユーザー名を決める画面の目印)
+ */
+function loginResponse(c: Context<{ Variables: RequestIdVariables }>, result: LoginResult) {
+  if (result.status === "needs_username") {
+    return c.json({ status: result.status, loginToken: result.loginToken });
+  }
+  logger.info("login", { userId: String(result.userId), requestId: c.get("requestId") });
+  return c.json({
+    status: result.status,
+    token: result.session.token,
+    expiresAt: result.session.expiresAt.toISOString(),
+  });
+}
+
+// ログイン(1/3)。認証コードをメールで送り、コード入力の画面で使う目印(token)を返す。
+// 登録済みかどうかに関係なく、同じ返事にする(登録されているメールアドレスを外から探れないように)
+auth.post("/login/code", async (c) => {
+  const parsed = loginEmailSchema.safeParse(await readJson(c));
   if (!parsed.success) {
     return c.json({ error: firstError(parsed.error) }, 400);
   }
 
-  const result = await signup(parsed.data);
+  const result = await requestLoginCode(parsed.data.email);
   if (!result.ok) {
-    if (result.reason === "mail_failed") {
-      logMailError(result.error, c.get("requestId"));
-      return c.json({ error: MAIL_FAILED }, 503);
-    }
-    return c.json({ error: "このメールアドレスは既に登録されています" }, 409);
+    logError("login mail failed", result.error, c.get("requestId"));
+    return c.json({ error: MAIL_FAILED }, 503);
   }
 
-  logger.info("signup code sent", { requestId: c.get("requestId") });
+  logger.info("login code sent", { requestId: c.get("requestId") });
   return c.json({ token: result.token }, 201);
 });
 
-// コード入力の画面に出す、仮登録のメールアドレス
-auth.get("/signup/:token", async (c) => {
-  const token = signupTokenSchema.safeParse(c.req.param("token"));
-  const email = token.success ? await findPendingSignupEmail(token.data) : null;
-  if (!email) {
+// 次の画面に出す、手続きの中身(メールアドレス・コード入力待ちかユーザー名入力待ちか・名前の候補)
+auth.get("/login/:token", async (c) => {
+  const token = loginTokenSchema.safeParse(c.req.param("token"));
+  const pending = token.success ? await findPendingLogin(token.data) : null;
+  if (!pending) {
     return c.json({ error: PENDING_NOT_FOUND }, 404);
   }
-  return c.json({ email });
+  return c.json(pending);
 });
 
 // コードが違ったときなどの、状態と文
@@ -79,36 +99,33 @@ const VERIFY_ERRORS = {
     message: "認証コードの有効期限が切れています。コードを再送してください",
   },
   invalid_code: { status: 400, message: "認証コードが違います" },
-  email_taken: { status: 409, message: "このメールアドレスは既に登録されています" },
-} as const satisfies Record<VerifySignupError, { status: number; message: string }>;
+} as const satisfies Record<VerifyLoginCodeError, { status: number; message: string }>;
 
-// アカウント登録(2/2)。認証コードが合っていたら、ユーザーを作る
-auth.post("/signup/verify", async (c) => {
-  const parsed = verifySignupSchema.safeParse(await readJson(c));
+// ログイン(2/3)。認証コードを確かめる。登録済みの人はここでログイン、初めての人はユーザー名の入力へ
+auth.post("/login/verify", async (c) => {
+  const parsed = verifyLoginCodeSchema.safeParse(await readJson(c));
   if (!parsed.success) {
     return c.json({ error: firstError(parsed.error) }, 400);
   }
 
-  const result = await verifySignup(parsed.data);
-  if (!result.ok) {
+  const verified = await verifyLoginCode(parsed.data);
+  if (!verified.ok) {
     // 総当たりされていないかを後で調べられるように残す
-    logger.warn("signup verify failed", { reason: result.reason, requestId: c.get("requestId") });
-    const { status, message } = VERIFY_ERRORS[result.reason];
+    logger.warn("login verify failed", { reason: verified.reason, requestId: c.get("requestId") });
+    const { status, message } = VERIFY_ERRORS[verified.reason];
     return c.json({ error: message }, status);
   }
-
-  logger.info("signup", { userId: String(result.userId), requestId: c.get("requestId") });
-  return c.body(null, 201);
+  return loginResponse(c, verified.result);
 });
 
 // 認証コードを送り直す
-auth.post("/signup/resend", async (c) => {
-  const parsed = resendSignupCodeSchema.safeParse(await readJson(c));
+auth.post("/login/resend", async (c) => {
+  const parsed = resendLoginCodeSchema.safeParse(await readJson(c));
   if (!parsed.success) {
     return c.json({ error: firstError(parsed.error) }, 400);
   }
 
-  const result = await resendSignupCode(parsed.data.token);
+  const result = await resendLoginCode(parsed.data.token);
   if (!result.ok) {
     switch (result.reason) {
       case "not_found":
@@ -119,32 +136,73 @@ auth.post("/signup/resend", async (c) => {
           429,
         );
       case "mail_failed":
-        logMailError(result.error, c.get("requestId"));
+        logError("login mail failed", result.error, c.get("requestId"));
         return c.json({ error: MAIL_FAILED }, 503);
     }
   }
 
-  logger.info("signup code resent", { requestId: c.get("requestId") });
+  logger.info("login code resent", { requestId: c.get("requestId") });
   return c.body(null, 204);
 });
 
-// ログイン。成功したらセッションを作り、トークンを返す。
-// ブラウザに Cookie を保存するのは web の役目(ブラウザが話す相手は web だけなので)
-auth.post("/login", async (c) => {
-  const parsed = loginSchema.safeParse(await readJson(c));
+const USERNAME_ERRORS = {
+  not_found: { status: 404, message: PENDING_NOT_FOUND },
+  expired: {
+    status: 410,
+    message: "ユーザー名を決める期限が切れました。最初からやり直してください",
+  },
+  email_taken: {
+    status: 409,
+    message: "このメールアドレスは既に登録されています。もう一度ログインしてください",
+  },
+} as const satisfies Record<ChooseUsernameError, { status: number; message: string }>;
+
+// ログイン(3/3、初めての人だけ)。ユーザー名を決めたら、ユーザーを作ってログインする
+auth.post("/login/username", async (c) => {
+  const parsed = chooseUsernameSchema.safeParse(await readJson(c));
   if (!parsed.success) {
     return c.json({ error: firstError(parsed.error) }, 400);
   }
 
-  const result = await login(parsed.data);
+  const result = await chooseUsername(parsed.data);
   if (!result.ok) {
-    // 何度も失敗していないかを後で調べられるように残す(メールアドレスは出さない)
-    logger.warn("login failed", { requestId: c.get("requestId") });
-    return c.json({ error: "メールアドレスまたはパスワードが間違っています" }, 401);
+    const { status, message } = USERNAME_ERRORS[result.reason];
+    return c.json({ error: message }, status);
   }
 
-  logger.info("login", { userId: String(result.userId), requestId: c.get("requestId") });
-  return c.json({ token: result.token, expiresAt: result.expiresAt.toISOString() });
+  logger.info("signup", { userId: String(result.userId), requestId: c.get("requestId") });
+  return loginResponse(c, { status: "logged_in", userId: result.userId, session: result.session });
+});
+
+// Google でログイン。web が Google から受け取ったコードを、ここで Google に渡してアカウントの情報に換える
+auth.post("/google", async (c) => {
+  const parsed = googleLoginSchema.safeParse(await readJson(c));
+  if (!parsed.success) {
+    return c.json({ error: firstError(parsed.error) }, 400);
+  }
+
+  let profile;
+  try {
+    profile = await exchangeGoogleCode(parsed.data);
+  } catch (error) {
+    logError("google login failed", error, c.get("requestId"));
+    return c.json({ error: "Google でログインできませんでした。もう一度お試しください" }, 502);
+  }
+
+  const result = await loginWithGoogle(profile);
+  if (!result.ok) {
+    logger.warn("google login rejected", { reason: result.reason, requestId: c.get("requestId") });
+    return c.json(
+      {
+        error:
+          result.reason === "email_not_verified"
+            ? "Google でメールアドレスの確認が済んでいないため、ログインできません"
+            : "このメールアドレスは、別の Google アカウントで登録されています",
+      },
+      result.reason === "email_not_verified" ? 403 : 409,
+    );
+  }
+  return loginResponse(c, result.result);
 });
 
 // ログアウト。Cookie のセッションを DB から消す(ログインしていなくてもエラーにしない)

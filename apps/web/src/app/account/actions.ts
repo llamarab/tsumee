@@ -7,8 +7,8 @@ import { api, apiError } from "@/lib/api";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 import { setFlash } from "@/lib/flash";
 
-// 登録内容の変更(ユーザー名・メールアドレス・パスワード)と、アカウントの削除のサーバーアクション。
-// 入力のチェック、パスワードの確認、認証コードの確認は API が行う
+// 登録内容の変更(ユーザー名・メールアドレス)と、アカウントの削除のサーバーアクション。
+// 入力のチェック、確認のユーザー名・認証コードの確認は API が行う
 
 export type AccountFormState = {
   // 成功したら ok。message は成功の文(トーストに出す)か、エラーの文(フォームに出す)
@@ -44,21 +44,6 @@ export async function updateUsername(
   );
 }
 
-export async function changePassword(
-  _prev: AccountFormState,
-  formData: FormData,
-): Promise<AccountFormState> {
-  return call(
-    "/me/password",
-    "PUT",
-    {
-      currentPassword: formData.get("currentPassword"),
-      newPassword: formData.get("newPassword"),
-    },
-    "パスワードを変更しました",
-  );
-}
-
 // メールアドレスの変更(1/2)。新しいアドレスに認証コードを送る
 export async function requestEmailChange(
   _prev: AccountFormState,
@@ -67,7 +52,7 @@ export async function requestEmailChange(
   return call(
     "/me/email-change",
     "POST",
-    { email: formData.get("email"), password: formData.get("password") },
+    { email: formData.get("email") },
     "認証コードを送りました",
   );
 }
@@ -100,7 +85,7 @@ export async function cancelEmailChange(): Promise<void> {
 
 // アカウントの削除(確認ダイアログから呼ぶ)。消せたらログアウトの状態にして、トップへ
 export async function deleteAccount(formData: FormData): Promise<{ error?: string }> {
-  const res = await api("/me", { method: "DELETE", body: { password: formData.get("password") } });
+  const res = await api("/me", { method: "DELETE", body: { username: formData.get("username") } });
   if (!res.ok) {
     return { error: await apiError(res) };
   }
