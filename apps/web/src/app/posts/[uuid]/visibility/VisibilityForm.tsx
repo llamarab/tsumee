@@ -29,7 +29,8 @@ export default function VisibilityForm({
       <p className="text-sm text-muted-foreground">
         すべて外すと、あなたにしか見えない非公開の投稿になります
       </p>
-      <form action={formAction} className="grid gap-4">
+      {/* 説明とグループのボタンの間を広めに空ける */}
+      <form action={formAction} className="mt-3 grid gap-4">
         <input type="hidden" name="uuid" value={uuid} />
         <div className="flex flex-wrap gap-2">
           {groups.map((g) => (
