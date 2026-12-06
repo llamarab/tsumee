@@ -76,7 +76,7 @@ export default function VerifyForm({
       <h1>認証コードの入力</h1>
       <p className="mb-4 text-sm">
         <span className={cn("break-all", emphasisText)}>{email}</span>{" "}
-        に6桁の認証コードを送りました。メールに書かれたコードを入力してください(有効期限は10分です)。
+        に届いた6桁のコードを入力してください。
       </p>
       <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">
         <div className="grid gap-1.5">
@@ -103,25 +103,33 @@ export default function VerifyForm({
         </Button>
       </form>
 
-      <div className="mt-6 grid gap-1.5 text-sm">
-        <p>メールが届かないときは、迷惑メールのフォルダも確認してください。</p>
-        <div>
-          <Button type="button" variant="outline" size="sm" onClick={resend} disabled={resending}>
-            {resending ? "送信中..." : "認証コードを再送"}
-          </Button>
-        </div>
-        {resendState.message && (
-          <p
-            className={resendState.ok ? "text-muted-foreground" : "text-destructive"}
-            aria-live="polite"
-          >
-            {resendState.message}
-          </p>
-        )}
-        <p className="mt-2">
-          メールアドレスを間違えたときは <Link href={withNext("/login", next)}>やり直す</Link>
-        </p>
+      {/* コードの再送と、メールアドレスの入れ直しを横に並べる */}
+      <div className="mt-4 flex gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onClick={resend}
+          disabled={resending}
+        >
+          {resending ? "送信中..." : "認証コードを再送"}
+        </Button>
+        <Button asChild variant="outline" size="sm" className="flex-1">
+          <Link href={withNext("/login", next)}>メールアドレスを変更</Link>
+        </Button>
       </div>
+      {resendState.message && (
+        <p
+          className={cn(
+            "mt-2 text-sm",
+            resendState.ok ? "text-muted-foreground" : "text-destructive",
+          )}
+          aria-live="polite"
+        >
+          {resendState.message}
+        </p>
+      )}
     </PageContainer>
   );
 }
