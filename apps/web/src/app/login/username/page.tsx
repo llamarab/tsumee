@@ -33,11 +33,6 @@ export default async function ChooseUsernamePage({
   }
 
   return (
-    <UsernameForm
-      token={found.token}
-      email={found.pending.email}
-      suggestedName={found.pending.suggestedName}
-      next={next}
-    />
+    <UsernameForm token={found.token} suggestedName={found.pending.suggestedName} next={next} />
   );
 }

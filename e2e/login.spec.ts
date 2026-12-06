@@ -66,7 +66,7 @@ test.describe("ログイン(メールアドレスの認証コード)", () => {
 
   test("目印がおかしいと、ログインへ戻るように案内する", async ({ page }) => {
     await page.goto(`/login/verify?token=${"0".repeat(64)}`);
-    await expect(page.getByText("ログインの手続きが見つかりません")).toBeVisible();
+    await expect(page.getByText("期限が切れました。")).toBeVisible();
     await page.getByRole("link", { name: "ログインへ" }).click();
     await expect(page).toHaveURL(/\/login$/);
   });

@@ -13,7 +13,7 @@ import FieldError from "@/components/FieldError";
 import PageContainer from "@/components/PageContainer";
 import { withNext } from "@/lib/nextPath";
 import { resendLoginCode, verifyLoginCode, type ResendState, type VerifyState } from "./actions";
-import { emphasisText } from "@/lib/textStyles";
+import { emphasisText, pageTitleText } from "@/lib/textStyles";
 import { cn } from "@/lib/utils";
 
 type FormInput = z.input<typeof loginCodeFormSchema>;
@@ -73,8 +73,8 @@ export default function VerifyForm({
 
   return (
     <PageContainer size="narrow">
-      <h1>認証コードの入力</h1>
-      <p className="mb-4 text-sm">
+      <h1 className={pageTitleText}>認証コードの入力</h1>
+      <p className="mt-2 mb-4 text-center text-sm">
         <span className={cn("break-all", emphasisText)}>{email}</span>{" "}
         に届いた6桁のコードを入力してください。
       </p>

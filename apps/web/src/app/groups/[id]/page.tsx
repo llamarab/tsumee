@@ -78,7 +78,7 @@ export default async function GroupDetailPage({
             長い説明は「…」で省略し、マウスを乗せると全文が出る
           */}
           <p
-            className="h-[1lh] truncate text-xs text-muted-foreground"
+            className="mt-2 h-[1lh] truncate text-xs text-muted-foreground"
             title={group.description ?? undefined}
           >
             {group.description}

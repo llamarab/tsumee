@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/session";
 import { getPost } from "@/lib/posts";
+import { getMyGroups } from "@/lib/groups";
 import { redirect, notFound } from "next/navigation";
 import { parseParam, postUuidParam } from "@noname/shared/validation";
 import PostActionsMenu from "./PostActionsMenu";
@@ -42,7 +43,13 @@ export default async function PostPage({
         {/* py-1 で、タイトルの1行目をメニューのボタン(高さ36px)の真ん中にそろえる */}
         <h1 className={cn(articleTitleText, "min-w-0 py-1 break-words")}>{post.title}</h1>
         {post.isAuthor ? (
-          <PostActionsMenu mode="author" uuid={uuid} title={post.title} from={from} />
+          <PostActionsMenu
+            mode="author"
+            uuid={uuid}
+            title={post.title}
+            from={from}
+            hasGroups={(await getMyGroups()).length > 0}
+          />
         ) : (
           post.adminGroups.length > 0 && (
             <PostActionsMenu

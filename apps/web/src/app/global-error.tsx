@@ -1,5 +1,6 @@
 "use client"; // エラー画面(エラーバウンダリ)はクライアントコンポーネントにする決まり
 
+import { pageTitleText } from "@/lib/textStyles";
 import { useEffect } from "react";
 import Link from "next/link";
 import "./globals.css";
@@ -28,9 +29,9 @@ export default function GlobalError({
         {/* クライアントコンポーネントでは metadata を使えないので、<title> で付ける */}
         <title>{`エラー | ${SITE_NAME}`}</title>
         <main className="mx-auto my-10 w-full max-w-100 px-4 text-center">
-          <h1 className="text-xl/snug">問題が発生しました</h1>
+          <h1 className={pageTitleText}>問題が発生しました</h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            ページを表示できませんでした。時間をおいて、もう一度お試しください。
+            時間をおいて、もう一度お試しください。
           </p>
           <div className="mt-6 flex justify-center gap-3">
             {/* データを取り直してから、表示し直す */}

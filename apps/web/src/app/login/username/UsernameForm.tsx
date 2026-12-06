@@ -11,8 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import FieldError from "@/components/FieldError";
 import PageContainer from "@/components/PageContainer";
-import { emphasisText } from "@/lib/textStyles";
-import { cn } from "@/lib/utils";
+import { pageTitleText } from "@/lib/textStyles";
 import { chooseUsername, type UsernameState } from "./actions";
 
 const initialState: UsernameState = { message: "" };
@@ -22,12 +21,10 @@ type FormOutput = z.output<typeof usernameFormSchema>;
 
 export default function UsernameForm({
   token,
-  email,
   suggestedName,
   next,
 }: {
   token: string;
-  email: string;
   /** 欄に最初から入れておく名前(Google の名前。メールのときは null) */
   suggestedName: string | null;
   next: string | null;
@@ -60,10 +57,9 @@ export default function UsernameForm({
 
   return (
     <PageContainer size="narrow">
-      <h1>ユーザー名の登録</h1>
-      <p className="mb-4 text-sm">
-        <span className={cn("break-all", emphasisText)}>{email}</span>{" "}
-        で初めてログインします。グループのメンバーに表示される名前を決めてください(あとから変えられます)。
+      <h1 className={pageTitleText}>ユーザー名の登録</h1>
+      <p className="mt-2 mb-4 text-center text-xs text-muted-foreground">
+        メンバーに表示される名前です（あとから変更できます）。
       </p>
       <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">
         <div className="grid gap-1.5">

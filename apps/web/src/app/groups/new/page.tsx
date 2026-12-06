@@ -1,3 +1,4 @@
+import { pageTitleText } from "@/lib/textStyles";
 import PageContainer from "@/components/PageContainer";
 import CreateGroupForm from "./CreateGroupForm";
 
@@ -5,7 +6,7 @@ import CreateGroupForm from "./CreateGroupForm";
 export default function NewGroupPage() {
   return (
     <PageContainer size="narrow">
-      <h1 className="mb-4 text-xl/snug">新しいグループを作る</h1>
+      <h1 className={`${pageTitleText} mb-4`}>グループの作成</h1>
       <CreateGroupForm />
     </PageContainer>
   );

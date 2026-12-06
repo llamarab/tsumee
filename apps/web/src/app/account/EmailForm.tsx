@@ -168,7 +168,7 @@ function CodeStep({
     <div className="grid gap-3">
       <p className="text-sm">
         <span className={cn("break-all", emphasisText)}>{newEmail}</span>{" "}
-        に6桁の認証コードを送りました。コードを入力すると、メールアドレスが変わります(有効期限は10分です)。
+        に届いた6桁のコードを入力してください。
       </p>
       <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-3">
         <div className="grid gap-1.5">

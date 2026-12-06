@@ -1,3 +1,4 @@
+import { pageTitleText } from "@/lib/textStyles";
 import { getCurrentUser } from "@/lib/session";
 import { api } from "@/lib/api";
 import { redirect, notFound } from "next/navigation";
@@ -59,8 +60,8 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
 
   return (
     <PageContainer size="narrow">
-      <h1>{invite.groupName}に参加しますか?</h1>
-      <p>{invite.description}</p>
+      <h1 className={pageTitleText}>{invite.groupName}に参加しますか?</h1>
+      <p className="mt-2">{invite.description}</p>
       <form action={joinGroup}>
         <input type="hidden" name="code" value={code} />
         <Button type="submit">参加する</Button>

@@ -4,8 +4,7 @@ import PageContainer from "@/components/PageContainer";
 import { api } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import EmailForm from "../EmailForm";
-import { emphasisText } from "@/lib/textStyles";
-import { cn } from "@/lib/utils";
+import { pageTitleText } from "@/lib/textStyles";
 
 export const metadata: Metadata = { title: "メールアドレスの変更" };
 
@@ -25,7 +24,7 @@ export default async function EmailChangePage() {
 
   return (
     <PageContainer size="narrow">
-      <h1 className={cn("mb-4 text-xl/snug", emphasisText)}>メールアドレスの変更</h1>
+      <h1 className={`${pageTitleText} mb-4`}>メールアドレスの変更</h1>
       <EmailForm email={user.email} pendingEmail={newEmail} />
     </PageContainer>
   );

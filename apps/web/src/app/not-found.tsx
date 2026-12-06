@@ -1,3 +1,4 @@
+import { pageTitleText } from "@/lib/textStyles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
@@ -13,11 +14,9 @@ export const metadata: Metadata = { title: "ページが見つかりません" }
 export default function NotFound() {
   return (
     <PageContainer size="narrow" className="text-center">
-      <h1 className="text-xl/snug">ページが見つかりません</h1>
+      <h1 className={pageTitleText}>ページが見つかりません</h1>
       <p className="mt-3 text-sm text-muted-foreground">
-        URL が間違っているか、ページが削除された可能性があります。
-        <br />
-        グループや記事の場合は、見る権限がないときにもこの画面になります。
+        URL が間違っているか、削除された可能性があります。
       </p>
       <Button asChild className="mt-6">
         {/* ログイン中なら、トップ(/)から /home に移る */}

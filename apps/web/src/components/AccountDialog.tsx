@@ -42,9 +42,9 @@ export default function AccountDialog({ username, email }: { username: string; e
       title: "アカウントを削除しますか?",
       description: (
         <>
-          あなたが書いた記事は、すべて削除されます。
-          作成したグループは、ほかの管理者に引き継がれます(管理者がいないグループがあると削除できません)。
-          この操作は取り消せません。
+          書いた記事はすべて削除され、元に戻せません。
+          <br />
+          作成したグループは、ほかの管理者に引き継がれます（管理者がいないと削除できません）。
         </>
       ),
       confirmLabel: "削除する",

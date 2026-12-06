@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { toast } from "sonner";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Delete02Icon,
@@ -29,6 +30,8 @@ type Props =
       title: string;
       /** 開いた一覧の URL(?from=)。削除したあとにそこへ戻す。null なら自分の投稿一覧へ */
       from: string | null;
+      /** グループに参加しているか。参加していなければ、公開範囲は変えられないのでトーストで知らせる */
+      hasGroups: boolean;
     }
   // 他人の投稿を見ている管理者：自分が管理者のグループから外すだけ(投稿は消えない)
   | {
@@ -76,11 +79,13 @@ export default function PostActionsMenu(props: Props) {
           : `「${title}」をどのグループから外しますか?`,
       description: (
         <>
-          外したグループのメンバーからは見えなくなります。投稿そのものは削除されず、ほかのグループには残ります。
-          {props.groups.length === props.postGroupCount &&
-            (props.groups.length === 1
-              ? "このグループにしか載っていないため、外すと投稿者だけが見られる非公開の投稿になります。"
-              : "すべてのグループから外すと、投稿者だけが見られる非公開の投稿になります。")}
+          外したグループでは見えなくなります（投稿は消えません）。
+          {props.groups.length === props.postGroupCount && (
+            <>
+              <br />
+              どこにも載らなくなると、投稿者のみ閲覧可能になります。
+            </>
+          )}
         </>
       ),
       confirmLabel: "外す",
@@ -120,12 +125,26 @@ export default function PostActionsMenu(props: Props) {
                   編集する
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href={`/posts/${uuid}/visibility`}>
+              {props.hasGroups ? (
+                <DropdownMenuItem asChild>
+                  <Link href={`/posts/${uuid}/visibility`}>
+                    <HugeiconsIcon icon={UserGroupIcon} />
+                    公開範囲を変更
+                  </Link>
+                </DropdownMenuItem>
+              ) : (
+                // グループに参加していなければ、公開先を選べないので、画面を移らずに知らせる
+                <DropdownMenuItem
+                  onSelect={() =>
+                    toast.info("グループに参加していないため、公開範囲を変更できません", {
+                      id: "visibility-no-groups",
+                    })
+                  }
+                >
                   <HugeiconsIcon icon={UserGroupIcon} />
                   公開範囲を変更
-                </Link>
-              </DropdownMenuItem>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={confirmDelete}>
                 <HugeiconsIcon icon={Delete02Icon} />

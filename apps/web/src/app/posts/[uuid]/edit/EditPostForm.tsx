@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import FieldError from "@/components/FieldError";
 import PageContainer from "@/components/PageContainer";
+import { pageTitleText } from "@/lib/textStyles";
 import {
   articleBodyText,
   articleBodyField,
@@ -63,7 +64,7 @@ export default function EditPostForm({
 
   return (
     <PageContainer size="wide">
-      <h1>投稿を編集</h1>
+      <h1 className={pageTitleText}>投稿の編集</h1>
       {/*
         /home の投稿フォームと同じく、タイトルと本文は投稿ページと同じ文字の見た目(articleStyles)にしている。
         見出しは画面には出さず(読み上げ用に残す)、入力欄の中の薄い文字で示す

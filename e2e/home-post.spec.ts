@@ -72,4 +72,22 @@ test.describe("/home の投稿フォーム", () => {
     await expect(page.getByText("投稿しました")).toBeVisible();
     await expect(page.getByRole("heading", { name: "非公開の記事" })).toBeVisible();
   });
+
+  test("グループに参加していなければ、「公開範囲を変更」でページを移らずにトーストで知らせる", async ({
+    page,
+  }) => {
+    await signupAndLogin(page);
+    await page.getByLabel("タイトル").fill("グループなしの記事");
+    await page.getByLabel("本文").fill("本文です");
+    await page.getByRole("button", { name: "投稿する" }).click();
+    await expect(page).toHaveURL(/\/posts\/[0-9a-f-]{36}$/);
+    const postUrl = page.url();
+
+    await page.getByRole("button", { name: "記事の操作" }).click();
+    await page.getByRole("menuitem", { name: "公開範囲を変更" }).click();
+    await expect(
+      page.getByText("グループに参加していないため、公開範囲を変更できません"),
+    ).toBeVisible();
+    expect(page.url()).toBe(postUrl);
+  });
 });

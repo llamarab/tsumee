@@ -27,7 +27,7 @@ export default function DeleteGroupForm({
         onClick={() =>
           confirm({
             title: `本当に「${groupName}」を削除しますか?`,
-            description: "この操作は取り消せません。メンバー・招待コードもすべて削除されます。",
+            description: "メンバーと招待コードも削除され、元に戻せません。",
             confirmLabel: "削除する",
             action: deleteGroup,
             children: (
@@ -35,8 +35,9 @@ export default function DeleteGroupForm({
                 <input type="hidden" name="groupId" value={groupId} />
                 {soloPostsCount > 0 && (
                   <p className="text-sm">
-                    このグループのみに投稿されている記事が{soloPostsCount}
-                    件あります。削除後、それらの記事自体は削除されず、投稿者本人のみが閲覧できる非公開の投稿として残ります。
+                    このグループだけに投稿された記事が{soloPostsCount}件あります。
+                    <br />
+                    記事は消えず、投稿者のみ閲覧可能になります。
                   </p>
                 )}
                 {requireName && (

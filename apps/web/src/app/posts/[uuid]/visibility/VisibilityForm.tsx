@@ -1,5 +1,6 @@
 "use client";
 
+import { pageTitleText } from "@/lib/textStyles";
 import { useActionState } from "react";
 import { updateVisibility, type UpdateVisibilityState } from "./actions";
 import { GroupToggleCheckbox } from "@/components/GroupToggleCheckbox";
@@ -23,8 +24,8 @@ export default function VisibilityForm({
 
   return (
     <PageContainer size="wide">
-      <h1>公開範囲を変更</h1>
-      <p>「{title}」を公開するグループを選んでください</p>
+      <h1 className={pageTitleText}>公開範囲を変更</h1>
+      <p className="mt-2">「{title}」を公開するグループを選んでください</p>
       <p className="text-sm text-muted-foreground">
         すべて外すと、あなたにしか見えない非公開の投稿になります
       </p>

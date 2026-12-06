@@ -1,5 +1,6 @@
 "use client";
 
+import { pageTitleText } from "@/lib/textStyles";
 import { useActionState, useTransition, type BaseSyntheticEvent, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -61,7 +62,7 @@ export default function EditGroupForm({
 
   return (
     <PageContainer size="narrow">
-      <h1>グループを編集</h1>
+      <h1 className={`${pageTitleText} mb-4`}>グループを編集</h1>
       <form id="edit-group-form" onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">
         <input type="hidden" name="groupId" value={groupId} />
         {/*

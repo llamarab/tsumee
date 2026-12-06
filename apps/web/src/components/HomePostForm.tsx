@@ -180,11 +180,7 @@ export default function HomePostForm({
     <>
       {/* ブラウザ標準のチェック(吹き出し)は使わず、入力欄の下に自分の文を出す(noValidate) */}
       <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">
-        {groups.length === 0 ? (
-          // 参加中のグループが無いときは投稿先を選べないので、非公開になることを伝える
-          <p className="m-0 text-sm text-muted-foreground">
-          </p>
-        ) : (
+        {groups.length > 0 && (
           // 「投稿先」ボタンを押すと、参加しているグループをタイルで選べる(右寄せ)
           <div className="flex min-w-0 justify-end">
             <GroupPicker

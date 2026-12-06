@@ -14,8 +14,7 @@ import { Label } from "@/components/ui/label";
 import FieldError from "@/components/FieldError";
 import PageContainer from "@/components/PageContainer";
 import { withNext } from "@/lib/nextPath";
-import { emphasisText } from "@/lib/textStyles";
-import { cn } from "@/lib/utils";
+import { pageTitleText } from "@/lib/textStyles";
 import { sendLoginCode, type LoginState } from "./actions";
 
 const initialState: LoginState = { message: "" };
@@ -55,10 +54,8 @@ export default function LoginForm({ next }: { next: string | null }) {
 
   return (
     <PageContainer size="narrow">
-      <h1 className={cn("text-center text-lg/snug", emphasisText)}>ログイン</h1>
-      <p className="mt-1 text-center text-xs text-muted-foreground">
-        初めての方も、ここから始められます
-      </p>
+      <h1 className={pageTitleText}>ログイン</h1>
+      <p className="mt-2 text-center text-xs text-muted-foreground">初めての方もこちらから</p>
 
       <div className="mt-8 grid gap-3">
         {/* Google のログイン画面へ移る(戻ってきたら /auth/google/callback がログインを済ませる) */}
