@@ -5,12 +5,11 @@ import Link from "next/link";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { usePostListView } from "@/components/PostListView";
 import { apiGet } from "@/lib/apiClient";
 import type { ApiPostList, PostListItem, PostListMore } from "@/lib/postDates";
 import { emphasisText } from "@/lib/textStyles";
 import { cn } from "@/lib/utils";
-
-type View = "list" | "card";
 
 function formatDate(date: Date): string {
   return date.toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" });
@@ -44,7 +43,6 @@ const riseIn = "animate-rise-in motion-reduce:animate-none";
 export default function PostItems({
   posts,
   more,
-  view,
   isDayMode,
   from,
   showAuthor,
@@ -52,7 +50,6 @@ export default function PostItems({
   /** 最初の20件(サーバーで取ったもの) */
   posts: PostListItem[];
   more: PostListMore;
-  view: View;
   /** 日付ごとの表示なら、日付の代わりに時刻を出す */
   isDayMode: boolean;
   /** 今の一覧の URL。記事へのリンクに ?from= で付け、記事を削除したらここへ戻す */
@@ -60,6 +57,8 @@ export default function PostItems({
   /** 投稿者(アイコン+名前)を出すか */
   showAuthor: boolean;
 }) {
+  // 表示方法(リスト/カード)は、切り替えボタンと共有している(押したらすぐ切り替わる)
+  const { view } = usePostListView();
   const postHref = (uuid: string) => `/posts/${uuid}?from=${encodeURIComponent(from)}`;
 
   // 「もっと見る」を一度押すまでは、続きを取りに行かない

@@ -131,8 +131,6 @@
   /* メインの橙 */
   --primary: oklch(0.67 0.19 45);
   --primary-foreground: oklch(1 0 0);
-  /* メインのボタンの下の厚み(橙を暗くした色) */
-  --primary-shadow: oklch(0.55 0.17 42);
   /* 補助の薄い橙 */
   --secondary: oklch(0.96 0.03 65);
   --secondary-foreground: oklch(0.3 0 0);

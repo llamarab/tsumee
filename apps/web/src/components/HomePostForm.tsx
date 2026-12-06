@@ -268,15 +268,7 @@ export default function HomePostForm({
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel>戻る</AlertDialogCancel>
-            {/*
-              このボタンだけは、メインのボタンのカプセル形・厚み・弾む動きを付けず、
-              前の見た目(角の少し丸い四角で、押すと 1px 沈む)にしておく
-            */}
-            <Button
-              type="button"
-              onClick={handleConfirm}
-              className="rounded-md shadow-none transition-all duration-150 ease-out active:duration-150 active:not-aria-[haspopup]:translate-y-px"
-            >
+            <Button type="button" onClick={handleConfirm}>
               投稿する
             </Button>
           </AlertDialogFooter>

@@ -147,7 +147,7 @@ function ModeSwitch({
           aria-pressed={mode === o.value}
           className={cn(
             // 一覧の上のボタンと同じく、丸い形で、押すとポンと弾む
-            "h-8 rounded-full px-2.5 text-sm font-medium transition-[scale,background-color,color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-85 active:duration-75 motion-reduce:transition-none motion-reduce:active:scale-100",
+            "h-8 rounded-full px-2.5 text-sm font-medium outline-none [transition:scale_300ms_cubic-bezier(0.34,1.56,0.64,1),background-color_150ms_ease-out,color_150ms_ease-out,box-shadow_150ms_ease-out] focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-85 active:[transition-duration:75ms] motion-reduce:transition-none motion-reduce:active:scale-100",
             mode === o.value
               ? "bg-card text-primary shadow-sm"
               : "text-foreground/60 hover:text-foreground/80 hover-frame:ring-1 hover-frame:ring-hover-border hover-frame:ring-inset",
