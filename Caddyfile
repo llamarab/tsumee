@@ -1,0 +1,7 @@
+# 外からのアクセスを受ける入口(caddy)。DOMAIN あての HTTPS の証明書を自動で取り、web に渡す。
+# DOMAIN は .env に書く(例: example.com)。
+# 手元で試すときは DOMAIN=http://localhost にすると、HTTPS なしで動く
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}

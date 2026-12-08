@@ -35,9 +35,14 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# 本番の .env の見本(値は空)は入れる
+!.env.production.example
 
 # 画像の保存場所(S3 を使わないとき。apps/api/src/storage.ts)
 /.data/
+
+# 本番の DB のバックアップ(scripts/backup-db.sh)
+/backups/
 
 # vercel
 .vercel

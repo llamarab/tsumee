@@ -1,0 +1,22 @@
+# Docker の箱を作るときに、送らない・入れないもの。
+# 箱の中で npm ci・ビルドし直すので、手元の node_modules やビルドの結果は要らない
+**/node_modules
+**/.next
+.git
+.github
+.data
+backups
+test-results
+playwright-report
+coverage
+*.log
+.DS_Store
+
+# 秘密の値(.env など)は箱に入れない。本番では compose.yml が環境変数で渡す
+.env*
+!.env.production.example
+
+# 開発用のメモ・テスト
+memo.md
+HANDOFF.md
+e2e
