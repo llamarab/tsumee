@@ -39,6 +39,7 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      target: api
     image: noname-api
     restart: unless-stopped
     environment:
@@ -80,12 +81,12 @@ services:
 
   # 起動のたびに1回だけ、DB を最新のテーブルの形にする(prisma migrate deploy)。終わったら止まる
   migrate:
-    image: noname-api
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      target: migrate
+    image: noname-migrate
     restart: "no"
-    command: ["npm", "run", "migrate:deploy", "-w", "@noname/db"]
     environment:
       DATABASE_URL: mysql://${DB_USER:?}:${DB_PASSWORD:?}@db:3306/${DB_NAME:?}
     depends_on:

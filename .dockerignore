@@ -16,7 +16,10 @@ coverage
 .env*
 !.env.production.example
 
-# 開発用のメモ・テスト
+# 開発用のメモ・テスト(テストのファイルと、その設定)
 memo.md
 HANDOFF.md
 e2e
+**/*.test.ts
+**/*.test.tsx
+**/vitest.config.*
