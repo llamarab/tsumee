@@ -10,7 +10,7 @@ import {
   updateUsernameSchema,
 } from "@noname/shared/validation";
 import { requireLogin, type AuthEnv } from "../auth";
-import { readJson } from "../http";
+import { AVATAR_ERRORS, readJson } from "../http";
 import { logger } from "../logger";
 import {
   cancelEmailChange,
@@ -23,13 +23,7 @@ import {
   type RequestEmailChangeError,
   type VerifyEmailChangeError,
 } from "../services/accountService";
-import {
-  avatarVersion,
-  deleteAvatarFile,
-  removeUserAvatar,
-  setUserAvatar,
-  type AvatarImageError,
-} from "../services/avatarService";
+import { avatarVersion, deleteAvatarFile, setUserAvatar } from "../services/avatarService";
 import { listMyGroups, updateSettings } from "../services/meService";
 
 // ログイン中のユーザー自身の API(Controller。すべてログインが必要)。
@@ -188,13 +182,6 @@ me.post("/email-change/resend", async (c) => {
   return c.body(null, 204);
 });
 
-// アイコンの写真のエラー
-const AVATAR_ERRORS: Record<AvatarImageError, string> = {
-  empty: "画像を選んでください",
-  too_large: "画像が大きすぎます",
-  not_image: "この画像は使えません。JPEG・PNG・WebP の画像を選んでください",
-};
-
 // 自分のアイコンを写真にする。本文は画像そのもの(ブラウザで丸く切り取ったもの)
 me.put(
   "/avatar",
@@ -210,12 +197,6 @@ me.put(
     return c.json({ avatar: result.avatar });
   },
 );
-
-// 自分のアイコンの写真を外す(頭文字に戻す)
-me.delete("/avatar", async (c) => {
-  await removeUserAvatar(c.get("user"));
-  return c.body(null, 204);
-});
 
 // メールアドレスの変更をやめる
 me.delete("/email-change", async (c) => {

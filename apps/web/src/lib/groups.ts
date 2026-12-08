@@ -6,6 +6,8 @@ import { api } from "@/lib/api";
 export type MyGroup = {
   id: number;
   name: string;
+  /** アイコンの写真の版(写真がなければ null) */
+  avatar: string | null;
   /** メンバー(参加した順。サイドバーのアイコンに使う)。avatar は写真の版(写真がなければ null) */
   members: { id: string; name: string; avatar: string | null }[];
 };
@@ -15,6 +17,8 @@ export type GroupDetail = {
   id: number;
   name: string;
   description: string | null;
+  /** アイコンの写真の版(写真がなければ null) */
+  avatar: string | null;
   /** 自分の役割 */
   myRole: "admin" | "member";
   /** 自分がグループの作成者か */

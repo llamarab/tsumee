@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { parseParam, userIdParam } from "@noname/shared/validation";
 import { requireLogin, type AuthEnv } from "../auth";
+import { avatarImageHeaders } from "../http";
 import { getUserAvatarImage } from "../services/avatarService";
 
 // ほかのユーザーについての API(すべてログインが必要)。今はアイコンの画像だけ
@@ -18,11 +19,5 @@ users.get("/:id/avatar", async (c) => {
   const image = await getUserAvatarImage(c.get("user").id, userId);
   if (!image) return c.json(NOT_FOUND, 404);
 
-  return c.body(new Uint8Array(image), 200, {
-    "content-type": "image/webp",
-    // URL に写真の版(?v=)が入っていて、写真を変えると URL も変わるので、ブラウザに長く覚えさせてよい。
-    // 人によって見られるかが違うので、ブラウザの中だけに覚えさせる(private)
-    "cache-control": "private, max-age=31536000, immutable",
-    "x-content-type-options": "nosniff",
-  });
+  return c.body(new Uint8Array(image), 200, avatarImageHeaders);
 });

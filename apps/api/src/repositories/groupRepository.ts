@@ -32,6 +32,11 @@ export async function updateGroup(
   await prisma.groupTable.update({ where: { id: groupId }, data });
 }
 
+/** グループのアイコンの写真の保存場所での名前を変える(null で外す) */
+export async function updateGroupAvatarKey(groupId: Id, avatarKey: string | null): Promise<void> {
+  await prisma.groupTable.update({ where: { id: groupId }, data: { avatarKey } });
+}
+
 /** グループを消す(メンバー・招待コード・投稿との紐付けは、先に消しておく) */
 export async function deleteGroup(groupId: Id, db: Db = prisma): Promise<void> {
   await db.groupTable.delete({ where: { id: groupId } });

@@ -15,7 +15,9 @@ import { Textarea } from "@/components/ui/textarea";
 import FieldError from "@/components/FieldError";
 import PageContainer from "@/components/PageContainer";
 import { articleField, fieldText } from "@/lib/articleStyles";
-import { updateGroup, type UpdateGroupState } from "./actions";
+import { AvatarPicker } from "@/components/AvatarPicker";
+import GroupAvatar from "@/components/GroupAvatar";
+import { updateGroup, updateGroupAvatar, type UpdateGroupState } from "./actions";
 
 const initialState: UpdateGroupState = { message: "" };
 
@@ -27,11 +29,14 @@ export default function EditGroupForm({
   groupId,
   name,
   description,
+  avatar,
   deleteButton,
 }: {
   groupId: number;
   name: string;
   description: string;
+  /** アイコンの写真の版(写真がなければ null) */
+  avatar: string | null;
   /** グループの削除ボタン(作成者のときだけ渡される)。保存ボタンの横に並べる */
   deleteButton?: ReactNode;
 }) {
@@ -63,6 +68,21 @@ export default function EditGroupForm({
   return (
     <PageContainer size="narrow">
       <h1 className={`${pageTitleText} mb-4`}>グループを編集</h1>
+      {/* グループのアイコン。押すと写真を選べる(保存ボタンとは別に、選んだらすぐ変わる) */}
+      <div className="mb-4 flex justify-center">
+        <AvatarPicker
+          label="グループのアイコンの写真を選ぶ"
+          upload={(formData) => updateGroupAvatar(groupId, formData)}
+        >
+          <GroupAvatar
+            className="size-16"
+            groupId={groupId}
+            name={name}
+            avatar={avatar}
+            fallbackClassName="text-2xl"
+          />
+        </AvatarPicker>
+      </div>
       <form id="edit-group-form" onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">
         <input type="hidden" name="groupId" value={groupId} />
         {/*

@@ -1,24 +1,28 @@
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LIMITS } from "@noname/shared/limits";
+import * as groupRepository from "../repositories/groupRepository";
 import * as membershipRepository from "../repositories/membershipRepository";
 import * as userRepository from "../repositories/userRepository";
 import { storage } from "../storage";
 import {
   avatarVersion,
+  getGroupAvatarImage,
   getUserAvatarImage,
-  removeUserAvatar,
+  setGroupAvatar,
   setUserAvatar,
   toAvatarImage,
 } from "./avatarService";
 
 // Repository と保存場所を偽物に差し替えて、DB や S3 を使わずにアイコンのルールだけを確かめる
+vi.mock("../repositories/groupRepository");
 vi.mock("../repositories/membershipRepository");
 vi.mock("../repositories/userRepository");
 vi.mock("../storage", () => ({
   storage: { put: vi.fn(), get: vi.fn(), delete: vi.fn() },
 }));
 
+const groups = vi.mocked(groupRepository);
 const members = vi.mocked(membershipRepository);
 const users = vi.mocked(userRepository);
 const files = vi.mocked(storage);
@@ -86,7 +90,7 @@ describe("avatarVersion", () => {
   });
 });
 
-describe("setUserAvatar・removeUserAvatar", () => {
+describe("setUserAvatar", () => {
   it("新しい写真を置いてから DB を変え、古い写真を消す", async () => {
     const result = await setUserAvatar(
       { id: ME, avatarKey: "avatars/users/1/old.webp" },
@@ -118,16 +122,6 @@ describe("setUserAvatar・removeUserAvatar", () => {
     );
     expect(result.ok).toBe(true);
   });
-
-  it("外すと DB を null にして写真を消す。写真がなければ何もしない", async () => {
-    await removeUserAvatar({ id: ME, avatarKey: "avatars/users/1/old.webp" });
-    expect(users.updateAvatarKey).toHaveBeenCalledWith(ME, null);
-    expect(files.delete).toHaveBeenCalledWith("avatars/users/1/old.webp");
-
-    vi.resetAllMocks();
-    await removeUserAvatar({ id: ME, avatarKey: null });
-    expect(users.updateAvatarKey).not.toHaveBeenCalled();
-  });
 });
 
 describe("getUserAvatarImage", () => {
@@ -155,5 +149,48 @@ describe("getUserAvatarImage", () => {
   it("写真がなければ null", async () => {
     users.findAvatarKey.mockResolvedValue(null);
     expect(await getUserAvatarImage(OTHER, OTHER)).toBeNull();
+  });
+});
+
+describe("グループのアイコン", () => {
+  type Membership = NonNullable<Awaited<ReturnType<typeof membershipRepository.findMembership>>>;
+  type Group = NonNullable<Awaited<ReturnType<typeof groupRepository.findGroupById>>>;
+  const GROUP_ID = 5;
+  const group = { id: 5n, avatarKey: "avatars/groups/5/old.webp" } as Group;
+
+  beforeEach(() => {
+    groups.findGroupById.mockResolvedValue(group);
+    files.get.mockResolvedValue(Buffer.from("画像"));
+  });
+
+  it("管理者は写真にでき、古い写真は消える", async () => {
+    members.findMembership.mockResolvedValue({ role: "admin" } as Membership);
+    const result = await setGroupAvatar(GROUP_ID, ME, await image("png"));
+    expect(result.ok).toBe(true);
+    const [key] = files.put.mock.calls[0];
+    expect(key).toMatch(/^avatars\/groups\/5\/[0-9a-f]{16}\.webp$/);
+    expect(groups.updateGroupAvatarKey).toHaveBeenCalledWith(GROUP_ID, key);
+    expect(files.delete).toHaveBeenCalledWith("avatars/groups/5/old.webp");
+  });
+
+  it.each([
+    ["ふつうのメンバー", { role: "member" } as Membership],
+    ["メンバーでない人", null],
+  ])("%s は写真にできない", async (_, membership) => {
+    members.findMembership.mockResolvedValue(membership);
+    expect(await setGroupAvatar(GROUP_ID, ME, await image("png"))).toEqual({
+      ok: false,
+      reason: "forbidden",
+    });
+    expect(files.put).not.toHaveBeenCalled();
+    expect(groups.updateGroupAvatarKey).not.toHaveBeenCalled();
+  });
+
+  it("画像はメンバーだけが見られる", async () => {
+    members.findMembership.mockResolvedValue({ role: "member" } as Membership);
+    expect(await getGroupAvatarImage(ME, GROUP_ID)).toEqual(Buffer.from("画像"));
+
+    members.findMembership.mockResolvedValue(null);
+    expect(await getGroupAvatarImage(ME, GROUP_ID)).toBeNull();
   });
 });

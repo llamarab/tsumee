@@ -2,9 +2,11 @@ import { randomBytes } from "node:crypto";
 import sharp from "sharp";
 import { LIMITS } from "@noname/shared/limits";
 import { logger } from "../logger";
+import * as groupRepository from "../repositories/groupRepository";
 import * as membershipRepository from "../repositories/membershipRepository";
 import * as userRepository from "../repositories/userRepository";
 import { storage } from "../storage";
+import { isAdmin } from "./permissionService";
 
 // アイコンの写真の処理の中身(Service)。
 // ブラウザで丸く切り取った画像を受け取り、256×256 の WebP に縮めて保存場所(S3)に置く。
@@ -52,7 +54,7 @@ export function avatarVersion(avatarKey: string | null): string | null {
 }
 
 /** 新しい写真の保存場所での名前。毎回ランダムな名前にする(古い写真と区別するため) */
-function newAvatarKey(kind: "users", id: bigint | number): string {
+function newAvatarKey(kind: "users" | "groups", id: bigint | number): string {
   return `avatars/${kind}/${id}/${randomBytes(8).toString("hex")}.webp`;
 }
 
@@ -84,14 +86,7 @@ export async function setUserAvatar(
   return { ok: true, avatar: avatarVersion(key)! };
 }
 
-/** 自分のアイコンの写真を外す(頭文字に戻す) */
-export async function removeUserAvatar(user: { id: bigint; avatarKey: string | null }) {
-  if (!user.avatarKey) return;
-  await userRepository.updateAvatarKey(user.id, null);
-  await deleteOldAvatar(user.avatarKey);
-}
-
-/** アカウントを消したあとに、残った写真を消す */
+/** アカウント・グループを消したあとに、残った写真を消す */
 export async function deleteAvatarFile(avatarKey: string | null): Promise<void> {
   await deleteOldAvatar(avatarKey);
 }
@@ -107,4 +102,40 @@ export async function getUserAvatarImage(viewerId: bigint, userId: bigint): Prom
   const key = await userRepository.findAvatarKey(userId);
   if (!key) return null;
   return storage.get(key);
+}
+
+// ---- グループのアイコン ----
+
+/** グループのアイコンを写真にする(管理者だけ)。新しい版を返す */
+export async function setGroupAvatar(
+  groupId: number,
+  userId: bigint,
+  input: Buffer,
+): Promise<{ ok: true; avatar: string } | { ok: false; reason: AvatarImageError | "forbidden" }> {
+  const membership = await membershipRepository.findMembership(groupId, userId);
+  const group = isAdmin(membership) ? await groupRepository.findGroupById(groupId) : null;
+  if (!group) return { ok: false, reason: "forbidden" };
+
+  const result = await toAvatarImage(input);
+  if (!result.ok) return result;
+
+  const key = newAvatarKey("groups", groupId);
+  await storage.put(key, result.image, "image/webp");
+  await groupRepository.updateGroupAvatarKey(groupId, key);
+  await deleteOldAvatar(group.avatarKey);
+  return { ok: true, avatar: avatarVersion(key)! };
+}
+
+/**
+ * グループのアイコンの画像。見られるのはメンバーだけ。
+ * 見られない・写真がないときは null(どちらなのかは区別しない)
+ */
+export async function getGroupAvatarImage(
+  viewerId: bigint,
+  groupId: number,
+): Promise<Buffer | null> {
+  const membership = await membershipRepository.findMembership(groupId, viewerId);
+  const group = membership ? await groupRepository.findGroupById(groupId) : null;
+  if (!group?.avatarKey) return null;
+  return storage.get(group.avatarKey);
 }

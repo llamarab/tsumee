@@ -52,6 +52,7 @@ export function listGroupsOfUser(userId: Id) {
         select: {
           id: true,
           name: true,
+          avatarKey: true,
           memberships: {
             select: { user: { select: { id: true, username: true, avatarKey: true } } },
             orderBy: { id: "asc" },

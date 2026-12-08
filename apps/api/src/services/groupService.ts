@@ -4,6 +4,7 @@ import * as inviteRepository from "../repositories/inviteRepository";
 import * as membershipRepository from "../repositories/membershipRepository";
 import type { Role } from "../repositories/membershipRepository";
 import * as postRepository from "../repositories/postRepository";
+import { avatarVersion, deleteAvatarFile } from "./avatarService";
 import { isAdmin } from "./permissionService";
 import { listPosts, type PostPage } from "./postListService";
 
@@ -50,6 +51,7 @@ export async function getGroupDetail(groupId: number, userId: bigint) {
       id: groupId,
       name: group.name,
       description: group.description,
+      avatar: avatarVersion(group.avatarKey),
       myRole: membership.role,
       isOwner,
       inviteCode: group.inviteCode?.code ?? null,
@@ -104,6 +106,8 @@ export async function deleteGroup(
     await inviteRepository.deleteInviteCodeOfGroup(groupId, tx);
     await groupRepository.deleteGroup(groupId, tx);
   });
+  // アイコンの写真も消す(DB から消したあとに消す。失敗してもグループの削除は済んでいる)
+  await deleteAvatarFile(group.avatarKey);
   return { ok: true };
 }
 

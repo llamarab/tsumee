@@ -13,6 +13,7 @@ export async function listMyGroups(userId: bigint) {
   return memberships.map((m) => ({
     id: m.group.id,
     name: m.group.name,
+    avatar: avatarVersion(m.group.avatarKey),
     members: m.group.memberships.map(({ user }) => ({
       id: user.id.toString(),
       name: user.username,

@@ -11,8 +11,11 @@ import {
   setAdminRoleSchema,
   updateGroupSchema,
 } from "@noname/shared/validation";
+import { bodyLimit } from "hono/body-limit";
+import { LIMITS } from "@noname/shared/limits";
 import { requireLogin, type AuthEnv } from "../auth";
-import { readJson } from "../http";
+import { getGroupAvatarImage, setGroupAvatar } from "../services/avatarService";
+import { AVATAR_ERRORS, avatarImageHeaders, readJson } from "../http";
 import {
   createGroup,
   deleteGroup,
@@ -79,6 +82,8 @@ groups.get("/:id", async (c) => {
     id: group.id,
     name: group.name,
     description: group.description,
+    // アイコンの写真の版(写真がなければ null)。画像は GET /groups/:id/avatar で読む
+    avatar: group.avatar,
     myRole: group.myRole,
     isOwner: group.isOwner,
     // 招待リンクはメンバーなら誰でもコピーできる(1グループ1つなので、誰が押しても同じリンク)
@@ -127,6 +132,42 @@ groups.delete("/:id", async (c) => {
   }
 
   return c.body(null, 204);
+});
+
+// グループのアイコンを写真にする(管理者だけ)。本文は画像そのもの(ブラウザで丸く切り取ったもの)
+groups.put(
+  "/:id/avatar",
+  bodyLimit({
+    maxSize: LIMITS.avatarUploadBytes,
+    onError: (c) => c.json({ error: AVATAR_ERRORS.too_large }, 413),
+  }),
+  async (c) => {
+    const groupId = parseParam(groupIdParam, c.req.param("id"));
+    if (groupId === null) return c.json(INVALID_OPERATION, 400);
+
+    const result = await setGroupAvatar(
+      groupId,
+      c.get("user").id,
+      Buffer.from(await c.req.arrayBuffer()),
+    );
+    if (!result.ok) {
+      return result.reason === "forbidden"
+        ? c.json({ error: "このグループを編集する権限がありません" }, 403)
+        : c.json({ error: AVATAR_ERRORS[result.reason] }, 400);
+    }
+    return c.json({ avatar: result.avatar });
+  },
+);
+
+// グループのアイコンの画像(メンバーだけ)。見られない・写真がないときは、どちらも 404
+groups.get("/:id/avatar", async (c) => {
+  const groupId = parseParam(groupIdParam, c.req.param("id"));
+  if (groupId === null) return c.json(NOT_FOUND, 404);
+
+  const image = await getGroupAvatarImage(c.get("user").id, groupId);
+  if (!image) return c.json(NOT_FOUND, 404);
+
+  return c.body(new Uint8Array(image), 200, avatarImageHeaders);
 });
 
 // グループを抜ける(作成者は抜けられない)

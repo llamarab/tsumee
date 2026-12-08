@@ -1,3 +1,4 @@
+import GroupAvatar from "@/components/GroupAvatar";
 import { getCurrentUser } from "@/lib/session";
 import { getGroup } from "@/lib/groups";
 import { redirect, notFound } from "next/navigation";
@@ -71,8 +72,20 @@ export default async function GroupDetailPage({
       <div className="grid grid-cols-[--spacing(9)_minmax(0,1fr)_--spacing(9)] items-start gap-2">
         <div aria-hidden="true" />
         <div className="min-w-0 text-center">
-          {/* グループ名はほかの文字より少し大きくする(投稿一覧ページの見出しと同じ大きさ) */}
-          <h1 className={cn("text-lg/snug break-words", emphasisText)}>{group.name}</h1>
+          {/*
+            グループ名はほかの文字より少し大きくする(投稿一覧ページの見出しと同じ大きさ)。
+            左にグループのアイコンを並べ、アイコンと名前をまとめて中央に置く
+          */}
+          <div className="flex items-center justify-center gap-2">
+            <GroupAvatar
+              className="size-7"
+              groupId={groupId}
+              name={group.name}
+              avatar={group.avatar}
+              fallbackClassName="text-sm"
+            />
+            <h1 className={cn("min-w-0 text-lg/snug break-words", emphasisText)}>{group.name}</h1>
+          </div>
           {/*
             説明の長さや有無で下の投稿一覧の位置がずれないよう、常に1行分の高さにする。
             長い説明は「…」で省略し、マウスを乗せると全文が出る

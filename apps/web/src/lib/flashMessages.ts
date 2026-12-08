@@ -27,6 +27,7 @@ export const FLASH_MESSAGES = {
   "post-deleted": "投稿を削除しました",
   "post-removed-from-groups": "投稿をグループから外しました",
   "group-created": "グループを作成しました",
+  "group-created-without-avatar": "グループを作成しました（アイコンは設定できませんでした）",
   "group-updated": "グループを保存しました",
   "group-deleted": "グループを削除しました",
   "group-joined": "グループに参加しました",

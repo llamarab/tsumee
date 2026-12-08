@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useTransition, type BaseSyntheticEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useActionState, useState, useTransition, type BaseSyntheticEvent } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type * as z from "zod";
 import { createGroupSchema } from "@noname/shared/validation";
@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import FieldError from "@/components/FieldError";
+import { AvatarPicker } from "@/components/AvatarPicker";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { articleField, fieldText } from "@/lib/articleStyles";
 import { createGroup, type CreateGroupState } from "../actions";
 
@@ -26,10 +28,19 @@ export default function CreateGroupForm() {
   const [pending, startTransition] = useTransition();
 
   // 入力チェックはブラウザで先に行う(React Hook Form + zod。ルールと文はサーバーと同じ)
+  // 選んで切り取ったアイコンの写真と、それをアイコンに出すための URL(ブラウザの中だけ)。
+  // グループを作るときに一緒に送る(null なら写真なし)
+  const [avatar, setAvatar] = useState<{ image: Blob; url: string } | null>(null);
+  function changeAvatar(image: Blob) {
+    if (avatar) URL.revokeObjectURL(avatar.url);
+    setAvatar({ image, url: URL.createObjectURL(image) });
+  }
+
   const {
     register,
     handleSubmit,
     clearErrors,
+    control,
     formState: { errors },
   } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(createGroupSchema),
@@ -43,11 +54,28 @@ export default function CreateGroupForm() {
   function onValid(_values: FormOutput, e?: BaseSyntheticEvent) {
     const form = e?.target;
     if (!(form instanceof HTMLFormElement)) return;
-    startTransition(() => formAction(new FormData(form)));
+    const formData = new FormData(form);
+    if (avatar) formData.set("avatar", avatar.image);
+    startTransition(() => formAction(formData));
   }
+
+  // 写真を選ぶ前は、入力中のグループ名の1文字目をアイコンに出す
+  const name = useWatch({ control, name: "name" });
+  const initial = Array.from(name ?? "")[0] ?? "";
 
   return (
     <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">
+      {/* グループのアイコン。押すと写真を選んで切り取れる(送るのは「作成する」を押したとき) */}
+      <div className="flex flex-col items-center gap-2">
+        <AvatarPicker label="グループのアイコンの写真を選ぶ" onPicked={changeAvatar}>
+          <Avatar className="size-16">
+            {avatar && <AvatarImage src={avatar.url} alt="選んだアイコンの写真" />}
+            <AvatarFallback className="bg-avatar text-2xl text-foreground">
+              {initial}
+            </AvatarFallback>
+          </Avatar>
+        </AvatarPicker>
+      </div>
       {/*
         記事の入力欄と同じ見た目(薄い背景・枠なし)にしている。
         見出しは画面には出さず(読み上げ用に残す)、入力欄の中の薄い文字で示す

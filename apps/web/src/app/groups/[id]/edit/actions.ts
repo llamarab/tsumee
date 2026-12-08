@@ -6,6 +6,18 @@ import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { groupIdParam, parseParam } from "@noname/shared/validation";
 import { setFlash } from "@/lib/flash";
+import { uploadAvatar, type AvatarResult } from "@/lib/avatarUpload";
+
+/** グループのアイコンを写真にする(管理者だけ。確かめるのは API) */
+export async function updateGroupAvatar(
+  groupId: number,
+  formData: FormData,
+): Promise<AvatarResult> {
+  if (parseParam(groupIdParam, String(groupId)) === null) {
+    return { ok: false, message: "入力内容が正しくありません" };
+  }
+  return uploadAvatar(`/groups/${groupId}/avatar`, formData);
+}
 
 export type UpdateGroupState = {
   message: string;

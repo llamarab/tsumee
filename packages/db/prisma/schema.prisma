@@ -51,6 +51,8 @@ model GroupTable {
   description String?  @db.Text
   createdBy   BigInt   @map("created_by")
   createdAt   DateTime @default(now()) @map("created_at")
+  // アイコンの写真の、保存場所(S3)での名前。写真がなければ null(頭文字を出す)
+  avatarKey   String?  @map("avatar_key") @db.VarChar(255)
 
   creator     User              @relation("GroupCreatedBy", fields: [createdBy], references: [id])
   memberships GroupMembership[]

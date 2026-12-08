@@ -44,6 +44,7 @@ export default async function EditGroupPage({ params }: { params: Promise<{ id: 
       groupId={groupId}
       name={group.name}
       description={group.description ?? ""}
+      avatar={group.avatar}
       deleteButton={deleteButton}
     />
   );

@@ -4,7 +4,8 @@ import AccountDialog from "./AccountDialog";
 import UserAvatar from "./UserAvatar";
 import AddGroupMenu from "./AddGroupMenu";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
+import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
+import GroupAvatar from "./GroupAvatar";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Home01Icon, NoteIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
@@ -123,11 +124,13 @@ export default async function Sidebar() {
                 nudgeOnHover,
               )}
             >
-              <Avatar size="sm">
-                <AvatarFallback className="bg-avatar text-xs text-foreground">
-                  {g.name.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
+              <GroupAvatar
+                size="sm"
+                groupId={g.id}
+                name={g.name}
+                avatar={g.avatar}
+                fallbackClassName="text-xs"
+              />
               <p className={cn(sidebarText, "m-0 min-w-0 flex-1 truncate")}>{g.name}</p>
               {/*
                 参加している人のアイコンを、名前の右に少し重ねて並べる(行の高さを増やさないため)。
