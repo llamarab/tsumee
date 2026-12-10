@@ -78,6 +78,6 @@ git push origin main:release   # main の今の状態を本番に出す
 | どこ | 用意するもの |
 |---|---|
 | IAM → ID プロバイダ | OpenID Connect。URL `https://token.actions.githubusercontent.com`、対象者 `sts.amazonaws.com` |
-| IAM → ロール | デプロイ用のロール。信頼するのは `repo:llamarab/Noname:ref:refs/heads/release` だけ。許可は本番の EC2 への `ssm:SendCommand`(`AWS-RunShellScript`)と `ssm:GetCommandInvocation` だけ |
+| IAM → ロール | デプロイ用のロール。信頼するのは `repo:llamarab@212984579/Noname@1354441136:ref:refs/heads/release` だけ(GitHub は名前の後ろに、アカウントとリポジトリの変わらない番号を付けて名乗る)。許可は本番の EC2 への `ssm:SendCommand`(`AWS-RunShellScript`)と `ssm:GetCommandInvocation` だけ |
 | EC2 | SSM につながっていること(Systems Manager の「フリートマネージャー」に出る)。EC2 のロールに `AmazonSSMManagedInstanceCore` |
 | GitHub → Settings → Secrets and variables → Actions → Variables | `AWS_DEPLOY_ROLE_ARN`(上のロールの ARN)と `EC2_INSTANCE_ID`(`i-...`) |
