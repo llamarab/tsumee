@@ -49,7 +49,7 @@ docker compose up -d --build
 
 | コマンド | 内容 |
 |---|---|
-| `git pull && docker compose up -d --build` | 新しいコードにする(マイグレーションも動く) |
+| `git fetch origin release && git checkout -B release origin/release && ./scripts/deploy.sh` | 手でデプロイする(ふだんは下の CD に任せる。マイグレーションも動く) |
 | `docker compose ps` | 動いているかを見る(migrate は Exited (0) なら正常) |
 | `docker compose logs -f api` | API のログを見る(web・caddy・db も同じ) |
 | `./scripts/backup-db.sh` | DB を `backups/` に書き出す(7日分を残す) |
@@ -59,3 +59,25 @@ DB のバックアップは cron で毎日動かす(`crontab -e` で次の1行�
 ```
 0 4 * * * cd $HOME/noname && ./scripts/backup-db.sh >> backups/backup.log 2>&1
 ```
+
+### デプロイ(CD)
+
+`release` ブランチに push すると、GitHub Actions(`.github/workflows/deploy.yml`)が次の順に動く。
+
+1. CI と同じチェック(書式・lint・型・テスト)
+2. OIDC で AWS にログインし、デプロイ用の IAM ロールを借りる
+3. SSM(Run Command)で EC2 に、テストしたコミットに合わせて `scripts/deploy.sh` を動かすよう頼む
+4. 終わるまで待ち、結果(EC2 の出力の最後)を Actions の画面に出す
+
+```sh
+git push origin main:release   # main の今の状態を本番に出す
+```
+
+最初に一度だけ、AWS と GitHub に次を用意する。
+
+| どこ | 用意するもの |
+|---|---|
+| IAM → ID プロバイダ | OpenID Connect。URL `https://token.actions.githubusercontent.com`、対象者 `sts.amazonaws.com` |
+| IAM → ロール | デプロイ用のロール。信頼するのは `repo:llamarab/Noname:ref:refs/heads/release` だけ。許可は本番の EC2 への `ssm:SendCommand`(`AWS-RunShellScript`)と `ssm:GetCommandInvocation` だけ |
+| EC2 | SSM につながっていること(Systems Manager の「フリートマネージャー」に出る)。EC2 のロールに `AmazonSSMManagedInstanceCore` |
+| GitHub → Settings → Secrets and variables → Actions → Variables | `AWS_DEPLOY_ROLE_ARN`(上のロールの ARN)と `EC2_INSTANCE_ID`(`i-...`) |

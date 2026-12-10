@@ -1,0 +1,88 @@
+# CD: release ブランチに push したら、テスト(ci.yml)を通してから、本番の EC2 にデプロイする。
+# 出すときは、手元で `git push origin main:release`(main の今の状態を release に送る)。
+#
+# EC2 へは SSH ではなく SSM(Run Command)でコマンドを送る(EC2 のポートを開けずに済む)。
+# AWS へは OIDC でログインし、デプロイ用の IAM ロールを借りる(アクセスキーを GitHub に置かない)。
+# 使う値は、リポジトリの Settings → Secrets and variables → Actions の「Variables」に登録する
+# - AWS_DEPLOY_ROLE_ARN: デプロイ用の IAM ロールの ARN
+# - EC2_INSTANCE_ID: 本番の EC2 のインスタンス ID(i-...)
+name: Deploy
+
+on:
+  push:
+    branches: [release]
+
+# デプロイは1つずつ順番に(途中のデプロイは止めない)
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      # OIDC で AWS にログインするのに要る
+      id-token: write
+    env:
+      AWS_REGION: ap-northeast-1
+      INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+      SHA: ${{ github.sha }}
+    steps:
+      - name: AWS にログイン(OIDC)
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-1
+
+      # EC2 の中で、ubuntu ユーザーとして、テストしたコミットに合わせてから scripts/deploy.sh を動かす。
+      # (.env や backups/ は git の外なので、そのまま残る)
+      - name: EC2 にデプロイを頼む(SSM)
+        id: send
+        run: |
+          script="cd ~/noname && git fetch --quiet origin release && git checkout --quiet --force -B release ${SHA} && ./scripts/deploy.sh"
+          jq -n --arg cmd "runuser -l ubuntu -c '${script}'" \
+            '{commands: [$cmd], executionTimeout: ["1800"]}' > params.json
+          command_id=$(aws ssm send-command \
+            --instance-ids "${INSTANCE_ID}" \
+            --document-name AWS-RunShellScript \
+            --comment "deploy ${SHA::7}" \
+            --parameters file://params.json \
+            --query Command.CommandId --output text)
+          echo "command_id=${command_id}" >> "$GITHUB_OUTPUT"
+          echo "SSM のコマンド: ${command_id}"
+
+      # ビルドに 10 分ほどかかるので、15 秒ごとに結果を見に行く(最大 30 分)
+      - name: デプロイが終わるのを待つ
+        env:
+          COMMAND_ID: ${{ steps.send.outputs.command_id }}
+        run: |
+          for _ in $(seq 1 120); do
+            sleep 15
+            status=$(aws ssm get-command-invocation --command-id "${COMMAND_ID}" \
+              --instance-id "${INSTANCE_ID}" --query Status --output text 2>/dev/null || echo Pending)
+            echo "状態: ${status}"
+            case "${status}" in
+              Success|Failed|Cancelled|TimedOut) break ;;
+            esac
+          done
+
+          echo "---- EC2 の出力(最後の部分)----"
+          aws ssm get-command-invocation --command-id "${COMMAND_ID}" --instance-id "${INSTANCE_ID}" \
+            --query StandardOutputContent --output text | tail -n 40
+          echo "---- EC2 のエラー出力(最後の部分)----"
+          aws ssm get-command-invocation --command-id "${COMMAND_ID}" --instance-id "${INSTANCE_ID}" \
+            --query StandardErrorContent --output text | tail -n 40
+
+          if [ "${status}" != "Success" ]; then
+            echo "デプロイに失敗しました(状態: ${status})" >&2
+            exit 1
+          fi
