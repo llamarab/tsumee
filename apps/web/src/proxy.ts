@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 import { FLASH_COOKIE_NAME, flashCookieOptions } from "@/lib/flashMessages";
 
-// ログインしなくても開けるページ(LP・ログインの各画面・Google でのログインと、検索エンジン向けの robots.txt)
+// ログインしなくても開けるページ(LP・ログインの各画面・Google でのログイン・利用規約・プライバシーポリシーと、検索エンジン向けの robots.txt)
 const PUBLIC_PATHS = [
   "/",
   "/login",
@@ -10,6 +10,8 @@ const PUBLIC_PATHS = [
   "/login/username",
   "/auth/google",
   "/auth/google/callback",
+  "/terms",
+  "/privacy",
   "/robots.txt",
 ];
 
