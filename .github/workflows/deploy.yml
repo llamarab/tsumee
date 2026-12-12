@@ -4,8 +4,8 @@
 # EC2 へは SSH ではなく SSM(Run Command)でコマンドを送る(EC2 のポートを開けずに済む)。
 # AWS へは OIDC でログインし、デプロイ用の IAM ロールを借りる(アクセスキーを GitHub に置かない)。
 # ロールの信頼ポリシーの sub は、GitHub が名乗る番号付きの形にする
-#   repo:llamarab@212984579/Noname@1354441136:ref:refs/heads/release
-# (repo:llamarab/Noname:... の形では断られる。番号はアカウントとリポジトリの変わらない ID)
+#   repo:llamarab@212984579/tsumee@1354441136:ref:refs/heads/release
+# (repo:llamarab/tsumee:... の形では断られる。番号はアカウントとリポジトリの変わらない ID)
 # 使う値は、リポジトリの Settings → Secrets and variables → Actions の「Variables」に登録する
 # - AWS_DEPLOY_ROLE_ARN: デプロイ用の IAM ロールの ARN
 # - EC2_INSTANCE_ID: 本番の EC2 のインスタンス ID(i-...)
