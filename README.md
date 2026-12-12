@@ -52,12 +52,40 @@ docker compose up -d --build
 | `git fetch origin release && git checkout -B release origin/release && ./scripts/deploy.sh` | 手でデプロイする(ふだんは下の CD に任せる。マイグレーションも動く) |
 | `docker compose ps` | 動いているかを見る(migrate は Exited (0) なら正常) |
 | `docker compose logs -f api` | API のログを見る(web・caddy・db も同じ) |
-| `./scripts/backup-db.sh` | DB を `backups/` に書き出す(7日分を残す) |
+| `./scripts/backup-db.sh` | DB を `backups/` に書き出し、S3 にも送る(どちらも7日分を残す) |
 
-DB のバックアップは cron で毎日動かす(`crontab -e` で次の1行を足す)。
+### DB のバックアップ
+
+cron で毎日動かす(`crontab -e` で次の1行を足す)。
 
 ```
 0 4 * * * cd $HOME/noname && ./scripts/backup-db.sh >> backups/backup.log 2>&1
+```
+
+`.env` の `BACKUP_S3_BUCKET` にバケット名を入れると、S3 の `db/` にも送る。最初に一度だけ、AWS に次を用意する。
+
+| どこ | 用意するもの |
+|---|---|
+| S3 → バケット | アイコンとは別の、バックアップ専用のバケット。パブリックアクセスはすべてブロック |
+| S3 → バケットの「管理」 | ライフサイクルのルール。`db/` のファイルを、作ってから7日で消す(プライバシーポリシーの「最大で1週間ほど」に合わせる) |
+| IAM → EC2 のロール | `arn:aws:s3:::<バケット名>/db/*` への `s3:PutObject` だけ(EC2 からは読むことも消すこともできない) |
+
+#### バックアップから戻す
+
+**今の DB の中身は、バックアップの時点のものに置き換わる。** 動いている DB に戻すときは、先に `./scripts/backup-db.sh` で今の状態も残しておく。
+
+1. EC2 の `backups/` のファイルを使う。EC2 ごと失ったときは、AWS の画面で S3 からダウンロードし、新しい EC2 の `backups/` に置く
+2. EC2 のリポジトリのフォルダで、次を実行する(`file` は戻すファイルに変える)
+
+```sh
+file=backups/db-YYYYMMDD-HHMMSS.sql.gz
+gzip -t "$file"                     # ファイルが壊れていないかを見る
+docker compose up -d --wait db      # DB だけを動かす
+docker compose stop caddy web api   # 戻している間に書き込まれないように止める
+# DB を空にしてから戻す(バックアップより後にできたテーブルが残ると、マイグレーションがぶつかるため)
+docker compose exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -e "DROP DATABASE \`$MARIADB_DATABASE\`; CREATE DATABASE \`$MARIADB_DATABASE\`"'
+gunzip -c "$file" | docker compose exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"'
+docker compose up -d                # 全部を動かす(足りないマイグレーションもここで動く)
 ```
 
 ### デプロイ(CD)
