@@ -2,7 +2,10 @@
 # CD(deploy.yml)からも、デプロイの前のチェックとして呼ばれる(workflow_call)。
 # モノレポなので、ルートの npm スクリプトが apps/* と packages/* をまとめて実行する。
 # 失敗すると GitHub の画面に ❌ が付き、通知が来る。
-# DB は使わないので、Pi の DB やパスワードを GitHub に渡す必要はない
+# - check: 書式・lint・型・単体テスト(DB は使わない)
+# - e2e: 本物のブラウザで画面を操作するテスト。DB とメールは、その場で立ち上げたテスト用のものを使う
+# 2つは同時に動き、どちらかが失敗するとデプロイもされない。
+# Pi や本番の DB のパスワードを GitHub に渡す必要はない
 name: CI
 
 on:
@@ -48,3 +51,67 @@ jobs:
 
       - name: テスト
         run: npm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # テストの間だけ動く箱。終わると中身ごと消える
+    services:
+      # 本番(compose.yml)と同じ MariaDB
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci
+          MARIADB_DATABASE: noname_e2e
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      # 認証コードのメールを受け取る(テストが API でコードを読む)
+      mailpit:
+        image: axllent/mailpit
+        ports:
+          - 1025:1025
+          - 8025:8025
+    env:
+      # .env.db-local が無いので、e2e/env.ts はこの値を使う。この箱の中だけの、使い捨てのパスワード
+      DATABASE_URL: mysql://root:ci@127.0.0.1:3306/noname_e2e
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ci
+    steps:
+      - name: コードを取得
+        uses: actions/checkout@v5
+
+      - name: Node.js を用意
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: パッケージをインストール
+        run: npm ci
+
+      - name: Prisma Client を生成
+        run: npm run db:generate
+
+      - name: ブラウザ(Chromium)をインストール
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E テスト
+        run: npm run test:e2e
+
+      # 失敗したときだけ、レポートと操作の記録(トレース)を残す。見方は README の「E2E テスト」
+      - name: 失敗したときの記録を残す
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

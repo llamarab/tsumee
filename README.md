@@ -23,8 +23,25 @@ scripts/          開発用のスクリプト
 | `npm run db:local:sync` | ラズパイの DB の内容をローカルにコピー |
 | `npm run db:generate` | Prisma Client を作り直す(schema を変えたとき) |
 | `npm run db:migrate` | マイグレーションを作って適用する |
-| `npm test` | テスト |
+| `npm test` | 単体テスト |
+| `npm run test:e2e` | E2E テスト(下を参照) |
 | `npm run lint` / `npm run typecheck` | lint / 型チェック |
+
+### E2E テスト
+
+本物のブラウザ(Chromium)で、ログインや投稿などの画面を操作して確かめる(Playwright)。push すると CI でも動き、失敗するとデプロイされない。
+
+| | 手元 | CI(GitHub Actions) |
+|---|---|---|
+| DB | ローカルの MySQL の `noname_e2e`(接続先は `.env.db-local`) | その場で立ち上げる MariaDB(本番と同じ) |
+| メール | ローカルの Mailpit | その場で立ち上げる Mailpit |
+
+CI で失敗したら、レポートと操作の記録をダウンロードして見る(7日で消える)。
+
+```sh
+gh run download <実行の ID> -n e2e-report -D e2e-report
+npx playwright show-report e2e-report/playwright-report
+```
 
 ## 本番(EC2 + Docker Compose)
 
