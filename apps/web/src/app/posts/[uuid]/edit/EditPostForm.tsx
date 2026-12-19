@@ -17,6 +17,7 @@ import { pageTitleText } from "@/lib/textStyles";
 import {
   articleBodyText,
   articleBodyField,
+  articleCard,
   articleTitleField,
   articleTitleText,
 } from "@/lib/articleStyles";
@@ -64,12 +65,13 @@ export default function EditPostForm({
 
   return (
     <PageContainer size="wide">
-      <h1 className={pageTitleText}>投稿の編集</h1>
+      <h1 className={`${pageTitleText} mb-4`}>投稿の編集</h1>
       {/*
         /home の投稿フォームと同じく、タイトルと本文は投稿ページと同じ文字の見た目(articleStyles)にしている。
         見出しは画面には出さず(読み上げ用に残す)、入力欄の中の薄い文字で示す
       */}
-      <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">
+      {/* /home と同じく、入力欄と更新ボタンを1枚の白いカードにまとめる */}
+      <form onSubmit={handleSubmit(onValid)} noValidate className={cn(articleCard, "grid gap-4")}>
         <input type="hidden" name="uuid" value={uuid} />
         <div className="grid gap-1.5">
           <Label htmlFor="title" className="sr-only">

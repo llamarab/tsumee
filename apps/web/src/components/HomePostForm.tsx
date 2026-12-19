@@ -30,6 +30,7 @@ import {
   articleTitleField,
   articleTitleText,
   articleBodyField,
+  articleCard,
 } from "@/lib/articleStyles";
 import {
   AlertDialog,
@@ -54,7 +55,7 @@ const DRAFT_SAVE_DELAY = 500;
 
 // /home の書く欄は、マウスを乗せても枠(下線)の色を変えない(書くことに集中できるように)。
 // 入力欄の部品が持つ「ホバーでテラコッタの枠」を、ふだんの灰色で上書きする
-const noHoverBorder = "hover-frame:border-neutral-300";
+const noHoverBorder = "hover-frame:border-border";
 
 export default function HomePostForm({
   userId,
@@ -178,61 +179,66 @@ export default function HomePostForm({
 
   return (
     <>
-      {/* ブラウザ標準のチェック(吹き出し)は使わず、入力欄の下に自分の文を出す(noValidate) */}
-      <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-4">
+      {/*
+        ブラウザ標準のチェック(吹き出し)は使わず、入力欄の下に自分の文を出す(noValidate)。
+        投稿先はカードの外(左上)に置き、タイトル・本文・投稿ボタンを1枚の白いカード(LP の見本と同じ見た目)にまとめる
+      */}
+      <form onSubmit={handleSubmit(onValid)} noValidate className="grid gap-3">
         {groups.length > 0 && (
-          // 「投稿先」ボタンを押すと、参加しているグループをタイルで選べる(右寄せ)
-          <div className="flex min-w-0 justify-end">
+          // 「投稿先」ボタンを押すと、参加しているグループをタイルで選べる(左寄せ)
+          <div className="flex min-w-0 justify-start">
             <GroupPicker
               name="groupIds"
               groups={groups.map((g) => ({ id: String(g.id), name: g.name }))}
             />
           </div>
         )}
-        {/*
+        <div className={cn(articleCard, "grid gap-4")}>
+          {/*
           タイトルと本文は、投稿ページと同じ文字の見た目(articleStyles)にしている。
           書いている途中から、投稿後に近い見え方になる。
           見出しは画面には出さず(読み上げ用に残す)、入力欄の中の薄い文字で示す
         */}
-        <div className="grid gap-1.5">
-          <Label htmlFor="title" className="sr-only">
-            タイトル
-          </Label>
-          <Input
-            id="title"
-            maxLength={LIMITS.postTitle}
-            placeholder="タイトル"
-            className={cn(articleTitleField, articleTitleText, noHoverBorder)}
-            aria-invalid={!!errors.title}
-            aria-describedby="title-error"
-            {...register("title", { onChange: () => clearErrors("title") })}
-          />
-          <FieldError id="title-error" message={errors.title?.message} />
+          <div className="grid gap-1.5">
+            <Label htmlFor="title" className="sr-only">
+              タイトル
+            </Label>
+            <Input
+              id="title"
+              maxLength={LIMITS.postTitle}
+              placeholder="タイトル"
+              className={cn(articleTitleField, articleTitleText, noHoverBorder)}
+              aria-invalid={!!errors.title}
+              aria-describedby="title-error"
+              {...register("title", { onChange: () => clearErrors("title") })}
+            />
+            <FieldError id="title-error" message={errors.title?.message} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="body" className="sr-only">
+              本文
+            </Label>
+            {/* 書いた分だけ縦に伸びる。何も書いていなくても、ある程度の高さは取っておく */}
+            <Textarea
+              id="body"
+              maxLength={LIMITS.postBody}
+              placeholder="本文"
+              className={cn(articleBodyField, articleBodyText, "min-h-72")}
+              aria-invalid={!!errors.body}
+              aria-describedby="body-error"
+              {...register("body", { onChange: () => clearErrors("body") })}
+            />
+            <FieldError id="body-error" message={errors.body?.message} />
+          </div>
+          {state?.message && (
+            <p className="text-sm text-destructive" aria-live="polite">
+              {state.message}
+            </p>
+          )}
+          <Button type="submit" disabled={pending}>
+            {pending ? "投稿中..." : "投稿する"}
+          </Button>
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="body" className="sr-only">
-            本文
-          </Label>
-          {/* 書いた分だけ縦に伸びる。何も書いていなくても、ある程度の高さは取っておく */}
-          <Textarea
-            id="body"
-            maxLength={LIMITS.postBody}
-            placeholder="本文"
-            className={cn(articleBodyField, articleBodyText, "min-h-72")}
-            aria-invalid={!!errors.body}
-            aria-describedby="body-error"
-            {...register("body", { onChange: () => clearErrors("body") })}
-          />
-          <FieldError id="body-error" message={errors.body?.message} />
-        </div>
-        {state?.message && (
-          <p className="text-sm text-destructive" aria-live="polite">
-            {state.message}
-          </p>
-        )}
-        <Button type="submit" disabled={pending}>
-          {pending ? "投稿中..." : "投稿する"}
-        </Button>
       </form>
 
       <AlertDialog

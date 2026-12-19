@@ -48,14 +48,22 @@ export default function GroupPicker({
             className="h-8 max-w-full justify-start rounded-md bg-transparent px-2 font-normal hover:bg-card aria-expanded:bg-card hover-frame:border-transparent"
           >
             <GroupIcon />
-            {selectedNames.length > 0 ? (
-              <span className="truncate">{selectedNames.join("・")}</span>
-            ) : (
-              <span className="text-muted-foreground">投稿先</span>
-            )}
+            {/*
+              選んでいなければ「投稿先」、選んだら「投稿先：家族・友だち」のように並べる。
+              入りきらないほど多いときは、最後を「…」で省く。
+              「投稿先：」とグループ名の間を空けすぎないよう、1つのまとまりにして並べる
+            */}
+            <span className="flex min-w-0">
+              <span className="text-muted-foreground">
+                投稿先{selectedNames.length > 0 && "："}
+              </span>
+              {selectedNames.length > 0 && (
+                <span className="min-w-0 truncate">{selectedNames.join("・")}</span>
+              )}
+            </span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-auto max-w-[calc(100vw-2rem)] p-2">
+        <PopoverContent align="start" className="w-auto max-w-[calc(100vw-2rem)] p-2">
           {/* グループが多いときは、パネルの中だけスクロールさせる */}
           <div className="grid max-h-80 grid-cols-3 gap-1 overflow-y-auto sm:grid-cols-4">
             {groups.map((g) => (
