@@ -217,3 +217,24 @@
     font-size: 110%;
   }
 }
+
+/*
+  LP(トップページ)の、スクロールして見えてきたときの「下からふわっと出る」動き。
+  対応しているブラウザだけで動かし(スクロールに合わせるアニメーション)、対応していなければ最初から見える。
+  視差効果を減らす設定のときも動かさない
+*/
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-reveal {
+      animation: lp-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes lp-reveal {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}

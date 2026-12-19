@@ -14,6 +14,13 @@ test.describe("トップページ", () => {
     // ログインしていなければ、サイドバーは出さない
     await expect(page.getByRole("complementary")).toHaveCount(0);
 
+    // 上のバーの「ログイン」と、いちばん下の「Tsumee をはじめる」からも、ログインへ進める
+    await expect(page.getByRole("link", { name: "ログイン" })).toHaveAttribute("href", "/login");
+    await expect(page.getByRole("link", { name: "Tsumee をはじめる" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
+
     await page.getByRole("link", { name: "利用する" }).click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page).toHaveTitle("ログイン | Tsumee");
@@ -56,5 +63,19 @@ test.describe("トップページ", () => {
       "href",
       "mailto:support@tsumee.com",
     );
+  });
+
+  test("タブとホーム画面のアイコンは、ログインしていなくても読める", async ({ page, request }) => {
+    await page.goto("/");
+    const hrefs = await page
+      .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+    // favicon.ico・icon.png・apple-icon.png の3つ
+    expect(hrefs).toHaveLength(3);
+    for (const href of hrefs) {
+      const res = await request.get(href, { maxRedirects: 0 });
+      expect(res.status(), href).toBe(200);
+      expect(res.headers()["content-type"], href).toMatch(/^image\//);
+    }
   });
 });
