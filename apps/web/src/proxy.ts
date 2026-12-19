@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
 import { FLASH_COOKIE_NAME, flashCookieOptions } from "@/lib/flashMessages";
 
-// ログインしなくても開けるページ(LP・ログインの各画面・Google でのログイン・利用規約・プライバシーポリシーと、検索エンジン向けの robots.txt)
+// ログインしなくても開けるページ(LP・ログインの各画面・Google でのログイン・利用規約・プライバシーポリシーと、検索エンジン向けの robots.txt)。
+// タブとスマホのホーム画面のアイコン(icon.png・apple-icon.png)も、ログイン前の LP で使うので入れる
+// (favicon.ico は下の matcher で、はじめから外してある)
 const PUBLIC_PATHS = [
   "/",
   "/login",
@@ -13,6 +15,8 @@ const PUBLIC_PATHS = [
   "/terms",
   "/privacy",
   "/robots.txt",
+  "/icon.png",
+  "/apple-icon.png",
 ];
 
 export function proxy(request: NextRequest) {
