@@ -38,7 +38,7 @@ function loadE2eEnv() {
     // 登録の認証コードのメールは、Mac の Mailpit に送る(テストは Mailpit の API でコードを読む)
     SMTP_HOST: "127.0.0.1",
     SMTP_PORT: "1025",
-    MAIL_FROM: "Tsumee <noreply@noname.local>",
+    MAIL_FROM: "Tsumee <noreply@tsumee.local>",
     // アイコンの写真は S3 ではなく、テスト用のフォルダに置く
     S3_BUCKET: "",
     LOCAL_STORAGE_DIR: path.join(tmpdir(), "noname-e2e-storage"),

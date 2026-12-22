@@ -1,5 +1,5 @@
 {
-  "name": "noname",
+  "name": "tsumee",
   "version": "0.1.0",
   "private": true,
   "workspaces": [
@@ -7,9 +7,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "node scripts/with-env.mjs concurrently -n web,api -c blue,green \"npm run dev -w @noname/web\" \"npm run dev -w @noname/api\"",
-    "dev:local": "node scripts/with-env.mjs --local concurrently -n web,api -c blue,green \"npm run dev -w @noname/web\" \"npm run dev -w @noname/api\"",
-    "build": "npm run build -w @noname/web",
+    "dev": "node scripts/with-env.mjs concurrently -n web,api -c blue,green \"npm run dev -w @tsumee/web\" \"npm run dev -w @tsumee/api\"",
+    "dev:local": "node scripts/with-env.mjs --local concurrently -n web,api -c blue,green \"npm run dev -w @tsumee/web\" \"npm run dev -w @tsumee/api\"",
+    "build": "npm run build -w @tsumee/web",
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -17,9 +17,9 @@
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "db:generate": "node scripts/with-env.mjs npm run generate -w @noname/db",
-    "db:migrate": "node scripts/with-env.mjs npm run migrate:dev -w @noname/db",
-    "db:local:migrate": "node scripts/with-env.mjs --local npm run migrate:deploy -w @noname/db",
+    "db:generate": "node scripts/with-env.mjs npm run generate -w @tsumee/db",
+    "db:migrate": "node scripts/with-env.mjs npm run migrate:dev -w @tsumee/db",
+    "db:local:migrate": "node scripts/with-env.mjs --local npm run migrate:deploy -w @tsumee/db",
     "db:local:sync": "node scripts/with-env.mjs --local node scripts/sync-pi-to-local.mjs",
     "db:seed:test": "node scripts/with-env.mjs npx tsx scripts/seed-test-posts.mts",
     "db:seed:test:clean": "node scripts/with-env.mjs npx tsx scripts/seed-test-posts.mts --clean"

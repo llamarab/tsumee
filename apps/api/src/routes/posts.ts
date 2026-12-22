@@ -8,7 +8,7 @@ import {
   removePostFromGroupsSchema,
   updatePostSchema,
   updateVisibilitySchema,
-} from "@noname/shared/validation";
+} from "@tsumee/shared/validation";
 import { requireLogin, type AuthEnv } from "../auth";
 import { readJson } from "../http";
 import {

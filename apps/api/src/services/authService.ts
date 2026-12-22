@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import type { User } from "@noname/db";
-import { LIMITS } from "@noname/shared/limits";
+import type { User } from "@tsumee/db";
+import { LIMITS } from "@tsumee/shared/limits";
 import type { GoogleProfile } from "../google";
 import { sendMail } from "../mailer";
 import {

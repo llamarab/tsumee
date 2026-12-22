@@ -1,4 +1,4 @@
-import { prisma, type Prisma } from "@noname/db";
+import { prisma, type Prisma } from "@tsumee/db";
 
 // Repository で共通に使うもの
 

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { LIMITS } from "@noname/shared/limits";
+import { LIMITS } from "@tsumee/shared/limits";
 import {
   changeEmailSchema,
   deleteAccountSchema,
@@ -8,7 +8,7 @@ import {
   firstError,
   updateSettingsSchema,
   updateUsernameSchema,
-} from "@noname/shared/validation";
+} from "@tsumee/shared/validation";
 import { requireLogin, type AuthEnv } from "../auth";
 import { AVATAR_ERRORS, readJson } from "../http";
 import { logger } from "../logger";

@@ -1,7 +1,7 @@
 import { getCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
-import type { User } from "@noname/db";
-import { SESSION_COOKIE_NAME, sessionTokenSchema } from "@noname/shared/session";
+import type { User } from "@tsumee/db";
+import { SESSION_COOKIE_NAME, sessionTokenSchema } from "@tsumee/shared/session";
 import { findUserBySession } from "./services/authService";
 
 // ログイン中のユーザーを、ルートの中で c.get("user") で取り出せるようにする

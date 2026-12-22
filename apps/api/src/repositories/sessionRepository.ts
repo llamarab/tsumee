@@ -1,4 +1,4 @@
-import { prisma } from "@noname/db";
+import { prisma } from "@tsumee/db";
 import type { Db, Id } from "./db";
 
 // ログインのセッション(sessions)の DB とのやり取り

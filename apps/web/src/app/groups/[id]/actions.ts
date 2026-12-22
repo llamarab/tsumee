@@ -9,7 +9,7 @@ import {
   groupIdParam,
   memberActionSchema,
   parseParam,
-} from "@noname/shared/validation";
+} from "@tsumee/shared/validation";
 import { setFlash } from "@/lib/flash";
 
 // グループの操作。権限のチェックと DB の更新は API が行う。

@@ -1,4 +1,4 @@
-import { prisma, type MembershipRole } from "@noname/db";
+import { prisma, type MembershipRole } from "@tsumee/db";
 import type { Db, Id, IdList } from "./db";
 
 // グループのメンバー(group_memberships)の DB とのやり取り

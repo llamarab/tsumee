@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { withNext } from "@/lib/nextPath";
-import { inviteCodeParam, parseParam } from "@noname/shared/validation";
+import { inviteCodeParam, parseParam } from "@tsumee/shared/validation";
 import { setFlash } from "@/lib/flash";
 
 export async function joinGroup(formData: FormData) {

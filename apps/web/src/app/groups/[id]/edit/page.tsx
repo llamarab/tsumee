@@ -1,7 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { getGroup } from "@/lib/groups";
 import { redirect, notFound } from "next/navigation";
-import { parseParam, groupIdParam } from "@noname/shared/validation";
+import { parseParam, groupIdParam } from "@tsumee/shared/validation";
 import EditGroupForm from "./EditGroupForm";
 import DeleteGroupForm from "./DeleteGroupForm";
 

@@ -4,7 +4,7 @@ import { execSync } from "node:child_process";
 import { e2eEnv } from "./env";
 
 export default function globalSetup() {
-  execSync("npm run migrate:deploy -w @noname/db", {
+  execSync("npm run migrate:deploy -w @tsumee/db", {
     stdio: "inherit",
     env: { ...process.env, ...e2eEnv },
   });

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
-import { groupIdParam, parseParam } from "@noname/shared/validation";
+import { groupIdParam, parseParam } from "@tsumee/shared/validation";
 import { setFlash } from "@/lib/flash";
 import { uploadAvatar, type AvatarResult } from "@/lib/avatarUpload";
 

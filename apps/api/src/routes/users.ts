@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { parseParam, userIdParam } from "@noname/shared/validation";
+import { parseParam, userIdParam } from "@tsumee/shared/validation";
 import { requireLogin, type AuthEnv } from "../auth";
 import { avatarImageHeaders } from "../http";
 import { getUserAvatarImage } from "../services/avatarService";

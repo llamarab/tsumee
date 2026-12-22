@@ -4,7 +4,7 @@ import { api, apiError } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
-import { parseParam, postUuidParam } from "@noname/shared/validation";
+import { parseParam, postUuidParam } from "@tsumee/shared/validation";
 import { setFlash } from "@/lib/flash";
 
 export type UpdateVisibilityState = {

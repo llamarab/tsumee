@@ -11,8 +11,8 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type * as z from "zod";
-import { postFieldsSchema } from "@noname/shared/validation";
-import { LIMITS } from "@noname/shared/limits";
+import { postFieldsSchema } from "@tsumee/shared/validation";
+import { LIMITS } from "@tsumee/shared/limits";
 import { cn } from "cn";
 import { createPost, type CreatePostState } from "@/lib/postActions";
 import { disablePrivatePostConfirm } from "@/lib/userSettingsActions";

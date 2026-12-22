@@ -1,4 +1,4 @@
-import type { User } from "@noname/db";
+import type { User } from "@tsumee/db";
 import { sendMail } from "../mailer";
 import { runInTransaction } from "../repositories/db";
 import * as groupRepository from "../repositories/groupRepository";

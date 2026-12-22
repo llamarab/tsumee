@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { inviteCodeParam, parseParam } from "@noname/shared/validation";
+import { inviteCodeParam, parseParam } from "@tsumee/shared/validation";
 import { requireLogin, type AuthEnv } from "../auth";
 import { getInviteStatus, joinByInvite, type JoinInviteError } from "../services/inviteService";
 

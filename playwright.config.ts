@@ -24,7 +24,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {
-      command: "npm run start -w @noname/api",
+      command: "npm run start -w @tsumee/api",
       url: `http://127.0.0.1:${E2E_API_PORT}/health`,
       env: e2eEnv,
       reuseExistingServer: false,
@@ -32,7 +32,7 @@ export default defineConfig({
     },
     {
       // 本番に近い形で試すため、ビルドしてから起動する(Next.js のドキュメントのおすすめ)
-      command: `npm run build -w @noname/web && npm run start -w @noname/web -- -p ${E2E_WEB_PORT}`,
+      command: `npm run build -w @tsumee/web && npm run start -w @tsumee/web -- -p ${E2E_WEB_PORT}`,
       url: `http://localhost:${E2E_WEB_PORT}/login`,
       env: e2eEnv,
       reuseExistingServer: false,

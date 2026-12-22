@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { prisma } from "@noname/db";
+import { prisma } from "@tsumee/db";
 import type { Db, Id } from "./db";
 
 // 招待コードまわりの DB とのやり取り(Repository)。Prisma を触るのは repositories/ の中だけにする。

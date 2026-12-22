@@ -4,7 +4,7 @@ import PostList from "@/components/PostList";
 import PageContainer from "@/components/PageContainer";
 import PostSearchBox from "@/components/PostSearchBox";
 import { loadPostPeriod } from "@/lib/postDates";
-import { LIMITS } from "@noname/shared/limits";
+import { LIMITS } from "@tsumee/shared/limits";
 import { pageTitleText } from "@/lib/textStyles";
 
 // 自分が書いた記事の一覧(サイドバーの「投稿一覧」から開く)。

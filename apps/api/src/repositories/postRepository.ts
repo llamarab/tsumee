@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { prisma, type Prisma } from "@noname/db";
+import { prisma, type Prisma } from "@tsumee/db";
 import { escapeLikePattern } from "../like";
 import type { Db, Id, IdList } from "./db";
 

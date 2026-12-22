@@ -5,7 +5,7 @@ import {
   parseDateKey,
   parseMonthKey,
   toDateKey,
-} from "@noname/shared/postDates";
+} from "@tsumee/shared/postDates";
 
 /**
  * 投稿一覧の表示のしかた(すべて・日付ごと・月ごと)を決めて、API から投稿を取り出す。

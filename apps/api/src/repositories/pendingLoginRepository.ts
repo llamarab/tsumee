@@ -1,4 +1,4 @@
-import { prisma } from "@noname/db";
+import { prisma } from "@tsumee/db";
 import type { Db, Id } from "./db";
 
 // ログインの途中の手続き(pending_logins。メールアドレスの確認待ち・ユーザー名の入力待ち)の DB とのやり取り

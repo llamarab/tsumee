@@ -4,8 +4,8 @@ import { useActionState, useState, useTransition, type BaseSyntheticEvent } from
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type * as z from "zod";
-import { createGroupSchema } from "@noname/shared/validation";
-import { LIMITS } from "@noname/shared/limits";
+import { createGroupSchema } from "@tsumee/shared/validation";
+import { LIMITS } from "@tsumee/shared/limits";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

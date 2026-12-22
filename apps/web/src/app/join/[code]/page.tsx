@@ -2,7 +2,7 @@ import { pageTitleText } from "@/lib/textStyles";
 import { getCurrentUser } from "@/lib/session";
 import { api } from "@/lib/api";
 import { redirect, notFound } from "next/navigation";
-import { parseParam, inviteCodeParam } from "@noname/shared/validation";
+import { parseParam, inviteCodeParam } from "@tsumee/shared/validation";
 import { joinGroup } from "./actions";
 import { Button } from "@/components/ui/button";
 import PageContainer from "@/components/PageContainer";

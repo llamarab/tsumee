@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon } from "@hugeicons/core-free-icons";
-import { LIMITS } from "@noname/shared/limits";
+import { LIMITS } from "@tsumee/shared/limits";
 import { Button } from "@/components/ui/button";
 import { toolbarButtonClass } from "@/components/toolbarButton";
 import { Input } from "@/components/ui/input";

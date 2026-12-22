@@ -1,4 +1,4 @@
-import { loginTokenSchema } from "@noname/shared/validation";
+import { loginTokenSchema } from "@tsumee/shared/validation";
 import { api } from "@/lib/api";
 
 /** ログインの手続きの中身(API の GET /auth/login/:token) */

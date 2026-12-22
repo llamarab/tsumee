@@ -2,7 +2,7 @@ import { getCurrentUser } from "@/lib/session";
 import { getPost } from "@/lib/posts";
 import { getMyGroups } from "@/lib/groups";
 import { redirect, notFound } from "next/navigation";
-import { parseParam, postUuidParam } from "@noname/shared/validation";
+import { parseParam, postUuidParam } from "@tsumee/shared/validation";
 import PostActionsMenu from "./PostActionsMenu";
 import { cn } from "cn";
 import { articleBodyText, articleTitleText } from "@/lib/articleStyles";

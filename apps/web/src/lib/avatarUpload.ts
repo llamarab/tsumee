@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { LIMITS } from "@noname/shared/limits";
+import { LIMITS } from "@tsumee/shared/limits";
 import { api, apiError } from "@/lib/api";
 
 // アイコンの写真を API に送る(自分のアイコンと、グループのアイコンで共通)。

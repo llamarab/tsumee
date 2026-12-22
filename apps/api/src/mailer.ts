@@ -14,7 +14,7 @@ const transporter = nodemailer.createTransport({
     : undefined,
 });
 
-const from = process.env.MAIL_FROM ?? "Tsumee <noreply@noname.local>";
+const from = process.env.MAIL_FROM ?? "Tsumee <noreply@tsumee.local>";
 
 /** テキストのメールを1通送る。送れなかったら例外になる */
 export async function sendMail(mail: { to: string; subject: string; text: string }): Promise<void> {

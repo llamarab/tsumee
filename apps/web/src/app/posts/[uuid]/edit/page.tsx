@@ -1,7 +1,7 @@
 import { getCurrentUser } from "@/lib/session";
 import { getPost } from "@/lib/posts";
 import { redirect, notFound } from "next/navigation";
-import { parseParam, postUuidParam } from "@noname/shared/validation";
+import { parseParam, postUuidParam } from "@tsumee/shared/validation";
 import EditPostForm from "./EditPostForm";
 
 export default async function EditPostPage({ params }: { params: Promise<{ uuid: string }> }) {

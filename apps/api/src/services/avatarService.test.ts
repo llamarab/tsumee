@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { LIMITS } from "@noname/shared/limits";
+import { LIMITS } from "@tsumee/shared/limits";
 import * as groupRepository from "../repositories/groupRepository";
 import * as membershipRepository from "../repositories/membershipRepository";
 import * as userRepository from "../repositories/userRepository";

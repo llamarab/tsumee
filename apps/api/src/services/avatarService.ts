@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import sharp from "sharp";
-import { LIMITS } from "@noname/shared/limits";
+import { LIMITS } from "@tsumee/shared/limits";
 import { logger } from "../logger";
 import * as groupRepository from "../repositories/groupRepository";
 import * as membershipRepository from "../repositories/membershipRepository";

@@ -16,7 +16,7 @@ RUN npm ci
 COPY apps/web apps/web
 COPY packages/shared packages/shared
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build -w @noname/web
+RUN npm run build -w @tsumee/web
 
 FROM node:24-bookworm-slim AS runner
 WORKDIR /app

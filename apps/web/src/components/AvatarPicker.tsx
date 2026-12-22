@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Camera01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
-import { LIMITS } from "@noname/shared/limits";
+import { LIMITS } from "@tsumee/shared/limits";
 import AvatarCropDialog from "@/components/AvatarCropDialog";
 import type { AvatarResult } from "@/lib/avatarUpload";
 

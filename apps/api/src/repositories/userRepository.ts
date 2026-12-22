@@ -1,4 +1,4 @@
-import { prisma, type Prisma } from "@noname/db";
+import { prisma, type Prisma } from "@tsumee/db";
 import type { Db, Id } from "./db";
 
 // ユーザー(users)の DB とのやり取り

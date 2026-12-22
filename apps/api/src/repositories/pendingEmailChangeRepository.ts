@@ -1,4 +1,4 @@
-import { prisma } from "@noname/db";
+import { prisma } from "@tsumee/db";
 import type { Db, Id } from "./db";
 
 // メールアドレスの変更待ち(pending_email_changes)の DB とのやり取り。1人1つまで

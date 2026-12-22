@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import type { RequestIdVariables } from "hono/request-id";
 import { getCookie } from "hono/cookie";
-import { SESSION_COOKIE_NAME, sessionTokenSchema } from "@noname/shared/session";
+import { SESSION_COOKIE_NAME, sessionTokenSchema } from "@tsumee/shared/session";
 import {
   chooseUsernameSchema,
   firstError,
@@ -10,7 +10,7 @@ import {
   loginTokenSchema,
   resendLoginCodeSchema,
   verifyLoginCodeSchema,
-} from "@noname/shared/validation";
+} from "@tsumee/shared/validation";
 import { exchangeGoogleCode } from "../google";
 import { readJson } from "../http";
 import { logger } from "../logger";

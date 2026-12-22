@@ -5,8 +5,8 @@ import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
-import { updateUsernameSchema, firstError } from "@noname/shared/validation";
-import { LIMITS } from "@noname/shared/limits";
+import { updateUsernameSchema, firstError } from "@tsumee/shared/validation";
+import { LIMITS } from "@tsumee/shared/limits";
 import {
   deleteAccount,
   updateAvatar,

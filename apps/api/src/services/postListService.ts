@@ -5,7 +5,7 @@ import {
   parseMonthKey,
   toDateKey,
   toMonthKey,
-} from "@noname/shared/postDates";
+} from "@tsumee/shared/postDates";
 import * as postRepository from "../repositories/postRepository";
 import type { PostFilter } from "../repositories/postRepository";
 import { avatarVersion } from "./avatarService";

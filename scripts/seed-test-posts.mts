@@ -8,7 +8,7 @@
 // 投稿日時は、過去90日の中でランダムにする(日付ごと・月ごとの一覧でも試せるように)。
 // --clean では、このテスト用ユーザーに関わるもの(投稿・グループ・ユーザー)だけを消す
 import crypto from "node:crypto";
-import { prisma } from "@noname/db";
+import { prisma } from "@tsumee/db";
 
 const SEED_EMAIL = "seed-posts@example.com";
 const SEED_USERNAME = "テスト投稿者";

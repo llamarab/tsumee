@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { api } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
-import { postListViewSchema } from "@noname/shared/validation";
+import { postListViewSchema } from "@tsumee/shared/validation";
 
 // 投稿一覧の表示方法(リスト/カード)を、ログイン中のユーザーの設定として保存する。
 // 投稿一覧の切り替えボタン(PostListViewToggle)から、表示を切り替えたあとに裏で呼ぶ。

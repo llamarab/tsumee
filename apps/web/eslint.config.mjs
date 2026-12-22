@@ -16,7 +16,7 @@ const eslintConfig = defineConfig([
         {
           paths: [
             {
-              name: "@noname/db",
+              name: "@tsumee/db",
               message: "web から DB は使えません。API(apps/api)を呼んでください",
             },
             {

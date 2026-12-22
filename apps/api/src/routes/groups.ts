@@ -10,9 +10,9 @@ import {
   parseParam,
   setAdminRoleSchema,
   updateGroupSchema,
-} from "@noname/shared/validation";
+} from "@tsumee/shared/validation";
 import { bodyLimit } from "hono/body-limit";
-import { LIMITS } from "@noname/shared/limits";
+import { LIMITS } from "@tsumee/shared/limits";
 import { requireLogin, type AuthEnv } from "../auth";
 import { getGroupAvatarImage, setGroupAvatar } from "../services/avatarService";
 import { AVATAR_ERRORS, avatarImageHeaders, readJson } from "../http";
