@@ -19,7 +19,15 @@ if (existsSync(".env")) {
 }
 
 const [command, ...rest] = args;
-const child = spawn(command, rest, { stdio: "inherit" });
+// Windows では npm や concurrently の実体が .cmd ファイルなので、シェル経由でないと起動できない。
+// シェルには1本のコマンド文字列で渡す。空白を含む引数("npm run dev -w ..." など)は "" で囲む
+const isWindows = process.platform === "win32";
+const child = isWindows
+  ? spawn([command, ...rest].map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" "), {
+      stdio: "inherit",
+      shell: true,
+    })
+  : spawn(command, rest, { stdio: "inherit" });
 
 // Ctrl+C などを子プロセスに伝える
 for (const signal of ["SIGINT", "SIGTERM"]) {
