@@ -59,3 +59,7 @@ memo.md
 
 # 画面のデザインの下書き(手元だけで使う)
 /UI置き場/
+
+# AI アシスタント向けの指示ファイル(next dev が自動で作る)
+AGENTS.md
+CLAUDE.md
